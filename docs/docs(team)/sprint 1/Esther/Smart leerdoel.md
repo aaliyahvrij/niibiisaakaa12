@@ -1,6 +1,6 @@
 # leerdoel via smart onderbouwt
 
-## Ik wil binnen een team meer het voortouw kunnen nemen 
+## Ik wil binnen een team meer het voortouw kunnen nemen  (g2)
 
 <br>
 
