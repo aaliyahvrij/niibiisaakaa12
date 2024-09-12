@@ -43,7 +43,11 @@ Deze manier werd ver boven random items laten zien verkozen
 
 
 
-gebruiker 4
+gebruiker 4 :
+gebruikte meteen de knoppen 
+het voelden natuurlijk 
+deze methode werd over de oude verkozen 
+geen moeite met orienteren+ in kunnen zijn van de verschillende types en hoe je er meer van zou kunnen vinden 
 
 
 
@@ -53,4 +57,4 @@ knoppen zijn duidelijk
 navigatie voelt natuurlijk
 
 aanpassing 
-maar de achtergrond voor de knoppen een van de items zodat ze een plaatje hebben van waar er voor gekozen word
+- maar de achtergrond voor de knoppen een van de items zodat ze een plaatje hebben van waar er voor gekozen word
