@@ -33,3 +33,5 @@ welke versie zou je kiezen om te bestellen? Waarom?
 
 
 ## conclusie
+
+De meerderheid vond de tweede design beter ten opzichte van de eerste design. Ze vonden de tweede design overzichtelijker. Ze vonden de tweede design sneller en makkelijker. 
