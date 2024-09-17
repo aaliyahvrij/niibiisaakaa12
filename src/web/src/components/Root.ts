@@ -10,82 +10,207 @@ import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 enum RouterPage {
     Home = "orderItems",
     Login = "login",
-    Register = "register",
+    Register = "Create Account",
 }
 
 /**
  * Custom element based on Lit for the header of the webshop.
- *
- * @todo Most of the logic in this component is over-simplified. You will have to replace most of if with actual implementions.
  */
 @customElement("webshop-root")
 export class Root extends LitElement {
     public static styles = css`
-        header {
-            background-color: #fbfbfa;
-            padding: 10px;
-        }
+    * {
+     margin: 0;
+     padding: 0;
+     box-sizing: border-box;
+ }
+ 
+ body {
+     font-family: Arial, sans-serif;
+     background-color: #ffffff;
+     margin: 0;
+     padding: 0;
+     height: 100vh; /* Zorgt ervoor dat de body de volledige hoogte van het scherm vult */
+     display: flex;
+     justify-content: center; /* Horizontaal centreren */
+     align-items: center; 
+ }
+ 
+ header {
+     background-color: #f5f5f5;
+     padding: 20px;
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     width: 100%;
+     top: 0;
+ }
+ 
+ header img {
+     width: 100px;
+     height: auto;
+ }
+ 
+ nav {
+     display: flex;
+     padding: 0px;
+     gap: 20px;
+     align-items: center;
+ }
+ 
+ nav a {
+     text-decoration: none;
+     color: #000;
+     font-weight: bold;
+ }
+ 
+ .formregister {
+    position: absolute;
+    left: 35%;
+    margin: 20px;
+     width: 100%;
+     max-width: 400px;
+     padding: 20px;
+     border: 2px solid #000;
+     border-radius: 4px;
+     background-color: #fff;
+ }
+ 
+ h1 {
+     text-align: center;
+     font-size: 24px;
+     margin-bottom: 20px;
+ }
+ 
+ .form-group {
+     margin-bottom: 15px;
+ }
+ 
+ label {
+     display: block;
+     font-size: 14px;
+     font-size: bold;
+     color: #000;
+     margin-bottom: 5px;
+ }
+ 
+ input[type="text"],
+ input[type="email"],
+ input[type="password"],
+ input[type="date"],
+ select {
+     display: block;
+     width: 90%;
+     padding: 8px;
+     border: 2px solid #000;
+     border-radius: 5px;
+     font-size: 12px;
+     margin-bottom: 8px;
+ }
+ 
+ button {
+    width: 90%;
+     background-color: #2a377b;
+     color: white;
+     padding: 15px;
+     border: none;
+     border-radius: 10px;
+     font-size: 16px;
+     cursor: pointer;
+     transition: background-color 0.3s ease;
+ }
+ 
+ #createaccountbutton {
+    width: 90%;
+     background-color: #ecae20;
+     color: black;
+     padding: 15px;
+     border: none;
+     border-radius: 10px;
+     font-size: 16px;
+     cursor: pointer;
+     transition: background-color 0.3s ease;
+ }
+ #hoofdpaginabutton {
+    position: absolute; /* Plaatst de knop rechtsboven */
+    top: 20px;
+    right: 20px;
+    width: 140px; /* Vaste breedte om knop kleiner te maken */
+    background-color: #2a377b; /* Blauwe kleur */
+    color: white;
+    padding: 5px 0; /* Alleen verticale padding, geen padding links en rechts */
+    text-align: center; /* Tekst gecentreerd in de knop */
+    border: none;
+    border-radius: 10px; /* Lichte afronding van hoeken */
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, padding 0.3s ease; /* Voegt overgangen toe aan zowel kleur als padding */
+}
 
-        main {
-            padding: 10px;
-        }
+#hoofdpaginabutton:hover {
+    background-color: #1f2c5d; /* Donkerdere kleur bij hover */
+    padding: 5px 0; /* Zorg ervoor dat de padding niet verandert bij hover */
+}
 
-        footer {
-            background-color: #ecae20;
-            padding: 10px;
-            text-align: center;
-        }
+ 
+ footer {
+     background-color: darkblue;
+     color: white;
+     padding: 20px;
+     text-align: center;
+     font-size: 12px;
+     position: absolute;
+     bottom: 0;
+     width: 100%;
+ }
+ 
+ footer a {
+     color: white;
+     text-decoration: none;
+     margin: 0 15px;
+ }
 
-        nav {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+ header .logo img {
+    width: 50px; /* Verklein de breedte naar 50px */
+    height: auto; /* De hoogte wordt automatisch aangepast in verhouding tot de breedte */
+    cursor: pointer;
+}
 
-        nav .logo img {
-            width: auto;
-            height: 100px;
-            cursor: pointer;
-        }
+ `;
+ 
 
-        .form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
+@state()
+private _currentPage: RouterPage = RouterPage.Home;
 
-        .form label {
-            display: block;
-            margin-bottom: 5px;
-        }
-    `;
+@state()
+private _isLoggedIn: boolean = false;
 
-    @state()
-    private _currentPage: RouterPage = RouterPage.Home;
+@state()
+private _orderItems: OrderItem[] = [];
 
-    @state()
-    private _isLoggedIn: boolean = false;
+@state()
+public _cartItemsCount: number = 0;
 
-    @state()
-    private _orderItems: OrderItem[] = [];
+private _userService: UserService = new UserService();
+private _orderItemService: OrderItemService = new OrderItemService();
+private _tokenService: TokenService = new TokenService();
 
-    @state()
-    public _cartItemsCount: number = 0;
+private _email: string = "";
+private _password: string = "";
+private _username: string = "";
+private _dateofbirth: string = "";
+private _gender: string = "";
+private _street: string = "";
+private _Housenumber: string = "";
+private _Country: string ="";
 
-    private _userService: UserService = new UserService();
-    private _orderItemService: OrderItemService = new OrderItemService();
-    private _tokenService: TokenService = new TokenService();
 
-    private _email: string = "";
-    private _password: string = "";
-    private _name: string = "";
+public async connectedCallback(): Promise<void> {
+    super.connectedCallback();
 
-    public async connectedCallback(): Promise<void> {
-        super.connectedCallback();
-
-        await this.getWelcome();
-        await this.getOrderItems();
-    }
+    await this.getWelcome();
+    await this.getOrderItems();
+}
 
     /**
      * Check if the current token is valid and update the cart item total
@@ -143,7 +268,12 @@ export class Root extends LitElement {
         const result: boolean = await this._userService.register({
             email: this._email,
             password: this._password,
-            name: this._name,
+            username: this._username,
+            DateOfBirth: this._dateofbirth,
+            gender: this._gender,
+            street: this._street,
+            housenumber: this._Housenumber,
+            country: this._Country,
         });
 
         if (result) {
@@ -297,8 +427,9 @@ export class Root extends LitElement {
                             this._currentPage = RouterPage.Register;
                         }}"
                     >
-                        Registreer
+                        Create Account
                     </button>
+
                     je door hier te klikken.
                 </div>
             </div>
@@ -310,32 +441,29 @@ export class Root extends LitElement {
      */
     private renderRegister(): TemplateResult {
         return html`
-            <div class="form">
+            <div class="formregister">
                 <div>
-                    <label for="username">Naam</label>
-                    <input type="text" id="name" value=${this._name} @change=${this.onChangeName} />
+                    <label for="username">Username</label>
+                    <input
+                        class="input-field"
+                        type="text"
+                        name="username"
+                        placeholder="Gebruikersnaam"
+                        .value=${this._username}
+                        @change=${this.onChangeName}
+                    />
                 </div>
-
-                ${this.renderEmail()} ${this.renderPassword()}
-
+    
+                ${this.renderEmail()} ${this.renderPassword()} ${this.renderDateofbirth()} ${this.Gender()} ${this.renderStreet()}
+                ${this.renderHouseNumber()} ${this.renderCountry()}
                 <div>
-                    <button @click="${this.submitRegisterForm}" type="submit">Registreer</button>
-                </div>
-
-                <div>
-                    Of
-                    <button
-                        @click="${(): void => {
-                            this._currentPage = RouterPage.Login;
-                        }}"
-                    >
-                        Login
-                    </button>
-                    door hier te klikken.
-                </div>
+                    <button id="createaccountbutton" @click="${this.submitRegisterForm}" type="submit">Create Account</button>
+    </div>
             </div>
         `;
     }
+    
+
 
     /**
      * Renders the login button in the navigation
@@ -350,7 +478,9 @@ export class Root extends LitElement {
                 this._currentPage = RouterPage.Login;
             }}
         >
-            <button>Inloggen</button>
+        <div id="hoofdpaginabutton">
+            <button>Login</button>
+            </div>
         </div>`;
     }
 
@@ -367,7 +497,6 @@ export class Root extends LitElement {
                 this._currentPage = RouterPage.Register;
             }}
         >
-            <button>Registreren</button>
         </div>`;
     }
 
@@ -403,26 +532,121 @@ export class Root extends LitElement {
      * Renders the e-mail input field with change-tracking
      */
     private renderEmail(): TemplateResult {
-        return html`<div>
-            <label for="email">E-mail</label>
-            <input
-                type="text"
-                name="email"
-                placeholder="test@test.nl"
-                value=${this._email}
-                @change=${this.onChangeEmail}
-            />
-        </div>`;
+        return html`
+            <div>
+                <label for="email">E-mail</label>
+                <input
+                    class="input-field"
+                    type="email"
+                    name="email"
+                    placeholder="test@test.nl"
+                    .value=${this._email}
+                    @change=${this.onChangeEmail}
+                />
+            </div>
+        `;
+    }
+
+
+private Gender(): TemplateResult {
+    return html`
+    <div>
+        <label for="gender">Gender</label>
+        <select
+            class="input-field"
+            name="gender"
+            .value=${this._gender}
+            @change=${this.onChangeGender}
+        >
+            <option value="">-- Maak een keuze --</option>
+            <option value="Man">Man</option>
+            <option value="Vrouw">Vrouw</option>
+            <option value="Zeg ik liever niet">Zeg ik liever niet</option>
+        </select>
+    </div>
+`;
+}
+
+    private renderDateofbirth(): TemplateResult {
+        return html`
+        <div>
+            <label for="dateofbirth">Date of Birth</label>
+                <input
+            class="input-field"
+                    type="date"
+                    name="dateofbirth"
+                    placeholder="03-06-2006"
+                    .value=${this._dateofbirth}
+                    @change=${this.onDateofbirth}
+                    />
+    </div>
+    ` ;
     }
 
     /**
      * Renders the password input field with change-tracking
      */
     private renderPassword(): TemplateResult {
-        return html`<div>
-            <label for="password">Wachtwoord</label>
-            <input type="password" value=${this._password} @change=${this.onChangePassword} />
-        </div>`;
+        return html`
+            <div>
+                <label for="password">Wachtwoord</label>
+                <input
+                    class="input-field"
+                    type="password"
+                    name="password"
+                    placeholder="Wachtwoord"
+                    .value=${this._password}
+                    @change=${this.onChangePassword}
+                />
+            </div>
+        `;
+    }
+    private renderCountry(): TemplateResult {
+        return html`
+        <div>
+            <label for="country">Country</label>
+            <input
+                    class="input-field"
+                    type="text"
+                    name="Country"
+                    placeholder="Country"
+                    .value=${this._Country}
+                    @change=${this.onCountry}
+                />
+            </div>
+        `;
+    }
+
+    private renderStreet(): TemplateResult {
+        return html`
+        <div>
+            <label for="street">Street</label>
+            <input
+                    class="input-field"
+                    type="text"
+                    name="Street"
+                    placeholder="Streetname"
+                    .value=${this._street}
+                    @change=${this.onStreet}
+                />
+            </div>
+        `;
+    }
+
+    private renderHouseNumber(): TemplateResult {
+        return html`
+        <div>
+            <label for="HouseNumber">House Number</label>
+            <input
+                    class="input-field"
+                    type="text"
+                    name="House Number"
+                    placeholder="House Number"
+                    .value=${this._Housenumber}
+                    @change=${this.onHousenumber}
+                />
+            </div>
+        `;
     }
 
     /**
@@ -443,6 +667,26 @@ export class Root extends LitElement {
      * Handles changes to the name input field
      */
     private onChangeName(event: InputEvent): void {
-        this._name = (event.target as HTMLInputElement).value;
+        this._username = (event.target as HTMLInputElement).value;
+    }
+
+    private onChangeGender(event: InputEvent): void {
+        this._gender = (event.target as HTMLInputElement).value;
+    }
+
+    private onDateofbirth(event: InputEvent): void {
+        this._dateofbirth = (event.target as HTMLInputElement).value;
+    }
+    private onStreet(event: InputEvent): void {
+        this._street = (event.target as HTMLInputElement).value;
+    }
+
+    private onHousenumber(event: InputEvent): void {
+        this._Housenumber = (event.target as HTMLInputElement).value;
+    }
+
+    private onCountry(event: InputEvent): void {
+        this._Country = (event.target as HTMLInputElement).value;
     }
 }
+
