@@ -22,24 +22,32 @@
 
 -   We need to put the right CRUD in routes.ts based on the controller!
 
+---
+
 ## _18/09/2024:_
 
-Notes today
+### Notes today
 
 CRUD in express:
 
-Create: Post
-Read: Get
-Update: Put
-Delete: Delete
+| CRUD   | EXPRESS |
+| ------ | :-----: |
+| Create |  Post   |
+| Read   |   Get   |
+| Update |   Put   |
+| Delete | Delete  |
 
 What we have to do now is:
 
-_These are not set because we have no idea what the database exactly looks like. So we are making this plan based on what we assume of what we need to do._
+_These are not set because we have no idea what the database exactly looks like right now. So we are making this plan based on what we assume of what we need to do._
 
-1. POST orderItems to shoppingCart. [Salina]
-2. GET all set orderItems(game/merch) from the database to display on the two pages. [Aaliyah]
+1. POST orderItems to shoppingCart. **[Salina]**
+2. GET all set orderItems(game/merch) from the database to display on the two pages. **[Aaliyah]**
 3. GET orders based on customer in their cart.
-4. PUT on shoppingCart. [Stephanie]
+4. PUT on shoppingCart. **[Stephanie]**
 5. GET specific query to show different items based on either category or tags.
 6. DELETE items from shoppingCart.
+
+### The plan for tommorow
+
+-   we're getting feedback on the endpoints we made and based on that we will change and or continue writing the rest of the endpoints.
