@@ -34,8 +34,8 @@
     },
     "dependencies": {
         "mime": "^4.0.4",
-        "packages": "^0.0.8",
-        "path-scurry": "^2.0.0"
+        "mysql2": "^3.11.3",
+        "packages": "^0.0.8"
     },
     "resolutions": {
         "debug": "^4.3.2"
