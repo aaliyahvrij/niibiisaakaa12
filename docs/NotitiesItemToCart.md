@@ -21,3 +21,25 @@
 6.  Alter in what row or what is shown on the gamePage based on tags.
 
 -   We need to put the right CRUD in routes.ts based on the controller!
+
+## _18/09/2024:_
+
+Notes today
+
+CRUD in express:
+
+Create: Post
+Read: Get
+Update: Put
+Delete: Delete
+
+What we have to do now is:
+
+_These are not set because we have no idea what the database exactly looks like. So we are making this plan based on what we assume of what we need to do._
+
+1. POST orderItems to shoppingCart. [Salina]
+2. GET all set orderItems(game/merch) from the database to display on the two pages. [Aaliyah]
+3. GET orders based on customer in their cart.
+4. PUT on shoppingCart. [Stephanie]
+5. GET specific query to show different items based on either category or tags.
+6. DELETE items from shoppingCart.
