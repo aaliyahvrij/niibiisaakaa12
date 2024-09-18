@@ -18,10 +18,12 @@ router.post("/users/login", (req, res) => userController.login(req, res));
 router.get("/orderitems", (req, res, next) => {
     orderItemController.getAllOrderItems(req, res).catch(next);
 });
+//router.get("/orderItems", orderItemController.getAll);
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
 
+router.post("/cart/add", (req, res) => orderItemController.addOrderItemToCart(req, res));
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));
 router.post("/users/cart/:id", (req, res) => userController.addOrderItemToCart(req, res));
