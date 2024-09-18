@@ -22,15 +22,20 @@ router.get("/orderitems", (req, res, next) => {
 });
 //router.get("/orderItems", orderItemController.getAll);
 
-router.put("/cart/:userId/item", (req, res) => orderItemController.updateShoppingCart(req, res));
 
 
+router.put("/cart/:userId/item", (req, res, next) => {
+    orderItemController.updateShoppingCart(req, res).catch(next);
+});
 
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
 
-router.post("/cart/add", (req, res) => orderItemController.addOrderItemToCart(req, res));
+router.post("/cart/add", (req, res, next) => {
+    orderItemController.addOrderItemToCart(req, res).catch(next);
+});
+
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));
 router.post("/users/cart/:id", (req, res) => userController.addOrderItemToCart(req, res));

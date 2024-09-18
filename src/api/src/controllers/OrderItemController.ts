@@ -39,10 +39,10 @@ export class OrderItemController {
      */
     public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
         const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
-        const userId = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
+        const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
 
         try {
-            const connection = await getConnection(); // Gets a connection to the database.
+            const connection: any = await getConnection(); // Gets a connection to the database.
 
             // Executes an SQL query to insert the new order item into the 'shopping_cart' table.
             // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
