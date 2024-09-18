@@ -25,16 +25,13 @@ export class Root extends LitElement {
      box-sizing: border-box;
  }
  
- body {
-     font-family: Arial, sans-serif;
-     background-color: #ffffff;
-     margin: 0;
-     padding: 0;
-     height: 100vh; /* Zorgt ervoor dat de body de volledige hoogte van het scherm vult */
-     display: flex;
-     justify-content: center; /* Horizontaal centreren */
-     align-items: center; 
- }
+body {
+    display: flex;
+    justify-content: center; /* Horizontaal centreren */
+    align-items: center;     /* Verticaal centreren */
+    min-height: 100vh;       /* Zorg ervoor dat de body de volledige hoogte van het scherm heeft */
+    margin: 0;
+}
  
  header {
      background-color: #f5f5f5;
@@ -45,6 +42,7 @@ export class Root extends LitElement {
      width: 100%;
      top: 0;
  }
+ 
  
  header img {
      width: 100px;
@@ -64,18 +62,36 @@ export class Root extends LitElement {
      font-weight: bold;
  }
  
+ 
  .formregister {
     position: absolute;
-    left: 35%;
-    margin: 20px;
-     width: 100%;
-     max-width: 400px;
-     padding: 20px;
-     border: 2px solid #000;
-     border-radius: 4px;
-     background-color: #fff;
- }
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0; /* Optioneel: Verwijder eventuele marges die centreren kunnen verstoren */
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+    border: 2px solid #000;
+    border-radius: 4px;
+    background-color: #fff;
+}
  
+
+.loginform {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+    border: 2px solid #000;
+    border-radius: 4px;
+    background-color: #fff;
+}
+ }
  h1 {
      text-align: center;
      font-size: 24px;
@@ -108,18 +124,35 @@ export class Root extends LitElement {
      margin-bottom: 8px;
  }
  
- button {
+
+.Inlogbuttonregister {
     width: 90%;
-     background-color: #2a377b;
-     color: white;
-     padding: 15px;
-     border: none;
-     border-radius: 10px;
-     font-size: 16px;
-     cursor: pointer;
-     transition: background-color 0.3s ease;
- }
- 
+    background-color: #2a377b;
+    color: white;
+    padding: 5px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-align: center;
+    display: block;
+}
+
+.createaccountverwijzing {
+    width: 90%;
+    background-color: #ecae20;
+    color: black;
+    padding: 5px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-align: center;
+    display: block;
+}
+
  #createaccountbutton {
     width: 90%;
      background-color: #ecae20;
@@ -130,6 +163,7 @@ export class Root extends LitElement {
      font-size: 16px;
      cursor: pointer;
      transition: background-color 0.3s ease;
+
  }
  #hoofdpaginabutton {
     position: absolute; /* Plaatst de knop rechtsboven */
@@ -413,16 +447,16 @@ public async connectedCallback(): Promise<void> {
      */
     private renderLogin(): TemplateResult {
         return html`
-            <div class="form">
+            <div class="loginform">
                 ${this.renderEmail()} ${this.renderPassword()}
 
-                <div>
-                    <button @click="${this.submitLoginForm}" type="submit">Inloggen</button>
+                <div
+                    <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="submit">Log In</button>
                 </div>
 
                 <div>
-                    Of
-                    <button
+                    Or
+                    <button class="createaccountverwijzing"
                         @click="${(): void => {
                             this._currentPage = RouterPage.Register;
                         }}"
@@ -430,7 +464,6 @@ public async connectedCallback(): Promise<void> {
                         Create Account
                     </button>
 
-                    je door hier te klikken.
                 </div>
             </div>
         `;
