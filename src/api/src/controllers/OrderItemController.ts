@@ -30,9 +30,10 @@ export class OrderItemController {
             }
         }
     }
+
     /**
      * Adds an order item to the shopping cart for a user.
-     * 
+     *
      * @param req {Request} - The request object containing the order item ID and quantity in the body.
      * @param res {Response} - The response object to send feedback to the client.
      * @returns {Promise<void>}
@@ -62,17 +63,15 @@ export class OrderItemController {
         }
     }
 
-
-
     /**
      * Update the quantity of an item in the shopping cart (PUT request)
-     * 
+     *
      * @param req - Request object, includes userId in params and itemId, quantity in body
      * @param res - Response object, used to send a response back to the client
      */
     public async updateShoppingCart(req: Request, res: Response): Promise<void> {
-        const userId: string = req.params.userId;  // Extract userId from the URL parameters
-        const { itemId, quantity } = req.body;  // Extract itemId and quantity from the request body
+        const userId: string = req.params.userId; // Extract userId from the URL parameters
+        const { itemId, quantity } = req.body; // Extract itemId and quantity from the request body
 
         try {
 
@@ -88,7 +87,7 @@ export class OrderItemController {
             }
 
             // Find the item in the user's cart by itemId
-            const itemIndex:any = userCart.items.findIndex((item: any) => item.id === itemId);
+            const itemIndex: any = userCart.items.findIndex((item: any) => item.id === itemId);
 
             // If the item is not found, send a 404 error
             if (itemIndex === -1) {
@@ -110,6 +109,3 @@ export class OrderItemController {
         }
     }
 }
-
-        
-   
