@@ -1,9 +1,8 @@
 import { Router } from "express";
-import asyncHandler from "express-async-handler";
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
-
+import asyncHandler from "express-async-handler";
 
 export const router: Router = Router();
 
@@ -19,18 +18,22 @@ router.post("/users/register", (req, res) => userController.register(req, res));
 router.post("/users/login", (req, res) => userController.login(req, res));
 
 //NOTE: orderItemConroller
-router.get("/orderitems", (req, res, next) => {
-    orderItemController.getAllOrderItems(req, res).catch(next);
+router.get(
+    "/orderitems",
+    asyncHandler(async (req, res) => orderItemController.getAllOrderItems(req, res))
+);
+//router.get("/orderItems", orderItemController.getAll);
+
+router.put("/cart/:userId/item", (req, res, next) => {
+    orderItemController.updateShoppingCart(req, res).catch(next);
 });
-
-router.put("/cart/:userId/item", asyncHandler(async (req, res) => orderItemController.updateShoppingCart(req, res)));
-
-
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
 
-router.post("/cart/add", asyncHandler(async (req, res) => orderItemController.addOrderItemToCart(req, res)));
+router.post("/cart/add", (req, res, next) => {
+    orderItemController.addOrderItemToCart(req, res).catch(next);
+});
 
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));
