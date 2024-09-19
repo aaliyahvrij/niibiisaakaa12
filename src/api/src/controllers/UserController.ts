@@ -1,105 +1,131 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { getConnection, queryDatabase } from "../services/databaseService"; 
 import { UserData } from "@shared/types";
 import { UserLoginFormModel, UserRegisterFormModel } from "@shared/formModels";
-import { orderItems, users } from "../fakeDatabase";
 import { CustomJwtPayload } from "../types/jwt";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+import { orderItems } from "../fakeDatabase";
 
-/**
- * Handles all endpoints related to the User resource
- */
 export class UserController {
     /**
      * Register a user using {@link UserRegisterFormModel}
-     *
      * Returns a 200 with a message when successful.
      * Returns a 400 with a message detailing the reason otherwise.
      *
      * @param req Request object
      * @param res Response object
      */
-    public register(req: Request, res: Response): void {
+    public async register(req: Request, res: Response): Promise<void> {
         const formModel: UserRegisterFormModel = req.body as UserRegisterFormModel;
-
-        // TODO: Validate empty email/password/name
-
-        // Validate if the user already exists
-        const existingUser: UserData | undefined = users.find((u) => u.email === formModel.email);
-
-        if (existingUser) {
-            res.status(400).json({ message: "This email address is already used." });
-
+    
+        if (!formModel.email || !formModel.password || !formModel.username || !formModel.DateOfBirth) {
+            res.status(400).json({ message: "All fields, including date of birth, are required" });
             return;
         }
+    
+        try {
+            const connection = await getConnection();
+    
 
-        // Hash the password
-        const hashedPassword: string = bcrypt.hashSync(formModel.password, 10);
+            const existingUser = await queryDatabase<UserData[]>(
+                connection,
+                "SELECT * FROM user WHERE email = ?",
+                formModel.email
+            );
+    
+            if (existingUser.length > 0) {
+                res.status(400).json({ message: "This email address is already used." });
+                return;
+            }
+    
+            const hashedPassword = bcrypt.hashSync(formModel.password, 10);
+            console.log(formModel); 
 
-        // Create a new user and store it in the "fake" database
-        const user: UserData = {
-            id: this.generateFakeId(),
 
-            email: formModel.email,
-            password: hashedPassword,
-            name: formModel.name,
-        };
+         
+            await queryDatabase(
+                connection,
+                "INSERT INTO user (email, password, username, street, housenumber, country, dateofbirth) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                formModel.email,
+                hashedPassword,
+                formModel.username,
+                formModel.street || '',
+                formModel.housenumber || '',
+                formModel.country || '',
+                formModel.DateOfBirth  
+            );
 
-        users.push(user);
-
-        res.status(200).json({ message: "Successfully registered user." });
+            res.status(200).json({ message: "Successfully registered user." });
+        } catch (error) {
+            console.error("Error during registration:", error);
+            res.status(500).json({ message: "Server error during registration." });
+        }
     }
+    
 
     /**
      * Login a user using a {@link UserLoginFormModel}
-     *
      * Returns a 200 with a message when successful.
      * Returns a 400 with a message detailing the reason otherwise.
      *
      * @param req Request object
      * @param res Response object
      */
-    public login(req: Request, res: Response): void {
+    public async login(req: Request, res: Response): Promise<void> {
         const formModel: UserLoginFormModel = req.body as UserLoginFormModel;
 
-        // TODO: Validate empty email/password
-
-        // Retrieve user from the fake database
-        const user: UserData | undefined = users.find((u) => u.email === formModel.email);
-
-        if (!user) {
-            res.status(400).json({ message: "User not found" });
-
+        if (!formModel.email || !formModel.password) {
+            res.status(400).json({ message: "Both email and password are required." });
             return;
         }
 
-        const passwordMatch: boolean = bcrypt.compareSync(formModel.password, user.password);
+        try {
+            const connection = await getConnection();
 
-        if (!passwordMatch) {
-            res.status(400).json({ message: "Incorrect password" });
+            // Retrieve user from the database
+            const users = await queryDatabase<UserData[]>(
+                connection,
+                "SELECT * FROM user WHERE email = ?",
+                formModel.email
+            );
 
-            return;
+            const user = users[0];
+
+            if (!user) {
+                res.status(400).json({ message: "User not found" });
+                return;
+            }
+
+            const passwordMatch = bcrypt.compareSync(formModel.password, user.password);
+
+            if (!passwordMatch) {
+                res.status(400).json({ message: "Incorrect password" });
+                return;
+            }
+
+            // Generate a JWT Token
+            const payload: CustomJwtPayload = { userId: user.id };
+
+            const token = jwt.sign(payload, process.env.JWT_SECRET_KEY as string, { expiresIn: "1h" });
+
+            res.json({ token });
+        } catch (error) {
+            console.error("Error during login:", error);
+            res.status(500).json({ message: "Server error during login." });
         }
-
-        // Generate a JWT Token
-        const payload: CustomJwtPayload = { userId: user.id };
-
-        const token: string = jwt.sign(payload, process.env.JWT_SECRET_KEY, { expiresIn: "1h" });
-
-        res.json({ token });
     }
 
     /**
      * Logout a user using a valid JWT token
-     *
-     * Always a returns a 200 signaling success
+     * Always returns a 200 signaling success
      *
      * @param _ Request object (unused)
      * @param res Response object
      */
     public logout(_: Request, res: Response): void {
-        // TODO: Optional, but revoke the JWT Token.
+        // TODO: Optional: Revoke the JWT token.
 
         res.json({
             message: "You are logged out.",
@@ -108,58 +134,56 @@ export class UserController {
 
     /**
      * Temporary method to return some data about a user with a valid JWT token
-     *
-     * Always a returns a 200 with {@link UserHelloResponse} as the body.
-     *
-     * @param req Request object
-     * @param res Response object
-     */
-    public hello(req: Request, res: Response): void {
-        const userData: UserData = req.user!;
-
-        const cartItemNames: string[] | undefined = userData.cart?.map(
-            (e) => orderItems.find((f) => f.id === e.id)!.name
-        );
-
-        const response: UserHelloResponse = {
-            email: userData.email,
-            cartItems: cartItemNames,
-        };
-
-        res.json(response);
-    }
-
-    /**
-     * Add a order item to the cart of the user
-     *
-     * Always a returns a 200 with the total number of order items in the cart as the body.
+     * Always returns a 200 with {@link UserHelloResponse} as the body.
      *
      * @param req Request object
      * @param res Response object
      */
-    public addOrderItemToCart(req: Request, res: Response): void {
-        const userData: UserData = req.user!;
-        const id: number = parseInt(req.params.id);
+    public async hello(req: Request, res: Response): Promise<void> {
+        try {
+            const userData: UserData = req.user!;
 
-        // TODO: Validation
+            const cartItemNames: string[] | undefined = userData.cart?.map(
+                (e) => orderItems.find((f) => f.id === e.id)!.name
+            );
 
-        userData.cart ??= [];
-        userData.cart.push({
-            id: id,
-            amount: 1,
-        });
+            const response: UserHelloResponse = {
+                email: userData.email,
+                cartItems: cartItemNames,
+            };
 
-        res.json(userData.cart?.length || 0);
+            res.json(response);
+        } catch (error) {
+            console.error("Error in hello method:", error);
+            res.status(500).json({ message: "Server error in hello method." });
+        }
     }
 
     /**
-     * Generate an id for a user
+     * Add an order item to the cart of the user
+     * Always returns a 200 with the total number of order items in the cart as the body.
      *
-     * @note Do not use this method in production, it exists purely for our fake database!
-     * 
-     * @returns Generated id
+     * @param req Request object
+     * @param res Response object
      */
-    private generateFakeId(): number {
-        return users.length + 1;
+    public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
+        try {
+            const userData: UserData = req.user!;
+            const id: number = parseInt(req.params.id);
+
+            // TODO: Validate item ID and check if it exists in the database
+
+            userData.cart ??= [];
+            userData.cart.push({
+                id: id,
+                amount: 1,
+            });
+
+            res.json(userData.cart?.length || 0);
+        } catch (error) {
+            console.error("Error adding item to cart:", error);
+            res.status(500).json({ message: "Server error adding item to cart." });
+        }
     }
+
 }
