@@ -1,4 +1,3 @@
-import { Address } from "./Address";
 import { CartItem } from "./CartItem";
 import { Order } from "./Order";
 
@@ -12,11 +11,11 @@ export type UserData = {
     id: number;
     email: string;
     password: string;
-    name: string;
-
-    firstName?: string;
-    lastName?: string;
-    addresses?: Address[];
+    username: string;
+    street: string;
+    dateofbirth: Date;
+    housenumber: string;
+    country: string;
     orders?: Order[];
     authorizationLevel?: AuthorizationLevel;
     cart?: CartItem[];

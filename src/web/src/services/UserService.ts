@@ -52,6 +52,7 @@ export class UserService {
      * @returns `true` when successful, otherwise `false`.
      */
     public async register(formData: UserRegisterFormModel): Promise<boolean> {
+        
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/register`, {
             method: "post",
             headers: headers,

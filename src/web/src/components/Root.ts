@@ -91,7 +91,6 @@ body {
     border-radius: 4px;
     background-color: #fff;
 }
- }
  h1 {
      text-align: center;
      font-size: 24px;
@@ -450,7 +449,7 @@ public async connectedCallback(): Promise<void> {
             <div class="loginform">
                 ${this.renderEmail()} ${this.renderPassword()}
 
-                <div
+                <div>
                     <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="submit">Log In</button>
                 </div>
 
@@ -496,7 +495,6 @@ public async connectedCallback(): Promise<void> {
         `;
     }
     
-
 
     /**
      * Renders the login button in the navigation
@@ -680,6 +678,7 @@ private Gender(): TemplateResult {
                 />
             </div>
         `;
+        
     }
 
     /**
@@ -721,5 +720,7 @@ private Gender(): TemplateResult {
     private onCountry(event: InputEvent): void {
         this._Country = (event.target as HTMLInputElement).value;
     }
+
+    
 }
 
