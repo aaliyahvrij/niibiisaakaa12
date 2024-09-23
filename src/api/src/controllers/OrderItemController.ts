@@ -39,18 +39,33 @@ export class OrderItemController {
      * @returns {Promise<void>}
      */
     public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
-        const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
-        const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
+        const { cartId, orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
+        let connection: any = null;
+
 
         try {
-            const connection: any = await getConnection(); // Gets a connection to the database.
+             connection = await getConnection(); // Gets a connection to the database.
 
-            // Executes an SQL query to insert the new order item into the 'shopping_cart' table.
-            // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
+            // Check if the user already has an active cart
+            const [cart] = await queryDatabase(
+                connection,
+                "SELECT * FROM cart WHERE id = ?",
+                [cartId]
+            );
+
+            // if there is no cart, sends a error code
+            if (!cart) {
+                res.status(404).json({ message: "Cart not found" });
+                return;
+            }
+
+
+            // Executes an SQL query to insert the new order item into the 'cart_items' table.
+            // It links the order item with the user, using 'id', 'orderItemId', and the 'amount' to insert.
             await queryDatabase(
                 connection,
-                "INSERT INTO shopping_cart (user_id, orderItem_id, amount) VALUES (?, ?, ?)",
-                [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
+                "INSERT INTO cart_items ( id, item_id, amount) VALUES (?, ?, ?)",
+                [cartId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
             );
 
             connection.release(); // Releases the database connection after the query has been executed.
@@ -78,7 +93,7 @@ export class OrderItemController {
             const connection: any = await getConnection();
 
             // Fetch the user's shopping cart from the database
-            const userCart: any = await queryDatabase(connection,"SELECT * FROM carts WHERE userId = ?", userId);
+            const userCart: any = await queryDatabase(connection, "SELECT * FROM carts WHERE userId = ?", userId);
 
             // If no cart found for the user, send a 404 error
             if (!userCart) {
@@ -99,7 +114,7 @@ export class OrderItemController {
             userCart.items[itemIndex].quantity = quantity;
 
             // Save the updated cart to the database
-            await queryDatabase(connection,"UPDATE carts SET items = ? WHERE userId = ?", userCart.items, userId);
+            await queryDatabase(connection, "UPDATE carts SET items = ? WHERE userId = ?", userCart.items, userId);
 
             // Send success response to the client
             res.status(200).json({ message: "Item quantity successfully updated" });
