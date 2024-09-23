@@ -1,12 +1,9 @@
-import { LitElement, TemplateResult, css, html, nothing } from "lit";
-import { customElement, state } from "lit/decorators.js";
-
-enum MerchPage {
-    Merch = "merchitems",
-}
+import { LitElement, TemplateResult, css, html } from "lit";
+import { customElement } from "lit/decorators.js";
+import { OrderItem } from "c:/Users/aaliy/niibiisaakaa12/src/shared/types/";
 
 @customElement("merch-page")
-export class Merch extends LitElement {
+export class MerchPage extends LitElement {
     public static styles = css`
         header {
             background-color: #fbfbfa;
@@ -35,21 +32,33 @@ export class Merch extends LitElement {
             cursor: pointer;
         }
 
-        .form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .form label {
-            display: block;
-            margin-bottom: 5px;
+        .merch-container {
+            padding: 20px;
         }
     `;
 
-    @state()
-    private _currentPage: MerchPage = MerchPage.Merch;
+    private _orderItems: OrderItem[];
 
-    @state()
-    private _orderItems: MerchItem = [];
+    public render(): TemplateResult {
+        console.log("Rendering MerchPage component");
+
+        return html`
+            <div class="merch-container">
+                <h1>Merchandise</h1>
+                <div>
+                    <p>Merch will be here!</p>
+                </div>
+            </div>
+        `;
+    }
+
+    // private async getOrderItems(): Promise<void> {
+    //     const result: OrderItem[] | undefined = await ();
+
+    //     if (!result) {
+    //         return;
+    //     }
+
+    //     this._orderItems = result.filter((item) => item.type !== "merch");
+    // }
 }
