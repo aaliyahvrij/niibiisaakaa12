@@ -13,7 +13,7 @@ export type UserData = {
     password: string;
     username: string;
     street: string;
-    dateofbirth: Date;
+    birthday: Date;
     housenumber: string;
     country: string;
     orders?: Order[];

@@ -231,7 +231,7 @@ private _tokenService: TokenService = new TokenService();
 private _email: string = "";
 private _password: string = "";
 private _username: string = "";
-private _dateofbirth: string = "";
+private _birthday: string = "";
 private _gender: string = "";
 private _street: string = "";
 private _Housenumber: string = "";
@@ -302,7 +302,7 @@ public async connectedCallback(): Promise<void> {
             email: this._email,
             password: this._password,
             username: this._username,
-            DateOfBirth: this._dateofbirth,
+            birthday: this._birthday,
             gender: this._gender,
             street: this._street,
             housenumber: this._Housenumber,
@@ -607,7 +607,7 @@ private Gender(): TemplateResult {
                     type="date"
                     name="dateofbirth"
                     placeholder="03-06-2006"
-                    .value=${this._dateofbirth}
+                    .value=${this._birthday}
                     @change=${this.onDateofbirth}
                     />
     </div>
@@ -707,7 +707,7 @@ private Gender(): TemplateResult {
     }
 
     private onDateofbirth(event: InputEvent): void {
-        this._dateofbirth = (event.target as HTMLInputElement).value;
+        this._birthday = (event.target as HTMLInputElement).value;
     }
     private onStreet(event: InputEvent): void {
         this._street = (event.target as HTMLInputElement).value;

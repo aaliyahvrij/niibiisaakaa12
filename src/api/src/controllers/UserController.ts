@@ -20,7 +20,7 @@ export class UserController {
     public async register(req: Request, res: Response): Promise<void> {
         const formModel: UserRegisterFormModel = req.body as UserRegisterFormModel;
     
-        if (!formModel.email || !formModel.password || !formModel.username || !formModel.DateOfBirth) {
+        if (!formModel.email || !formModel.password || !formModel.username || !formModel.birthday) {
             res.status(400).json({ message: "All fields, including date of birth, are required" });
             return;
         }
@@ -47,14 +47,14 @@ export class UserController {
          
             await queryDatabase(
                 connection,
-                "INSERT INTO user (email, password, username, street, housenumber, country, dateofbirth) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO users (email, password, username, street, house_number, country, birthday) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 formModel.email,
                 hashedPassword,
                 formModel.username,
                 formModel.street || '',
                 formModel.housenumber || '',
                 formModel.country || '',
-                formModel.DateOfBirth  
+                formModel.birthday  
             );
 
             res.status(200).json({ message: "Successfully registered user." });
