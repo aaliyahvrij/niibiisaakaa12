@@ -49,7 +49,7 @@ export class OrderItemController {
             // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
             await queryDatabase(
                 connection,
-                "INSERT INTO shopping_cart (user_id, orderItem_id, amount) VALUES (?, ?, ?)",
+                "INSERT INTO cart_items (id, item_id, amount) VALUES (?, ?, ?)",
                 [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
             );
 
