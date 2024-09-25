@@ -78,7 +78,7 @@ export class OrderItemController {
             const connection: any = await getConnection();
 
             // Fetch the user's shopping cart from the database
-            const userCart: any = await queryDatabase(connection,"SELECT * FROM carts WHERE userId = ?", userId);
+            const userCart: any = await queryDatabase(connection,"SELECT * FROM cart_items WHERE user_id = ? AND item_id = ?", userId, itemId);
 
             // If no cart found for the user, send a 404 error
             if (!userCart) {
@@ -92,14 +92,16 @@ export class OrderItemController {
             // If the item is not found, send a 404 error
             if (itemIndex === -1) {
                 res.status(404).json({ message: "Item not found in cart" });
-                return;
+                return;           
+                
+
             }
 
             // Update the quantity of the item in the cart
             userCart.items[itemIndex].quantity = quantity;
 
             // Save the updated cart to the database
-            await queryDatabase(connection,"UPDATE carts SET items = ? WHERE userId = ?", userCart.items, userId);
+            await queryDatabase(connection,"UPDATE cart_items SET amount = ? WHERE user_id = ? AND item_id = ?", quantity, userId, itemId);
 
             // Send success response to the client
             res.status(200).json({ message: "Item quantity successfully updated" });
