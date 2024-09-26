@@ -1,6 +1,5 @@
 {
     "name": "webshop",
-    "type": "module",
     "version": "1.0.0",
     "private": true,
     "engines": {
@@ -34,6 +33,7 @@
         "typescript": "5.3.3"
     },
     "dependencies": {
+        "express-async-handler": "^1.2.0",
         "mime": "^4.0.4",
         "mysql2": "^3.11.3",
         "packages": "^0.0.8"
