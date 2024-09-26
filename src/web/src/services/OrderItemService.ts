@@ -22,4 +22,30 @@ export class OrderItemService {
 
         return (await response.json()) as OrderItem[];
     }
+    
+    public async addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
+        try {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}cart/add`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+               },
+               body: JSON.stringify({
+                orderItemId: orderItemId,
+                 amount: amount
+             })
+            });
+
+            if (!response.ok) {
+                console.error("Failed to add order item to cart:", response);
+                return undefined;
+            }
+
+            return response;
+        } catch (error) {
+            console.error("Error in addOrderItemToCart:", error);
+            return undefined;
+        }
+    }
 }
+
