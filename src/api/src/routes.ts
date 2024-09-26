@@ -38,6 +38,12 @@ router.get(
     asyncHandler(async (req, res) => orderItemController.addOrderItemToCart(req, res))
 );
 
+//NOTE: removeOrderToCart
+router.get(
+    "/cart/remove",
+    asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
+);
+
 //router.post("/cart/add", (req, res, next) => {
 //    orderItemController.addOrderItemToCart(req, res).catch(next);
 //});
