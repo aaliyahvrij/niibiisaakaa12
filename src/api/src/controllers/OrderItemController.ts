@@ -16,7 +16,7 @@ export class OrderItemController {
         try {
             connection = await getConnection();
 
-            const query: string = "SELECT * FROM orderItems"; // Here I will put the actual query when i know the database structure.
+            const query: string = "SELECT * FROM order_Items"; // Here I will put the actual query when i know the database structure.
 
             const orderItems: ResultSetHeader = await queryDatabase(connection, query);
 
@@ -73,12 +73,15 @@ export class OrderItemController {
         const { itemId, quantity } = req.body; // Extract itemId and quantity from the request body
 
         try {
-
             const connection: any = await getConnection();
 
             // Fetch the user's shopping cart from the database
-            const userCart: any = await queryDatabase(connection, "SELECT * FROM carts WHERE userId = ?", userId);
-
+            const userCart: any = await queryDatabase(
+                connection,
+                "SELECT * FROM carts WHERE userId = ?",
+                userId
+            );
+    
             // If no cart found for the user, send a 404 error
             if (!userCart) {
                 res.status(404).json({ message: "Shopping cart not found" });
@@ -98,8 +101,12 @@ export class OrderItemController {
             userCart.items[itemIndex].quantity = quantity;
 
             // Save the updated cart to the database
-            await queryDatabase(connection, "UPDATE carts SET items = ? WHERE userId = ?", userCart.items, userId);
-
+            await queryDatabase(
+                connection,
+                "UPDATE carts SET items = ? WHERE userId = ?",
+                userCart.items,
+                userId
+            );
             // Send success response to the client
             res.status(200).json({ message: "Item quantity successfully updated" });
         } catch (error) {
