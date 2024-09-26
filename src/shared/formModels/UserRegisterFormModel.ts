@@ -7,4 +7,7 @@ export type UserRegisterFormModel = {
     street: string;
     housenumber: string;
     country: string;
+
+    
 };
+

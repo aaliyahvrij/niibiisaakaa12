@@ -19,16 +19,47 @@ export class UserController {
      */
     public async register(req: Request, res: Response): Promise<void> {
         const formModel: UserRegisterFormModel = req.body as UserRegisterFormModel;
+        console.log('Received req.headers:', req.headers);
+        console.log('Received req.body:', req.body);
+
+        const missingFields: string[] = [];
     
-        if (!formModel.email || !formModel.password || !formModel.username || !formModel.birthday) {
-            res.status(400).json({ message: "All fields, including date of birth, are required" });
-            return;
+        if (!formModel.email) {
+            missingFields.push("email");
+        }
+        if (!formModel.password) {
+            missingFields.push("password");
+        }
+        if (!formModel.username) {
+            missingFields.push("username");
+        }
+        if (!formModel.birthday) {
+            missingFields.push("birthday");
+        }
+        if (!formModel.gender) {
+            missingFields.push("gender");
+        }
+        if (!formModel.street) {
+            missingFields.push("street");
+        }
+        if (!formModel.housenumber) {
+            missingFields.push("housenumber");
+        }
+        if (!formModel.country) {
+            missingFields.push("country");
         }
     
+
+        if (missingFields.length > 0) {
+            res.status(400).json({ 
+                message: "The following fields are missing or empty: " + missingFields.join(", ")
+            });
+            return;
+        }
+   
         try {
             const connection = await getConnection();
     
-
             const existingUser = await queryDatabase<UserData[]>(
                 connection,
                 "SELECT * FROM user WHERE email = ?",
@@ -41,22 +72,20 @@ export class UserController {
             }
     
             const hashedPassword = bcrypt.hashSync(formModel.password, 10);
-            console.log(formModel); 
-
-
-         
+    
             await queryDatabase(
                 connection,
-                "INSERT INTO users (email, password, username, street, house_number, country, birthday) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO users (email, password, username, street, house_number, country, birthday, gender) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 formModel.email,
                 hashedPassword,
                 formModel.username,
                 formModel.street || '',
                 formModel.housenumber || '',
                 formModel.country || '',
-                formModel.birthday  
+                formModel.birthday,
+                formModel.gender || ''
             );
-
+    
             res.status(200).json({ message: "Successfully registered user." });
         } catch (error) {
             console.error("Error during registration:", error);
@@ -105,7 +134,6 @@ export class UserController {
                 return;
             }
 
-            // Generate a JWT Token
             const payload: CustomJwtPayload = { userId: user.id };
 
             const token = jwt.sign(payload, process.env.JWT_SECRET_KEY as string, { expiresIn: "1h" });

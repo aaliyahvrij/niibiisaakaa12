@@ -234,8 +234,8 @@ private _username: string = "";
 private _birthday: string = "";
 private _gender: string = "";
 private _street: string = "";
-private _Housenumber: string = "";
-private _Country: string ="";
+private _housenumber: string = "";
+private _country: string ="";
 
 
 public async connectedCallback(): Promise<void> {
@@ -296,27 +296,33 @@ public async connectedCallback(): Promise<void> {
      * Handler for the register form
      */
     private async submitRegisterForm(): Promise<void> {
-        // TODO: Validation
-
+    
+        if (!this._email || !this._password || !this._username || !this._gender || !this._birthday || !this._street || !this._housenumber || !this._country) {
+            alert("All fields are required. Please fill in all the information.");
+            return;
+        }
+    
+        
         const result: boolean = await this._userService.register({
             email: this._email,
             password: this._password,
             username: this._username,
-            birthday: this._birthday,
             gender: this._gender,
+            birthday: this._birthday,
             street: this._street,
-            housenumber: this._Housenumber,
-            country: this._Country,
+            housenumber: this._housenumber,
+            country: this._country,
         });
-
+        
+    
         if (result) {
-            alert("Succesfully registered!");
-
+            alert("Successfully registered!");
             this._currentPage = RouterPage.Login;
         } else {
-            alert("Failed to register!");
+            alert("Failed to register.");
         }
     }
+    
 
     /**
      * Handler for the cart button
@@ -450,7 +456,7 @@ public async connectedCallback(): Promise<void> {
                 ${this.renderEmail()} ${this.renderPassword()}
 
                 <div>
-                    <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="submit">Log In</button>
+                <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="button">Log In</button>
                 </div>
 
                 <div>
@@ -486,14 +492,24 @@ public async connectedCallback(): Promise<void> {
                     />
                 </div>
     
-                ${this.renderEmail()} ${this.renderPassword()} ${this.renderDateofbirth()} ${this.Gender()} ${this.renderStreet()}
-                ${this.renderHouseNumber()} ${this.renderCountry()}
+                ${this.renderEmail()}
+                ${this.renderPassword()}
+                ${this.renderDateofbirth()}
+                ${this.Gender()}
+                ${this.renderStreet()}
+                ${this.renderHouseNumber()}
+                ${this.renderCountry()}
+    
                 <div>
-                    <button id="createaccountbutton" @click="${this.submitRegisterForm}" type="submit">Create Account</button>
-    </div>
+<button id="createaccountbutton" @click="${this.submitRegisterForm}" type="button">
+    Create Account
+</button>
+
+                </div>
             </div>
         `;
     }
+    
     
 
     /**
@@ -584,18 +600,19 @@ private Gender(): TemplateResult {
     <div>
         <label for="gender">Gender</label>
         <select
-            class="input-field"
-            name="gender"
-            .value=${this._gender}
-            @change=${this.onChangeGender}
-        >
-            <option value="">-- Maak een keuze --</option>
-            <option value="Man">Man</option>
-            <option value="Vrouw">Vrouw</option>
-            <option value="Zeg ik liever niet">Zeg ik liever niet</option>
-        </select>
+    class="input-field"
+    name="gender"
+    .value=${this._gender}
+    @change=${this.onChangeGender}
+>
+    <option value="">-- Maak een keuze --</option>
+    <option value="Man">Man</option>
+    <option value="Vrouw">Vrouw</option>
+    <option value="Zeg ik liever niet">Zeg ik liever niet</option>
+</select>
     </div>
 `;
+
 }
 
     private renderDateofbirth(): TemplateResult {
@@ -641,7 +658,7 @@ private Gender(): TemplateResult {
                     type="text"
                     name="Country"
                     placeholder="Country"
-                    .value=${this._Country}
+                    .value=${this._country}
                     @change=${this.onCountry}
                 />
             </div>
@@ -673,7 +690,7 @@ private Gender(): TemplateResult {
                     type="text"
                     name="House Number"
                     placeholder="House Number"
-                    .value=${this._Housenumber}
+                    .value=${this._housenumber}
                     @change=${this.onHousenumber}
                 />
             </div>
@@ -714,11 +731,11 @@ private Gender(): TemplateResult {
     }
 
     private onHousenumber(event: InputEvent): void {
-        this._Housenumber = (event.target as HTMLInputElement).value;
+        this._housenumber = (event.target as HTMLInputElement).value;
     }
 
     private onCountry(event: InputEvent): void {
-        this._Country = (event.target as HTMLInputElement).value;
+        this._country = (event.target as HTMLInputElement).value;
     }
 
     
