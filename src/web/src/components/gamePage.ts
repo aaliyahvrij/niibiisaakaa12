@@ -137,10 +137,14 @@ public render(): TemplateResult {
         <!-- Genre dropdown -->
       <label for="genre">Genre</label>
       <select id="genre" name="genre">
-        <option value="all">All Genres</option>
+      <option value="all">All Genres</option>
+      <option value="adventure">Adventure</option>
+        <option value="puzzle">Puzzle</option>
+        <option value="fantasy">Fantasy</option>
         <option value="action">Action</option>
-        <option value="adventure">Adventure</option>
         <option value="rpg">RPG</option>
+        <option value="mystery">Mystery</option>
+        <option value="horror">Horror</option>
       </select>
 
       <!-- Rating dropdown met sterren -->
