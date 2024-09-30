@@ -2,12 +2,12 @@ import { Router } from "express";
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
-import { ProductController } from "./controllers/ProductController";
+//import { ProductController } from "./controllers/ProductController";
 export const router: Router = Router();
 
 const userController: UserController = new UserController();
 const orderItemController: OrderItemController = new OrderItemController();
-const PruductController: ProductController = new ProductController();
+//const PruductController: ProductController = new ProductController();
 
 
 router.get("/", (_, res) => {
