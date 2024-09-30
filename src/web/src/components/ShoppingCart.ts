@@ -68,6 +68,18 @@ export class ShoppingCart extends LitElement {
             padding: 10px;
             text-align: left;
         }
+        .remove-btn {
+            background-color: red;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .remove-btn:hover {
+            background-color: darkred;
+        }
 
         .order-summary {
             margin-top: 20px;
@@ -125,6 +137,7 @@ export class ShoppingCart extends LitElement {
                                 <th>Item</th>
                                 <th>Quantity</th>
                                 <th>Price</th>
+                                <th>Remove</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -133,6 +146,9 @@ export class ShoppingCart extends LitElement {
                                     <td>${item.name}</td>
                                     <td>${item.quantity}</td>
                                     <td>€${item.price.toFixed(2)}</td>
+                                     <td>
+                                        <button class="remove-btn" @click="${():any => this.removeItem(item.id)}">Remove</button>
+                                    </td>
                                 </tr>
                             `)}
                         </tbody>
@@ -154,6 +170,12 @@ export class ShoppingCart extends LitElement {
             </div>
         `;
     }
+
+        // Event handler to remove item
+        private removeItem(itemId: number):any {
+            this.items = this.items.filter(item => item.id !== itemId);
+            this.requestUpdate(); // Force re-render to reflect the removal
+        }
 
     // Placeholder event handlers
     private addDiscount():any {

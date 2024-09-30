@@ -46,11 +46,11 @@ export class OrderItemController {
             try {
                 const connection: any = await getConnection(); // Gets a connection to the database.
     
-                // Executes an SQL query to insert the new order item into the 'shopping_cart' table.
-                // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
+                // Executes an SQL query to insert the new order item into the 'order_item' table.
+                // It links the order item with the orderitemid, using 'itemid' and the 'quantity' to insert.
                 await queryDatabase(
                     connection,
-                    "INSERT INTO cart_items (id, item_id, amount) VALUES (?, ?, ?)",
+                    "INSERT INTO order_item (order_item_id, item_id, quantity) VALUES (?, ?, ?)",
                     [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
                 );
     
@@ -83,7 +83,7 @@ export class OrderItemController {
             // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
             await queryDatabase(
                 connection,
-                "DELETE from cart_items (id, item_id, amount) VALUES (?, ?, ?)",
+                "DELETE from order_item (order_item_id, item_id, order_id, quantity) VALUES (?, ?, ?, ?)",
                 [userId, orderItemId] // Uses parameterized query to avoid SQL injection.
             );
 
