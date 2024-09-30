@@ -16,6 +16,7 @@ router.post("/users/register", (req, res) => userController.register(req, res));
 router.post("/users/login", (req, res) => userController.login(req, res));
 
 router.get("/orderItems", orderItemController.getAll);
+router.get("/orderItemById", (req, res) => orderItemController.getProductById(req, res));
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
