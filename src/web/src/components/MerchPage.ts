@@ -1,6 +1,6 @@
 import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement } from "lit/decorators.js";
-import { OrderItem } from "c:/Users/aaliy/niibiisaakaa12/src/shared/types/";
+//import { OrderItem } from "@shared/types";
 
 @customElement("merch-page")
 export class MerchPage extends LitElement {
@@ -37,7 +37,7 @@ export class MerchPage extends LitElement {
         }
     `;
 
-    private _orderItems: OrderItem[];
+    //private _orderItems: OrderItem[];
 
     public render(): TemplateResult {
         console.log("Rendering MerchPage component");
