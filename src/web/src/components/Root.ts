@@ -11,6 +11,7 @@ enum RouterPage {
     Home = "orderItems",
     Login = "login",
     Register = "register",
+    Details = "details",
 }
 
 /**
@@ -70,6 +71,9 @@ export class Root extends LitElement {
     private _orderItems: OrderItem[] = [];
 
     @state()
+    private _productInfo: OrderItem[] = [];
+
+    @state()
     public _cartItemsCount: number = 0;
 
     private _userService: UserService = new UserService();
@@ -85,6 +89,7 @@ export class Root extends LitElement {
 
         await this.getWelcome();
         await this.getOrderItems();
+        await this.getItemById();
     }
 
     /**
@@ -111,6 +116,19 @@ export class Root extends LitElement {
 
         this._orderItems = result;
     }
+
+    /**
+     * Get product info by id
+     */
+    private async getItemById(): Promise<void> {
+        const result: OrderItem[] | undefined = await this._orderItemService.getProductById("1");
+
+        if (!result) {
+            return;
+        }
+
+        this._productInfo = result;
+    }  
 
     /**
      * Handler for the login form
@@ -213,6 +231,9 @@ export class Root extends LitElement {
             case RouterPage.Register:
                 contentTemplate = this.renderRegister();
                 break;
+            case RouterPage.Details:
+                contentTemplate = this.renderDetails();
+                break;
             default:
                 contentTemplate = this.renderHome();
         }
@@ -229,7 +250,7 @@ export class Root extends LitElement {
                         <img src="/assets/img/logo.png" alt="Logo" />
                     </div>
 
-                    ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}
+                    ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()} ${this.renderDetailsInNav()}
                     ${this.renderLogoutInNav()}
                 </nav>
             </header>
@@ -338,6 +359,15 @@ export class Root extends LitElement {
     }
 
     /**
+     * Renders the details page
+     */
+    private renderDetails(): TemplateResult {
+        return html`<div>
+            test
+        </div>`;
+    }
+
+    /**
      * Renders the login button in the navigation
      */
     private renderLoginInNav(): TemplateResult {
@@ -368,6 +398,23 @@ export class Root extends LitElement {
             }}
         >
             <button>Registreren</button>
+        </div>`;
+    }
+
+    /**
+     * Renders the details button in the navigation
+     */
+    private renderDetailsInNav(): TemplateResult {
+        if (this._isLoggedIn) {
+            return html``;
+        }
+
+        return html` <div
+            @click=${(): void => {
+                this._currentPage = RouterPage.Details;
+            }}
+        >
+            <button>Details</button>
         </div>`;
     }
 

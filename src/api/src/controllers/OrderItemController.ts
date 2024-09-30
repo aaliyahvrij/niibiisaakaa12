@@ -23,15 +23,19 @@ export class OrderItemController {
      * @param _ Request object (unused)
      * @param res Response object
      */
-    public getProductById(_req: Request, res: Response): void {
+    public async getProductById(_req: Request, res: Response): Promise<void> {
+        let connection: any = null;
+        const id: number = 1; // Switch with logic to get id
         try {
-            const connection = await getConnection();
+            connection = await getConnection();
     
-            const productData: OrderItem = await queryDatabase<OrderItem[]>(
+            const productData: OrderItem[] = await queryDatabase<OrderItem[]>(
                 connection,
-                "SELECT * FROM item WHERE item_id = ?",
+                "SELECT * FROM lucastarsproducts WHERE item_id = ?",
                 id
             );
+
+            res.status(200).json(productData);
         } catch (error) {
             console.error("Error retrieving item data:", error);
             res.status(500).json({ message: "Server error retrieving data." });
