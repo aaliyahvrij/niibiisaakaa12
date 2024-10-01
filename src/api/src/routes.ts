@@ -29,22 +29,22 @@ router.put("/cart/:userId/item", (req, res, next) => {
 });
 
 
-
-// NOTE: Everything after this point only works with a valid JWT token!
-router.use(handleTokenBasedAuthentication);
-
-
 //NOTE: addOrderToCart
-router.get(
+router.post(
     "/cart/add",
     asyncHandler(async (req, res) => orderItemController.addOrderItemToCart(req, res))
 );
 
 //NOTE: removeOrderToCart
-router.get(
+router.delete(
     "/cart/remove",
     asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
 );
+
+// NOTE: Everything after this point only works with a valid JWT token!
+router.use(handleTokenBasedAuthentication);
+
+
 
 //router.post("/cart/add", (req, res, next) => {
 //    orderItemController.addOrderItemToCart(req, res).catch(next);

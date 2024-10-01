@@ -1,5 +1,6 @@
 import { LitElement, TemplateResult, css, html } from "lit";
-import { customElement } from "lit/decorators.js";
+import { customElement} from "lit/decorators.js";
+import { removeOrderItemToCart } from "../services/OrderItemService";
 
 @customElement("shopping-cart")
 export class ShoppingCart extends LitElement {
@@ -125,6 +126,8 @@ export class ShoppingCart extends LitElement {
         return subtotal + vat - this.discount;
     }
 
+   // private removeorderitemtocart:any= new this.removeOrderItemToCart();
+
     public render(): TemplateResult {
         return html`
             <div class="order-overview">
@@ -171,11 +174,17 @@ export class ShoppingCart extends LitElement {
         `;
     }
 
-        // Event handler to remove item
-        private removeItem(itemId: number):any {
-            this.items = this.items.filter(item => item.id !== itemId);
+    private async removeItem(orderItemId: number, quantity: number): Promise<void> {
+        const response:any = await removeOrderItemToCart(orderItemId, quantity); // Call the correct function
+
+        if (response) {
+            this.items = this.items.filter(item => item.id !== orderItemId); // Update the frontend to remove the item
             this.requestUpdate(); // Force re-render to reflect the removal
+            console.log("Item removed from cart.");
+        } else {
+            console.error("Error removing item from cart.");
         }
+    }
 
     // Placeholder event handlers
     private addDiscount():any {
