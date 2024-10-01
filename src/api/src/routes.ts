@@ -2,28 +2,33 @@ import { Router } from "express";
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
+import { ProductController } from "./controllers/ProductController";
 //import { ProductController } from "./controllers/ProductController";
 export const router: Router = Router();
 
 const userController: UserController = new UserController();
 const orderItemController: OrderItemController = new OrderItemController();
-//const PruductController: ProductController = new ProductController();
+const productController: ProductController = new ProductController();
 
 
 router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
-//NOTE: userContoller
+//NOTE: userController
 router.post("/users/register", (req, res) => userController.register(req, res));
 router.post("/users/login", (req, res) => userController.login(req, res));
 
-//NOTE: orderItemConroller
+//NOTE: orderItemController
 router.get("/orderitems", (req, res, next) => {
     orderItemController.getAllOrderItems(req, res).catch(next);
 });
 //router.get("/orderItems", orderItemController.getAll);
 
+// NOTE: productController 
+router.get("/GetAllGames", (res, req, next) => {   
+    productController.GetAllGames(res, req).catch(next);
+});
 
 
 router.put("/cart/:userId/item", (req, res, next) => {
