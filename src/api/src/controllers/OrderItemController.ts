@@ -63,6 +63,8 @@ export class OrderItemController {
         }
     }
 
+
+
     /**
      * Update the quantity of an item in the shopping cart (PUT request)
      *
@@ -74,34 +76,40 @@ export class OrderItemController {
         const { itemId, quantity } = req.body; // Extract itemId and quantity from the request body
 
         try {
-
             const connection: any = await getConnection();
 
             // Fetch the user's shopping cart from the database
-            const userCart: any = await queryDatabase(connection,"SELECT * FROM cart_items WHERE user_id = ? AND item_id = ?", userId, itemId);
+            const userCart: any = await queryDatabase(connection, "SELECT * FROM cart WHERE user_id = ?", [
+                userId,
+            ]);
 
             // If no cart found for the user, send a 404 error
-            if (!userCart) {
+            if (userCart.length === 0) {
                 res.status(404).json({ message: "Shopping cart not found" });
                 return;
             }
 
-            // Find the item in the user's cart by itemId
-            const itemIndex: any = userCart.items.findIndex((item: any) => item.id === itemId);
+            const cartId: any = userCart[0].cart_id; // Get the cart ID
 
-            // If the item is not found, send a 404 error
-            if (itemIndex === -1) {
+            // Check if the item is in the cart
+            const cartItem: any = await queryDatabase(
+                connection,
+                "SELECT * FROM cart_has_order_item WHERE cart_id = ? AND order_item_item_id = ?",
+                [cartId, itemId]
+            );
+
+            // If item not found, send a 404 error
+            if (cartItem.length === 0) {
                 res.status(404).json({ message: "Item not found in cart" });
-                return;           
-                
-
+                return;
             }
 
-            // Update the quantity of the item in the cart
-            userCart.items[itemIndex].quantity = quantity;
-
             // Save the updated cart to the database
-            await queryDatabase(connection,"UPDATE cart_items SET amount = ? WHERE user_id = ? AND item_id = ?", quantity, userId, itemId);
+            await queryDatabase(
+            connection,
+            "UPDATE cart_has_order_item SET quantity = ? WHERE cart_id = ? AND order_item_item_id = ?",
+            [quantity, cartId, itemId]
+        );
 
             // Send success response to the client
             res.status(200).json({ message: "Item quantity successfully updated" });
@@ -111,6 +119,3 @@ export class OrderItemController {
         }
     }
 }
-
-        
-   
