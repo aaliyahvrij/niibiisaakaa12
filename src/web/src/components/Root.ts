@@ -184,19 +184,52 @@ body {
     width: 140px; /* Vaste breedte om knop kleiner te maken */
     background-color: #2a377b; /* Blauwe kleur */
     color: white;
-    padding: 5px 0; /* Alleen verticale padding, geen padding links en rechts */
+    padding: 10px 20px; /* Pas padding aan voor mooiere ruimte */
     text-align: center; /* Tekst gecentreerd in de knop */
-    border: none;
+    border: none; /* Geen rand */
     border-radius: 10px; /* Lichte afronding van hoeken */
     font-size: 16px;
     cursor: pointer;
-    transition: background-color 0.3s ease, padding 0.3s ease; /* Voegt overgangen toe aan zowel kleur als padding */
+    transition: background-color 0.3s ease, padding 0.3s ease;
+    box-shadow: none; /* Geen schaduwen */
+    outline: none; /* Geen focusring */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#hoofdpaginabutton button {
+    background: none; /* Verwijder achtergrond van de interne knop */
+    border: none; /* Verwijder rand van de interne knop */
+    color: inherit; /* Kleur overnemen van de ouder */
+    font: inherit; /* Lettertype en grootte overnemen van de ouder */
+    cursor: pointer; /* Zorg ervoor dat de cursor blijft zoals verwacht */
+    padding: 0; /* Geen extra padding */
 }
 
 #hoofdpaginabutton:hover {
     background-color: #1f2c5d; /* Donkerdere kleur bij hover */
-    padding: 5px 0; /* Zorg ervoor dat de padding niet verandert bij hover */
 }
+.error-messages {
+    margin-top: 15px;
+    color: red;
+}
+
+.error-text {
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+
+#hoofdpaginabutton:active {
+    background-color: #1a2447; /* Nog donkerdere kleur bij klikken */
+}
+
+#hoofdpaginabutton:focus {
+    outline: none; /* Verwijdert focusring */
+}
+
+
 
  
  footer {
@@ -221,6 +254,11 @@ body {
     height: auto; /* De hoogte wordt automatisch aangepast in verhouding tot de breedte */
     cursor: pointer;
 }
+.error-message {
+            color: red; /* Maak de tekst rood voor foutmeldingen */
+            margin-top: 10px; /* Voeg wat ruimte toe boven de foutmelding */
+            font-size: 14px; /* Maak de tekst iets groter voor zichtbaarheid */
+        }
 
  `;
  
@@ -236,6 +274,7 @@ private _orderItems: OrderItem[] = [];
 
 @state()
 public _cartItemsCount: number = 0;
+
 
 @state()
 private _errorMessages: string[] = [];
@@ -290,20 +329,36 @@ public async connectedCallback(): Promise<void> {
      * Handler for the login form
      */
     private async submitLoginForm(): Promise<void> {
-        const result: { success: boolean, message?: string } = await this._userService.login({
+        // Reset error messages at the start
+        this._errorMessages = [];
+    
+        // Simple validation to check if email and password are filled
+        if (!this._email || !this._password) {
+            const errorMessage: string = "Please fill in all required fields.";
+            this._errorMessages.push(errorMessage);
+            return;
+        }
+    
+        // Try to log in using the UserService
+        const result: { success: boolean; message?: string } = await this._userService.login({
             email: this._email,
             password: this._password,
         });
     
+        // Handle the result of the login attempt
         if (result.success) {
-            alert("Successfully logged in!");
-    
+            alert("You have successfully logged in!");
             await this.getWelcome();
             this._currentPage = RouterPage.Home;
         } else {
-            alert(`Login failed: ${result.message}`);
+            const errorMessage: string = result.message?.toLowerCase().includes("incorrect")
+                ? "The email or password you entered is incorrect. Please try again."
+                : "An unexpected error occurred during the login process. Please try again later.";
+            
+            this._errorMessages.push(errorMessage);
         }
     }
+    
     
 
 
@@ -516,12 +571,22 @@ private async submitRegisterForm(): Promise<void> {
     private renderLogin(): TemplateResult {
         return html`
             <div class="loginform">
-                ${this.renderEmail()} ${this.renderPassword()}
-
+                <h2>Login to Your Account</h2>
+    
+                ${this.renderEmail()} 
+                ${this.renderPassword()}
+    
+                <!-- Error messages displayed here -->
+                ${this._errorMessages.length > 0
+                    ? html`<div class="error-messages">
+                          ${this._errorMessages.map((msg) => html`<p class="error-text">${msg}</p>`)}
+                      </div>`
+                    : nothing}
+    
                 <div>
-                <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="button">Log In</button>
+                    <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="button">Log In</button>
                 </div>
-
+    
                 <div>
                     Or
                     <button class="createaccountverwijzing"
@@ -531,11 +596,11 @@ private async submitRegisterForm(): Promise<void> {
                     >
                         Create Account
                     </button>
-
                 </div>
             </div>
         `;
     }
+    
 
     /**
      * Renders the register page

@@ -117,13 +117,10 @@ export class UserController {
         const user = users[0];
 
         if (!user) {
-            res.status(400).json({ message: "User not found" });
+            res.status(400).json({ message: "Incorrect password or email" });
             return;
         }
 
-        // Log input password and stored password for debugging
-        console.log('Input password:', formModel.password);
-        console.log('Stored password:', user.password);
 
         // Vergelijk het ingevoerde wachtwoord direct (geen bcrypt, dus geen hashing)
         if (formModel.password !== user.password) {
