@@ -12,6 +12,7 @@ enum RouterPage {
     Login = "login",
     Register = "register",
     Merch = "merchPage",
+    
 }
 
 /**
