@@ -28,8 +28,8 @@ export class OrderItemService {
      * 
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
-    public async getProductById(_productId: string): Promise<OrderItem[] | undefined> {
-        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById`, {
+    public async getProductById(productId: string): Promise<OrderItem[] | undefined> {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById?productId=${productId}`, {
             method: "get",
         });
 

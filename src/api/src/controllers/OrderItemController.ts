@@ -23,15 +23,16 @@ export class OrderItemController {
      * @param _ Request object (unused)
      * @param res Response object
      */
-    public async getProductById(_req: Request, res: Response): Promise<void> {
+    public async getProductById(req: Request, res: Response): Promise<void> {
         let connection: any = null;
-        const id: number = 1; // Switch with logic to get id
+        const id: string = req.params.id; // Switch with logic to get id
+        // const id: number = 1;
         try {
             connection = await getConnection();
     
             const productData: OrderItem[] = await queryDatabase<OrderItem[]>(
                 connection,
-                "SELECT * FROM lucastarsproducts WHERE item_id = ?",
+                "SELECT * FROM item WHERE item_id = ?",
                 id
             );
 
