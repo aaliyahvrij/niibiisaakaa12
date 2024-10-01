@@ -20,53 +20,46 @@ export class UserService {
      *
      * @returns `true` when successful, otherwise `false`.
      */
-    public async login(formData: UserLoginFormModel): Promise<boolean> {
+    public async login(formData: UserLoginFormModel): Promise<{ success: boolean, message?: string }> {
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/login`, {
             method: "post",
             headers: headers,
             body: JSON.stringify(formData),
         });
-
+    
         if (!response.ok) {
-            console.error(response);
-
-            return false;
+            const errorResponse: { message: string } = await response.json(); // Voeg type-annotatie toe hier
+            console.error("Login failed:", errorResponse.message);
+    
+            return { success: false, message: errorResponse.message };
         }
-
+    
         const json: { token: string | undefined } = await response.json();
-
+    
         if (json.token) {
             this._tokenService.setToken(json.token);
-
-            return true;
+            return { success: true };
         }
-
-        return false;
+    
+        return { success: false, message: "Unknown error occurred" };
     }
-
-    /**
-     * Handles user registration
-     *
-     * @param formData - Data to use during registration
-     *
-     * @returns `true` when successful, otherwise `false`.
-     */
+    
+    
     public async register(formData: UserRegisterFormModel): Promise<boolean> {
-        
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/register`, {
             method: "post",
             headers: headers,
             body: JSON.stringify(formData),
         });
-
+    
         if (!response.ok) {
-            console.error(response);
-
+            console.error("Registration failed:", response.statusText); // Verwijder de uitgebreide error logging
             return false;
         }
-
+    
         return true;
     }
+    
 
     /**
      * Handles user logout
@@ -86,11 +79,12 @@ export class UserService {
         });
 
         if (!response.ok) {
-            console.error(response);
-
+            const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
+            console.error("Logout failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
             return false;
         }
 
+        this._tokenService.removeToken(); // Zorg ervoor dat het token wordt verwijderd bij succesvol uitloggen
         return true;
     }
 
@@ -112,8 +106,8 @@ export class UserService {
         });
 
         if (!response.ok) {
-            console.error(response);
-
+            const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
+            console.error("Fetching welcome data failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
             return undefined;
         }
 
@@ -138,8 +132,8 @@ export class UserService {
         });
 
         if (!response.ok) {
-            console.error(response);
-
+            const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
+            console.error("Adding item to cart failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
             return undefined;
         }
 

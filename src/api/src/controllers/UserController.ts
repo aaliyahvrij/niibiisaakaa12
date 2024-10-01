@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { getConnection, queryDatabase } from "../services/databaseService"; 
 import { UserData } from "@shared/types";
@@ -9,6 +8,7 @@ import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { orderItems } from "../fakeDatabase";
 
 export class UserController {
+
     /**
      * Register a user using {@link UserRegisterFormModel}
      * Returns a 200 with a message when successful.
@@ -19,47 +19,41 @@ export class UserController {
      */
     public async register(req: Request, res: Response): Promise<void> {
         const formModel: UserRegisterFormModel = req.body as UserRegisterFormModel;
-        console.log('Received req.headers:', req.headers);
-        console.log('Received req.body:', req.body);
-
-        const missingFields: string[] = [];
     
-        if (!formModel.email) {
-            missingFields.push("email");
-        }
-        if (!formModel.password) {
-            missingFields.push("password");
-        }
-        if (!formModel.username) {
-            missingFields.push("username");
-        }
-        if (!formModel.birthday) {
-            missingFields.push("birthday");
-        }
-        if (!formModel.gender) {
-            missingFields.push("gender");
-        }
-        if (!formModel.street) {
-            missingFields.push("street");
-        }
-        if (!formModel.housenumber) {
-            missingFields.push("housenumber");
-        }
-        if (!formModel.country) {
-            missingFields.push("country");
-        }
+        // Bepaal de vereiste velden voor het formulier
+        const requiredFields: { [key: string]: string } = {
+            email: formModel.email,
+            password: formModel.password,
+            username: formModel.username,
+            birthday: formModel.birthday,
+            gender: formModel.gender,
+            street: formModel.street,
+            housenumber: formModel.housenumber,
+            country: formModel.country
+        };
     
-
+        // Controleer de ontbrekende velden
+        const missingFields: string[] = Object.keys(requiredFields).filter((field) => {
+            return !requiredFields[field]; // Controleert of een veld leeg of undefined is
+        });
+    
+        // Als er ontbrekende velden zijn, retourneer een foutmelding
         if (missingFields.length > 0) {
             res.status(400).json({ 
                 message: "The following fields are missing or empty: " + missingFields.join(", ")
             });
             return;
         }
-   
+
+        if (!/^\d+$/.test(formModel.housenumber)) {
+            res.status(400).json({ message: "House number must be a number." });
+            return;
+        }
+    
         try {
             const connection = await getConnection();
     
+            // Controleer of de gebruiker al bestaat
             const existingUser = await queryDatabase<UserData[]>(
                 connection,
                 "SELECT * FROM user WHERE email = ?",
@@ -71,13 +65,12 @@ export class UserController {
                 return;
             }
     
-            const hashedPassword = bcrypt.hashSync(formModel.password, 10);
-    
+            // Gebruiker toevoegen aan de database zonder hashing
             await queryDatabase(
                 connection,
-                "INSERT INTO users (email, password, username, street, house_number, country, birthday, gender) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO user (email, password, username, street, houseNumber, country, dateofBirth, gender) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 formModel.email,
-                hashedPassword,
+                formModel.password,  // Geen hashing, gewoon opslaan
                 formModel.username,
                 formModel.street || '',
                 formModel.housenumber || '',
@@ -86,6 +79,7 @@ export class UserController {
                 formModel.gender || ''
             );
     
+            // Geef een succesvolle registratieboodschap terug
             res.status(200).json({ message: "Successfully registered user." });
         } catch (error) {
             console.error("Error during registration:", error);
@@ -102,48 +96,53 @@ export class UserController {
      * @param req Request object
      * @param res Response object
      */
-    public async login(req: Request, res: Response): Promise<void> {
-        const formModel: UserLoginFormModel = req.body as UserLoginFormModel;
+   public async login(req: Request, res: Response): Promise<void> {
+    const formModel: UserLoginFormModel = req.body as UserLoginFormModel;
 
-        if (!formModel.email || !formModel.password) {
-            res.status(400).json({ message: "Both email and password are required." });
+    if (!formModel.email || !formModel.password) {
+        res.status(400).json({ message: "Both email and password are required." });
+        return;
+    }
+
+    try {
+        const connection = await getConnection();
+
+        // Retrieve user from the database
+        const users = await queryDatabase<UserData[]>(
+            connection,
+            "SELECT * FROM user WHERE email = ?",
+            formModel.email
+        );
+
+        const user = users[0];
+
+        if (!user) {
+            res.status(400).json({ message: "User not found" });
             return;
         }
 
-        try {
-            const connection = await getConnection();
+        // Log input password and stored password for debugging
+        console.log('Input password:', formModel.password);
+        console.log('Stored password:', user.password);
 
-            // Retrieve user from the database
-            const users = await queryDatabase<UserData[]>(
-                connection,
-                "SELECT * FROM user WHERE email = ?",
-                formModel.email
-            );
-
-            const user = users[0];
-
-            if (!user) {
-                res.status(400).json({ message: "User not found" });
-                return;
-            }
-
-            const passwordMatch = bcrypt.compareSync(formModel.password, user.password);
-
-            if (!passwordMatch) {
-                res.status(400).json({ message: "Incorrect password" });
-                return;
-            }
-
-            const payload: CustomJwtPayload = { userId: user.id };
-
-            const token = jwt.sign(payload, process.env.JWT_SECRET_KEY as string, { expiresIn: "1h" });
-
-            res.json({ token });
-        } catch (error) {
-            console.error("Error during login:", error);
-            res.status(500).json({ message: "Server error during login." });
+        // Vergelijk het ingevoerde wachtwoord direct (geen bcrypt, dus geen hashing)
+        if (formModel.password !== user.password) {
+            res.status(400).json({ message: "Incorrect password" });
+            return;
         }
+
+        const payload: CustomJwtPayload = { userId: user.id };
+
+        const token = jwt.sign(payload, process.env.JWT_SECRET_KEY as string, { expiresIn: "1h" });
+
+        res.json({ token });
+    } catch (error) {
+        console.error("Error during login:", error);
+        res.status(500).json({ message: "Server error during login." });
     }
+}
+
+    
 
     /**
      * Logout a user using a valid JWT token
@@ -170,16 +169,21 @@ export class UserController {
     public async hello(req: Request, res: Response): Promise<void> {
         try {
             const userData: UserData = req.user!;
-
-            const cartItemNames: string[] | undefined = userData.cart?.map(
-                (e) => orderItems.find((f) => f.id === e.id)!.name
+    
+            // Controleer of cart bestaat, anders initialiseer het met een lege array
+            if (!userData.cart) {
+                userData.cart = [];
+            }
+    
+            const cartItemNames: string[] = userData.cart.map(
+                (e) => orderItems.find((f) => f.id === e.id)?.name || "Unknown item"
             );
-
+    
             const response: UserHelloResponse = {
                 email: userData.email,
                 cartItems: cartItemNames,
             };
-
+    
             res.json(response);
         } catch (error) {
             console.error("Error in hello method:", error);
@@ -213,5 +217,4 @@ export class UserController {
             res.status(500).json({ message: "Server error adding item to cart." });
         }
     }
-
 }

@@ -8,6 +8,7 @@ export enum AuthorizationLevel {
 }
 
 export type UserData = {
+    user_id: number;
     id: number;
     email: string;
     password: string;

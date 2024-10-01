@@ -1,4 +1,5 @@
 import { Router } from "express";
+
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
@@ -14,7 +15,7 @@ router.get("/", (_, res) => {
 });
 
 
-router.post("/users/register", (req, res) => userController.register(req, res));  
+router.post('/users/register', (req, res) => userController.register(req, res));
 
 router.post("/users/login", (req, res) => userController.login(req, res));
 
@@ -26,3 +27,4 @@ router.use(handleTokenBasedAuthentication);
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));
 router.post("/users/cart/:id", (req, res) => userController.addOrderItemToCart(req, res));
+

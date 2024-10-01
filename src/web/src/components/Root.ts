@@ -32,6 +32,17 @@ body {
     min-height: 100vh;       /* Zorg ervoor dat de body de volledige hoogte van het scherm heeft */
     margin: 0;
 }
+
+.error-messages {
+        color: red;
+        list-style-type: none;
+        padding: 0;
+        margin-top: 15px;
+    }
+
+    .error-messages li {
+        margin-bottom: 5px;
+    }
  
  header {
      background-color: #f5f5f5;
@@ -109,6 +120,8 @@ body {
      margin-bottom: 5px;
  }
  
+
+
  input[type="text"],
  input[type="email"],
  input[type="password"],
@@ -224,7 +237,10 @@ private _orderItems: OrderItem[] = [];
 @state()
 public _cartItemsCount: number = 0;
 
-private _userService: UserService = new UserService();
+@state()
+private _errorMessages: string[] = [];
+
+public _userService: UserService = new UserService();
 private _orderItemService: OrderItemService = new OrderItemService();
 private _tokenService: TokenService = new TokenService();
 
@@ -274,54 +290,101 @@ public async connectedCallback(): Promise<void> {
      * Handler for the login form
      */
     private async submitLoginForm(): Promise<void> {
-        // TODO: Validation
-
-        const result: boolean = await this._userService.login({
+        const result: { success: boolean, message?: string } = await this._userService.login({
             email: this._email,
             password: this._password,
         });
-
-        if (result) {
-            alert("Succesfully logged in!");
-
+    
+        if (result.success) {
+            alert("Successfully logged in!");
+    
             await this.getWelcome();
-
             this._currentPage = RouterPage.Home;
         } else {
-            alert("Failed to login!");
+            alert(`Login failed: ${result.message}`);
         }
+    }
+    
+
+
+// Methode voor wachtwoordvalidatie
+private validatePassword(password: string): string[] {
+    const passwordErrors: string[] = []; // Voeg hier een expliciete type-aanduiding toe
+
+    // Definieer een array van regels met elk een regex en een foutmelding
+    const validationRules: { validatiePassword: RegExp; error: string }[] = [
+        { validatiePassword: /.{8,}/, error: "Password must be at least 8 characters long." },
+        { validatiePassword: /[A-Z]/, error: "Password must contain at least one uppercase letter." },
+        { validatiePassword: /[a-z]/, error: "Password must contain at least one lowercase letter." },
+        { validatiePassword: /\d/, error: "Password must contain at least one number." },
+        { validatiePassword: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/, error: "Password must contain at least one special character (!@#$%^&*()_+-=[]{};':\"\\|,.<>/?)." }
+
+    ];
+
+    // Voor elke regel, controleer of het wachtwoord voldoet
+    validationRules.forEach(rule => {
+        if (!rule.validatiePassword.test(password)) {
+            passwordErrors.push(rule.error);
+        }
+    });
+
+    return passwordErrors;
+}
+
+
+// Verwerken van het registratieformulier
+private async submitRegisterForm(): Promise<void> {
+    // Reset foutmeldingen
+    this._errorMessages = [];
+
+    // Check voor ontbrekende velden
+    if (!this._email || !this._password || !this._username || !this._gender || !this._birthday || !this._street || !this._housenumber || !this._country) {
+        this._errorMessages.push("All fields are required. Please fill in all the information.");
     }
 
-    /**
-     * Handler for the register form
-     */
-    private async submitRegisterForm(): Promise<void> {
-    
-        if (!this._email || !this._password || !this._username || !this._gender || !this._birthday || !this._street || !this._housenumber || !this._country) {
-            alert("All fields are required. Please fill in all the information.");
-            return;
-        }
-    
-        
-        const result: boolean = await this._userService.register({
-            email: this._email,
-            password: this._password,
-            username: this._username,
-            gender: this._gender,
-            birthday: this._birthday,
-            street: this._street,
-            housenumber: this._housenumber,
-            country: this._country,
-        });
-        
-    
-        if (result) {
-            alert("Successfully registered!");
-            this._currentPage = RouterPage.Login;
-        } else {
-            alert("Failed to register.");
-        }
+    if (!/^\d+$/.test(this._housenumber)) {
+        this._errorMessages.push("House number must be a number.");
+        return;
     }
+
+    // Valideer e-mailadres
+    const emailRegex: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(this._email)) {
+        this._errorMessages.push("Please enter a valid email address.");
+    }
+
+
+
+    // Wachtwoordvalidatie
+    const passwordErrors: string[] = this.validatePassword(this._password);
+    this._errorMessages = [...this._errorMessages, ...passwordErrors]; 
+
+    // Als er fouten zijn, stop het proces en toon de fouten
+    if (this._errorMessages.length > 0) {
+        return;
+    }
+
+    // Ga verder met de registratie als er geen fouten zijn
+    const result: boolean = await this._userService.register({
+        email: this._email,
+        password: this._password,
+        username: this._username,
+        gender: this._gender,
+        birthday: this._birthday,
+        street: this._street,
+        housenumber: this._housenumber,
+        country: this._country,
+    });
+
+    if (result) {
+        alert("Successfully registered!");
+        this._currentPage = RouterPage.Login;
+    } else {
+        this._errorMessages.push("Failed to register.");
+    }
+}
+
+
     
 
     /**
@@ -486,7 +549,7 @@ public async connectedCallback(): Promise<void> {
                         class="input-field"
                         type="text"
                         name="username"
-                        placeholder="Gebruikersnaam"
+                        placeholder="Username"
                         .value=${this._username}
                         @change=${this.onChangeName}
                     />
@@ -500,11 +563,17 @@ public async connectedCallback(): Promise<void> {
                 ${this.renderHouseNumber()}
                 ${this.renderCountry()}
     
+                <!-- Toon foutmeldingen hier -->
+                ${this._errorMessages.length > 0
+                    ? html`<ul class="error-messages">
+                        ${this._errorMessages.map((message) => html`<li>${message}</li>`)}
+                      </ul>`
+                    : nothing}
+    
                 <div>
-<button id="createaccountbutton" @click="${this.submitRegisterForm}" type="button">
-    Create Account
-</button>
-
+                    <button id="createaccountbutton" @click="${this.submitRegisterForm}" type="button">
+                        Create Account
+                    </button>
                 </div>
             </div>
         `;
@@ -605,10 +674,10 @@ private Gender(): TemplateResult {
     .value=${this._gender}
     @change=${this.onChangeGender}
 >
-    <option value="">-- Maak een keuze --</option>
-    <option value="Man">Man</option>
-    <option value="Vrouw">Vrouw</option>
-    <option value="Zeg ik liever niet">Zeg ik liever niet</option>
+    <option value="">-- Make a choice --</option>
+    <option value="Man">Male</option>
+    <option value="Vrouw">Female</option>
+    <option value="Zeg ik liever niet">Prefer not to say</option>
 </select>
     </div>
 `;
@@ -637,12 +706,12 @@ private Gender(): TemplateResult {
     private renderPassword(): TemplateResult {
         return html`
             <div>
-                <label for="password">Wachtwoord</label>
+                <label for="password">Password</label>
                 <input
                     class="input-field"
                     type="password"
                     name="password"
-                    placeholder="Wachtwoord"
+                    placeholder="Password"
                     .value=${this._password}
                     @change=${this.onChangePassword}
                 />
