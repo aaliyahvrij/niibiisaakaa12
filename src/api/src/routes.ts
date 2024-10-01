@@ -12,11 +12,16 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
+router.get("/test", (_, res) => {
+    res.status(500).json({message:"test"});
+    return;
+});
+
 router.post("/users/register", (req, res) => userController.register(req, res));
 router.post("/users/login", (req, res) => userController.login(req, res));
 
 router.get("/orderItems", orderItemController.getAll);
-router.get("/orderItemById", orderItemController.getProductById);
+router.get("/orderItemById/:id", orderItemController.getProductById);
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
