@@ -20,7 +20,12 @@ router.post("/users/login", (req, res) => userController.login(req, res));
 //NOTE: orderItemConroller
 router.get(
     "/orderitems",
-    asyncHandler(async (req, res) => orderItemController.getAllOrderItems(req, res))
+    asyncHandler(async (req, res) => orderItemController.getAllItems(req, res))
+);
+
+router.get(
+    "/orderItems/merchItems",
+    asyncHandler(async (req, res) => orderItemController.getMerchItems(req, res))
 );
 //router.get("/orderItems", orderItemController.getAll);
 
