@@ -363,7 +363,7 @@ export class Root extends LitElement {
      */
     private renderDetails(): TemplateResult {
         return html`<div>
-            test
+            ${this._productInfo}
         </div>`;
     }
 
