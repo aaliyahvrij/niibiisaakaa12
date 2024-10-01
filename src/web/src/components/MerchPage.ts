@@ -1,6 +1,7 @@
 import { LitElement, TemplateResult, css, html } from "lit";
-import { customElement } from "lit/decorators.js";
-import { OrderItem } from "c:/Users/aaliy/niibiisaakaa12/src/shared/types/";
+import { customElement, state } from "lit/decorators.js";
+import { MerchItem } from "../../../shared/types/MerchItem";
+import { MerchItemService } from "../services/OrderItemService";
 
 @customElement("merch-page")
 export class MerchPage extends LitElement {
@@ -37,10 +38,26 @@ export class MerchPage extends LitElement {
         }
     `;
 
-    private _orderItems: OrderItem[];
+    @state()
+    private _merchItems: MerchItem[] = [];
+
+    private _merchItemService: MerchItemService = new MerchItemService();
+
+    public async connectedCallback(): Promise<void> {
+        super.connectedCallback();
+
+        await this.getMerchItems();
+    }
 
     public render(): TemplateResult {
         console.log("Rendering MerchPage component");
+
+        const merchItems: TemplateResult[] = this._merchItems.map((e) => this.renderMerchItem(e));
+        console.log(merchItems);
+
+        if (merchItems.length === 0) {
+            return html`<div class="order-items">Laden... Even geduld alstublieft.</div> `;
+        }
 
         return html`
             <div class="merch-container">
@@ -48,17 +65,35 @@ export class MerchPage extends LitElement {
                 <div>
                     <p>Merch will be here!</p>
                 </div>
+                <div class="merch-items">${merchItems}</div>
             </div>
         `;
     }
 
-    // private async getOrderItems(): Promise<void> {
-    //     const result: OrderItem[] | undefined = await ();
+    /**
+     * Get all available merch items
+     */
+    private async getMerchItems(): Promise<void> {
+        const result: MerchItem[] | undefined = await this._merchItemService.getAllMerch();
 
-    //     if (!result) {
-    //         return;
-    //     }
+        if (!result) {
+            return;
+        }
 
-    //     this._orderItems = result.filter((item) => item.type !== "merch");
-    // }
+        this._merchItems = result;
+    }
+
+    /**
+     * Renders a single order item
+     *
+     * @param merchItem Order item to render
+     */
+    private renderMerchItem(merchItem: MerchItem): TemplateResult {
+        return html`
+            <div class="merch-item">
+                <h2>${merchItem.name}</h2>
+                <p>${merchItem.description}</p>
+            </div>
+        `;
+    }
 }
