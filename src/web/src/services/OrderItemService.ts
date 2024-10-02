@@ -1,4 +1,4 @@
-import { OrderItem } from "@shared/types";
+import { CartItem, OrderItem } from "@shared/types";
 import { MerchItem } from "@shared/types/MerchItem";
 
 /**
@@ -46,5 +46,33 @@ export class MerchItemService {
         }
 
         return (await response.json()) as MerchItem[];
+    }
+}
+
+export class CartService {
+    private _cart: CartItem[] = []; // Holds the cart items
+
+    public getCart(): CartItem[] {
+        return this._cart;
+    }
+
+    public adjustItemCount(itemId: number, action: "increment" | "decrement"): void {
+        const existingItemIndex: number = this._cart.findIndex((item) => item.id === itemId);
+        console.log(this._cart);
+        if (action === "increment") {
+            if (existingItemIndex >= 0) {
+                this._cart[existingItemIndex].amount += 1; // Increment count
+            } else {
+                this._cart.push({ id: itemId, amount: 1 }); // Add new item
+            }
+        } else if (action === "decrement") {
+            if (existingItemIndex >= 0) {
+                if (this._cart[existingItemIndex].amount > 1) {
+                    this._cart[existingItemIndex].amount -= 1; // Decrement the count
+                } else {
+                    this._cart.splice(existingItemIndex, 1); // Remove item if amount is 0
+                }
+            }
+        }
     }
 }
