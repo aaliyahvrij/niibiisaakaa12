@@ -21,4 +21,19 @@ export class GameItemService {
 
     return (await response.json()) as GameItem[];
 }
+
+
+
+public async getGamesByGenre(genre: string): Promise<GameItem[]> {
+    const response: Response = await fetch(`${viteConfiguration.API_URL}gameitems?genre=${genre}`, {
+        method: "get",
+    });
+
+    if (!response.ok) {
+        console.error("Failed to fetch games:", response.statusText);
+        return []; // Retourneer een lege array als er een fout is
+    }
+
+    return (await response.json()) as GameItem[];
+}
 }

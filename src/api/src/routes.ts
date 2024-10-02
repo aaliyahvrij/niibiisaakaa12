@@ -23,6 +23,10 @@ router.get("/orderitems", (req, res, next) => {
     orderItemController.getAllOrderItems(req, res).catch(next);
 });
 
+router.get("/gameitems", (req, res, next) => {
+    orderItemController.getAllGameItems(req, res).catch(next);  // Get all game items
+});
+
 router.put("/cart/:userId/item", asyncHandler(async (req, res) => orderItemController.updateShoppingCart(req, res)));
 
 

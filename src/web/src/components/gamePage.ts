@@ -1,9 +1,14 @@
 import { LitElement, TemplateResult, css, html} from "lit";
 import { customElement, state, } from "lit/decorators.js";
+import { GameItem } from "@shared/types/GameItem";
+import { GameItemService } from "../services/GameItemService";
+
 
 @customElement("game-page")
 export class gamePage extends LitElement {
+  @state() private games: GameItem[] = [];
   @state() private priceValue: number = 50;
+ private gameItemService: GameItemService = new GameItemService();
 
     public static styles = css`
     :host {
@@ -52,6 +57,7 @@ export class gamePage extends LitElement {
     /* Cart icon styling */
     .cart-icon {
       font-size: 24px;
+      color:black;
       cursor: pointer;
     }
 
@@ -108,7 +114,78 @@ export class gamePage extends LitElement {
       margin-left: 10px;
       font-weight: bold;
     }
-    `;
+
+    .game-grid {
+  display: grid; 
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Dynamische kolomgrootte */
+  gap: 20px; 
+  padding: 20px; 
+}
+
+.game-grid ul {
+  list-style: none; 
+  padding: 0; 
+  margin: 0; 
+  display: contents; 
+}
+
+.game-grid li {
+  background-color: white; 
+  border: 1px solid #ddd; 
+  border-radius: 8px; 
+  padding: 10px; 
+  text-align: center; 
+  transition: transform 0.3s; 
+}
+
+.game-grid li:hover {
+  transform: scale(1.05); 
+}
+
+.game-grid img {
+  width: 100%; 
+  height: auto; 
+  border-radius: 4px; 
+}
+
+.game-grid h2 {
+  font-size: 1.2em; 
+  margin: 10px 0;
+}
+
+.game-grid p {
+  margin: 5px 0; 
+}
+
+`;
+
+// This function runs when the user picks a genre from the dropdown.
+private handleGenreChange(event: Event): void {
+  const target: HTMLSelectElement = event.target as HTMLSelectElement;
+  const selectedGenre: string = target.value;
+  console.log(`Selected genre: ${selectedGenre}`);
+  void this.fetchGames(selectedGenre); // Call the function to get the games
+}
+
+// It fetches all games or a default genre when the component loads
+public async connectedCallback(): Promise<void> {
+  super.connectedCallback();
+  await this.fetchGames("all"); // Get all games or a default genre
+}
+
+// This function gets games based on the selected genre from the service.
+private async fetchGames(genre: string): Promise<void> {
+  try {
+      const games: GameItem[] = await this.gameItemService.getGamesByGenre(genre);
+      this.games = games; // Zet de opgehaalde games
+  } catch (error) {
+      console.error("Error fetching games:", error);
+      this.games = []; 
+  }
+}
+
+
+
 
 // Function to handle the change event on the price slider
 private handlePriceChange(event: Event): void {
@@ -136,7 +213,7 @@ public render(): TemplateResult {
         <span>Filter:</span>
         <!-- Genre dropdown -->
       <label for="genre">Genre</label>
-      <select id="genre" name="genre">
+      <select id="genre" name="genre" @change="${this.handleGenreChange}">
       <option value="all">All Genres</option>
       <option value="adventure">Adventure</option>
         <option value="puzzle">Puzzle</option>
@@ -150,11 +227,12 @@ public render(): TemplateResult {
       <!-- Rating dropdown met sterren -->
       <label for="rating">Rating</label>
       <select id="rating" name="rating">
-        <option value="1">★☆☆☆☆</option>
-        <option value="2">★★☆☆☆</option>
-        <option value="3">★★★☆☆</option>
-        <option value="4">★★★★☆</option>
-        <option value="5">★★★★★</option>
+        <option value="1">☆☆☆☆☆</option>
+        <option value="2">★☆☆☆☆</option>
+        <option value="3">★★☆☆☆</option>
+        <option value="4">★★★☆☆</option>
+        <option value="5">★★★★☆</option>
+        <option value="6">★★★★★</option>
       </select>
 
       <div class="price-slider">
@@ -173,12 +251,28 @@ public render(): TemplateResult {
       </div>
 
     <div class="game-grid">
-      <p>This is where the games will be?</p>
-    </div>
-    
+      <!-- Render the games if they are there -->
+        ${this.games.length > 0
+          ? html`
+              <ul>
+                ${this.games.map(
+                  (game) => html`
+                    <li key=${game.item_id}>
+                      <img src="${game.thumbnail_url}" alt="${game.name}" />
+                      <h2>${game.name}</h2>
+                      <p>${game.description}</p>
+                      <p>Price: €${game.price}</p>
+                    </li>
+                  `
+                )}
+              </ul>
+            `
+          : html`<p>No games available at the moment.</p>`}
+      </div>
     `;
 
 }
 
 }
+
 
