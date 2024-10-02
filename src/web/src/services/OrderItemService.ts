@@ -1,4 +1,3 @@
-import { OrderItem } from "@shared/types";
 
 /**
  * Handles order item related functionality
@@ -9,20 +8,9 @@ export class OrderItemService {
      * 
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
-    public async getAll(): Promise<OrderItem[] | undefined> {
-        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItems`, {
-            method: "get",
-        });
-
-        if (!response.ok) {
-            console.error(response);
-
-            return undefined;
-        }
-
-        return (await response.json()) as OrderItem[];
+   
     }
-}
+
 
 export async function addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
     try {
@@ -50,7 +38,7 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
 }
 
 
-export async function removeOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
+export async function removeOrderItemToCart(): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
             method: "DELETE",
@@ -58,8 +46,7 @@ export async function removeOrderItemToCart(orderItemId: number, amount: number)
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                orderItemId: orderItemId,
-                amount: amount
+           
             })
         });
 

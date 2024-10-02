@@ -16,7 +16,6 @@ export class OrderItemController {
         try {
             connection = await getConnection();
 
-            const query: string = "SELECT * FROM order_Items"; // Here I will put the actual query when i know the database structure.
 
             const orderItems: ResultSetHeader = await queryDatabase(connection, query);
 
@@ -71,32 +70,29 @@ export class OrderItemController {
      * @param res {Response} - The response object to send feedback to the client.
      * @returns {Promise<void>}
      */
-
     public async removeOrderItemToCart(req: Request, res: Response): Promise<void> {
-        const { orderItemId } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
-        const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
-
+        const { orderItemId } = req.body;
+    
         try {
             const connection: any = await getConnection(); // Gets a connection to the database.
-
-            // Executes an SQL query to remove the new cart items from the 'cartitems' table.
-            // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
+    
+            // Executes a correct SQL query to delete an order item from the 'order_item' table.
+            // The WHERE clause ensures only the correct row is deleted.
             await queryDatabase(
                 connection,
-                "DELETE from order_item (order_item_id, item_id, order_id, quantity) VALUES (?, ?, ?, ?)",
-                [userId, orderItemId] // Uses parameterized query to avoid SQL injection.
+                "DELETE FROM order_item WHERE order_item_id = ?",
+                [orderItemId] // Uses parameterized query to avoid SQL injection.
             );
-
+    
             connection.release(); // Releases the database connection after the query has been executed.
-            res.status(200).json({ message: "Item successfully added to cart" }); // Sends a success message back to the client.
+            res.status(200).json({ message: "Item successfully removed from cart" }); // Sends a success message back to the client.
         } catch (error) {
             // If an error occurs during the process, it catches the error, logs it to the console,
-            // and sends a 500 HTTP response indicating that adding the item to the cart failed.
-            console.error("Error failed to delete item to cart:", error);
+            // and sends a 500 HTTP response indicating that removing the item from the cart failed.
+            console.error("Error failed to delete item from cart:", error);
             res.status(500).json({ message: "Failed to delete item from cart" });
         }
     }
-
     /**
      * Update the quantity of an item in the shopping cart (PUT request)
      *
