@@ -8,7 +8,7 @@ export class GameItemService {
      *
      * @returns A list of all game items when successful, otherwise `undefined`.
      */
- public async getAllGamesl(): Promise<GameItem[] | undefined> {
+ public async getAllGames(): Promise<GameItem[] | undefined> {
     const response: Response = await fetch(`${viteConfiguration.API_URL}gameitems`, {
         method: "get",
     });
