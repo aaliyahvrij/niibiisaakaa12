@@ -113,6 +113,7 @@ export class MerchPage extends LitElement {
         .price button {
             width: 50%;
             background-color: #ecae20;
+            text-align: center;
         }
     `;
 
@@ -181,7 +182,7 @@ export class MerchPage extends LitElement {
                     count > 0
                         ? html` <div class="counter">
                               <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
-                              <button class="countButton">Add ${count} to Cart</button>
+                              <button class="countButton">Confirm ${count}</button>
                               <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
                           </div>`
                         : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`
