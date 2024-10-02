@@ -34,40 +34,50 @@ export class MerchPage extends LitElement {
         }
 
         .merch-container {
+            display: flex;
         }
 
         .merch-items {
             display: flex;
             flex-direction: row;
             flex-wrap: wrap;
+            justify-content: center;
         }
 
         .merch-item {
-            background-color: red;
+            background-color: lightgrey;
             padding: 20px;
             margin: 10px;
-            display: block;
             width: 250px;
             border-radius: 5px;
             text-align: center;
             color: white;
+            align-items: stretch;
         }
 
         .merch-item h2 {
             font-size: 1.5em;
             margin-bottom: 10px;
+            color: #1e1e1e;
         }
 
         .merch-item p {
-            font-size: 1em;
-            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            height: auto;
+            max-height: calc(1.2em * 3);
+            color: #1e1e1e;
         }
 
         .merch-item button {
+            margin: 20px 10px 30px;
             width: 90%;
             padding: 10px;
-            background-color: #ffffff;
-            color: red;
+            background-color: #303655;
+            color: white;
             border: none;
             border-radius: 5px;
             cursor: pointer;
@@ -78,6 +88,31 @@ export class MerchPage extends LitElement {
             font-size: 1.2em;
             font-weight: bold;
             margin-top: 15px;
+        }
+
+        .counter {
+            display: flex;
+            align-items: center;
+            width: 50%;
+        }
+
+        .countButton {
+            display: flex;
+            align-content: start;
+        }
+
+        .price {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: baseline;
+            color: #1e1e1e;
+        }
+
+        .price button {
+            width: 50%;
+            background-color: #ecae20;
         }
     `;
 
@@ -137,15 +172,21 @@ export class MerchPage extends LitElement {
             <div class="merch-item">
                 <h2>${merchItem.name}</h2>
                 <p>${merchItem.description}</p>
-                <p>Price: €${merchItem.price}</p>
+                <button class="infoButton">More info</button>
 
-                ${count > 0
-                    ? html` <div class="counter">
-                          <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
-                          <span>${count}</span>
-                          <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
-                      </div>`
-                    : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`}
+                <div class="price"
+                <p>€ ${merchItem.price}</p>
+
+                ${
+                    count > 0
+                        ? html` <div class="counter">
+                              <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
+                              <button class="countButton">Add ${count} to Cart</button>
+                              <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
+                          </div>`
+                        : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`
+                }
+                    </div>
             </div>
         `;
     }
