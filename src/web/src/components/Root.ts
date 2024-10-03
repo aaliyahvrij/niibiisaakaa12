@@ -23,6 +23,24 @@ enum RouterPage {
 @customElement("webshop-root")
 export class Root extends LitElement {
     public static styles = css`
+        .order-item{
+        width: 150px;
+        background-color: blue
+        float: left
+
+        
+        }
+
+        .item {
+        color: black
+        }
+
+        .homeButton {
+        width: 150px; /* Set a fixed width */
+        height: 24px;
+        background-color: #ECAE20
+        }
+        
         header {
             background-color: #fbfbfa;
             padding: 10px;
@@ -178,6 +196,12 @@ export class Root extends LitElement {
             line-height: 1.6;
             color: #333;
         }
+
+        .order-items {
+    
+        
+        
+
     `;
 
     @state()
@@ -417,10 +441,12 @@ export class Root extends LitElement {
     private renderOrderItem(orderItem: OrderItem): TemplateResult {
         return html`
             <div class="order-item">
-                <h2>${orderItem.name}</h2>
+
+                <h2 class = "item">${orderItem.name}</h2>
+                <img src="${orderItem.imageURLs}" alt="alternatetext"
                 <p>${orderItem.description}</p>
                 
-                <button @click=${(): void => this.loadItemDetails(orderItem.id)}>
+                <button class = "homeButton" @click=${(): void => this.loadItemDetails(orderItem.id)}>
                     Load Item Details
                 </button>
 
