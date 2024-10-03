@@ -418,7 +418,6 @@ private async getWelcome(): Promise<void> {
     
         if (result.success) {
             this._loginErrorMessage = null; // Geen foutmelding meer na succesvolle inlog
-            alert("You have successfully logged in!");
             await this.getWelcome();
             this._currentPage = RouterPage.Home;
         } else {
@@ -755,58 +754,42 @@ private async submitRegisterForm(): Promise<void> {
             </div>
         `;
     }
-    
-    
 
-    /**
-     * Renders the login button in the navigation
-     */
-  /**
- * Renders the login button in the navigation
- */
-/**
- * Renders the login button in the navigation
- */
-private renderLoginInNav(): TemplateResult {
-    if (this._isLoggedIn) {
-        return html``; // Als de gebruiker is ingelogd, wordt de login-knop niet getoond
-    }
+    
 
     /**
      * Renders the details page
      */
-    private renderDetails(): TemplateResult {
-        return html`
-            <div class="product-details-container">
-                <h1 class="product-title">${this._productDetails[0].name}</h1>
+   private renderDetails(): TemplateResult {
+    return html`
+        <div class="product-details-container">
+            <h1 class="product-title">${this._productDetails[0].name}</h1>
 
-                <div class="product-banner">
-                    <img class="product-thumbnail" src="${this._productDetails[0].thumbnail_url}" alt="Product Thumbnail" />
-                    <div class="price-cart">
-                        <p class="product-price">€${this._productDetails[0].price}</p>
-                        <button class="add-to-cart">Add to Cart</button>
-                    </div>
-                </div>
-
-                <div class="product-meta">
-                    <div class="product-details">
-                        <h2>Description</h2>
-                        <p>${this._productDetails[0].description}</p>
-                    </div>
-                    <div class="product-metadata">
-                        <h2>Information</h2>
-                        <ul>
-                            <li>Release Date: 26 September 2024</li>
-                            <li>Genre: Horror</li>
-                            <li>Platform: PC</li>
-                            <!-- Add other metadata fields here -->
-                        </ul>
-                    </div>
+            <div class="product-banner">
+                <img class="product-thumbnail" src="${this._productDetails[0].thumbnail_url}" alt="Product Thumbnail" />
+                <div class="price-cart">
+                    <p class="product-price">€${this._productDetails[0].price}</p>
+                    <button class="add-to-cart">Add to Cart</button>
                 </div>
             </div>
-        `;
-    }
 
+            <div class="product-meta">
+                <div class="product-details">
+                    <h2>Description</h2>
+                    <p>${this._productDetails[0].description}</p>
+                </div>
+                <div class="product-metadata">
+                    <h2>Information</h2>
+                    <ul>
+                        <li>Release Date: 26 September 2024</li>
+                        <li>Genre: Horror</li>
+                        <li>Platform: PC</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    `;
+}
     /**
      * Renders the login button in the navigation
      */
