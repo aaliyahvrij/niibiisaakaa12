@@ -1,9 +1,10 @@
 import { LitElement, TemplateResult, css, html } from "lit";
-import { customElement} from "lit/decorators.js";
+import { customElement } from "lit/decorators.js";
 import { removeOrderItemToCart } from "../services/OrderItemService";
 
 @customElement("shopping-cart")
 export class ShoppingCart extends LitElement {
+    // Define styles for the component
     public static styles = css`
         header {
             background-color: #fbfbfa;
@@ -36,7 +37,7 @@ export class ShoppingCart extends LitElement {
             padding: 20px;
         }
 
-        /* Additional CSS for the order overview */
+        /* CSS for the order overview container */
         .order-overview {
             border: 1px solid #ccc;
             padding: 20px;
@@ -69,6 +70,8 @@ export class ShoppingCart extends LitElement {
             padding: 10px;
             text-align: left;
         }
+
+        /* Styling for the remove button */
         .remove-btn {
             background-color: red;
             color: white;
@@ -82,6 +85,7 @@ export class ShoppingCart extends LitElement {
             background-color: darkred;
         }
 
+        /* CSS for the order summary section */
         .order-summary {
             margin-top: 20px;
             text-align: right;
@@ -91,6 +95,7 @@ export class ShoppingCart extends LitElement {
             margin: 5px 0;
         }
 
+        /* CSS for the action buttons at the bottom */
         .buttons {
             margin-top: 20px;
             display: flex;
@@ -111,28 +116,30 @@ export class ShoppingCart extends LitElement {
         }
     `;
 
-    // Dummy items and prices for now, you can adjust this logic as needed
+    // Dummy data for order items and prices (this will be replaced with actual data)
     private items = [
-        { name: "Game [zelda: BOTW]", quantity: 1, price: 69.00 },
-        { name: "Merch [cup]", quantity: 2, price: 42.00 }
+        { name: "Game [zelda: BOTW]", quantity: 1, price: 60.00 },
+        { name: "Merch [cup]", quantity: 2, price: 40.00 }
     ];
 
-    private shipmentCost = 0.00;
-    private discount = 0.00;
-    private vatPercentage = 21; // 21% VAT
-    private get totalAmount():any {
-        const subtotal:any = this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-        const vat:any = subtotal * (this.vatPercentage / 100);
-        return subtotal + vat - this.discount;
+    private shipmentCost = 0.00;  // Shipping cost placeholder
+    private discount = 0.00;      // Discount placeholder
+    private vatPercentage = 21;   // VAT percentage (21%)
+
+    // Calculate the total amount including VAT and discount
+    private get totalAmount(): any {
+        const subtotal: any = this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);  // Sum of item prices
+        const vat: any = subtotal * (this.vatPercentage / 100);  // VAT calculation
+        return subtotal + vat - this.discount;  // Total amount including VAT minus any discounts
     }
 
-   // private removeorderitemtocart:any= new this.removeOrderItemToCart();
-
+    // Render the HTML structure of the component
     public render(): TemplateResult {
         return html`
             <div class="order-overview">
                 <h1>Order Overview</h1>
 
+                <!-- Table displaying order items -->
                 <div class="order-items">
                     <table>
                         <thead>
@@ -149,8 +156,9 @@ export class ShoppingCart extends LitElement {
                                     <td>${item.name}</td>
                                     <td>${item.quantity}</td>
                                     <td>€${item.price.toFixed(2)}</td>
-                                     <td>
-                                        <button class="remove-btn" @click="${():any => this.removeItem(item.id)}">Remove</button>
+                                    <!-- Remove button for each item -->
+                                    <td>
+                                        <button class="remove-btn" @click="${(): any => this.removeItem(item.id)}">Remove</button>
                                     </td>
                                 </tr>
                             `)}
@@ -158,6 +166,7 @@ export class ShoppingCart extends LitElement {
                     </table>
                 </div>
 
+                <!-- Display order -->
                 <div class="order-summary">
                     <p>Shipment costs: €${this.shipmentCost.toFixed(2)}</p>
                     <p>Discount: €${this.discount.toFixed(2)}</p>
@@ -165,6 +174,7 @@ export class ShoppingCart extends LitElement {
                     <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
                 </div>
 
+                <!-- Action buttons for applying discount, continuing shopping, and proceeding -->
                 <div class="buttons">
                     <button @click="${this.addDiscount}">Add Discount</button>
                     <button @click="${this.continueShopping}">Continue Shopping</button>
@@ -174,28 +184,32 @@ export class ShoppingCart extends LitElement {
         `;
     }
 
+    // Method to handle removing an item from the cart
     private async removeItem(orderItemId: number, quantity: number): Promise<void> {
-        const response:any = await removeOrderItemToCart(orderItemId, quantity); // Call the correct function
+        const response: any = await removeOrderItemToCart(orderItemId, quantity); // Call the service to remove item from the cart
 
         if (response) {
-            this.items = this.items.filter(item => item.id !== orderItemId); // Update the frontend to remove the item
-            this.requestUpdate(); // Force re-render to reflect the removal
+            // Update the items array to exclude the removed item
+            this.items = this.items.filter(item => item.id !== orderItemId);
+            this.requestUpdate(); // Force component to re-render
             console.log("Item removed from cart.");
         } else {
             console.error("Error removing item from cart.");
         }
     }
 
-    // Placeholder event handlers
-    private addDiscount():any {
+    // Placeholder method to handle adding a discount
+    private addDiscount(): any {
         console.log("Adding discount...");
     }
 
-    private continueShopping():any {
+    // Placeholder method for continuing shopping
+    private continueShopping(): any {
         console.log("Continuing shopping...");
     }
 
-    private nextStep():any {
+    // Placeholder method for proceeding to the next step
+    private nextStep(): any {
         console.log("Proceeding to next step...");
     }
 }
