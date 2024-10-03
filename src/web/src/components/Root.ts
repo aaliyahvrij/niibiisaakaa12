@@ -22,6 +22,25 @@ enum RouterPage {
 @customElement("webshop-root")
 export class Root extends LitElement {
     public static styles = css`
+
+    .order-item{
+        width: 150px;
+        background-color: blue
+        float: left
+        
+    }
+
+    .item {
+        color: black
+    }
+
+    .homeButton {
+        width: 150px; /* Set a fixed width */
+        height: 24px;
+        background-color: #ECAE20
+        }
+
+    
     * {
      margin: 0;
      padding: 0;
@@ -590,10 +609,9 @@ private async submitRegisterForm(): Promise<void> {
                         <div
                             class="logo"
                             @click=${(): void => {
-                                this._currentPage = RouterPage.Home;
+                                this._currentPage = RouterPage.HomePage;
                             }}
                         >
-                            <img src="/assets/img/logo.png" alt="Logo" />
                         </div>
                     <div
                         class="logo"
