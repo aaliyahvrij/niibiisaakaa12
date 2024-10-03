@@ -406,7 +406,7 @@ export class Root extends LitElement {
                     </div>
 
                     ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}
-                    ${this.renderLogoutInNav()} ${this.renderHomePageInNavv}
+                    ${this.renderLogoutInNav()}
                 </nav>
             </header>
             <main>${contentTemplate}</main>
@@ -492,14 +492,6 @@ export class Root extends LitElement {
      * Renders the home page
      */
 
-        private renderHomePageInNavv(): TemplateResult {
-            return html`
-                <div>
-                    <a href="#" @click=${(event: Event): void => this.navigateToHomePage(event)}<webshop-homepage></webshop-homepage>
-                </div>
-            `;
-        }
-    
     /**
      * Renders the register page
      */

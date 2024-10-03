@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { orderItems } from "../fakeDatabase";
 import { OrderItem } from "@shared/types";
 import { getConnection, queryDatabase } from "../services/databaseService"; 
+import { ResultSetHeader } from "mysql2";
 
 export class OrderItemController {
     /**
