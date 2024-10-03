@@ -1,0 +1,219 @@
+import { LitElement, TemplateResult, css, html } from "lit";
+import { customElement, state } from "lit/decorators.js";
+import { MerchItem } from "../../../shared/types/MerchItem";
+import { CartService, MerchItemService } from "../services/OrderItemService";
+
+@customElement("merch-page")
+export class MerchPage extends LitElement {
+    public static styles = css`
+        header {
+            background-color: #fbfbfa;
+            padding: 10px;
+        }
+
+        main {
+            padding: 10px;
+        }
+
+        footer {
+            background-color: #ecae20;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav .logo img {
+            width: auto;
+            height: 100px;
+            cursor: pointer;
+        }
+
+        .merch-container {
+            display: flex;
+        }
+
+        .merch-items {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .merch-item {
+            background-color: lightgrey;
+            padding: 20px;
+            margin: 10px;
+            width: 250px;
+            border-radius: 5px;
+            text-align: center;
+            color: white;
+            align-items: stretch;
+        }
+
+        .merch-item h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #1e1e1e;
+        }
+
+        .merch-item p {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            height: auto;
+            max-height: calc(1.2em * 3);
+            color: #1e1e1e;
+        }
+
+        .merch-item button {
+            margin: 20px 10px 30px;
+            width: 90%;
+            padding: 10px;
+            background-color: #303655;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .merch-item p:last-of-type {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .counter {
+            display: flex;
+            align-items: center;
+            width: 50%;
+        }
+
+        .countButton {
+            display: flex;
+            align-content: start;
+        }
+
+        .price {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: baseline;
+            color: #1e1e1e;
+        }
+
+        .price button {
+            width: 50%;
+            background-color: #ecae20;
+            text-align: center;
+        }
+    `;
+
+    @state()
+    private _merchItems: MerchItem[] = [];
+
+    private countMap: Map<number, number> = new Map();
+
+    private _merchItemService: MerchItemService = new MerchItemService();
+    private cartService: CartService = new CartService();
+
+    public async connectedCallback(): Promise<void> {
+        super.connectedCallback();
+
+        await this.getMerchItems();
+    }
+
+    public render(): TemplateResult {
+        console.log("Rendering MerchPage component");
+
+        const merchItems: TemplateResult[] = this._merchItems.map((e) => this.renderMerchItem(e));
+        // console.log(merchItems);
+
+        if (merchItems.length === 0) {
+            return html`<div class="order-items">Laden... Even geduld alstublieft.</div> `;
+        }
+
+        return html`
+            <h1>Merchandise</h1>
+            <div>
+                <p>Merch will be here!</p>
+            </div>
+            <div class="merch-container">
+                <div class="merch-items">${merchItems}</div>
+            </div>
+        `;
+    }
+
+    /**
+     * Get all available merch items
+     */
+    private async getMerchItems(): Promise<void> {
+        const result: MerchItem[] | undefined = await this._merchItemService.getAllMerch();
+
+        if (!result) {
+            return;
+        }
+
+        console.log("Retrieved Merch Items:", result); // Log the retrieved items
+        this._merchItems = result;
+    }
+
+    private renderMerchItem(merchItem: MerchItem): TemplateResult {
+        const count: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
+
+        return html`
+            <div class="merch-item">
+                <h2>${merchItem.name}</h2>
+                <p>${merchItem.description}</p>
+                <button class="infoButton">More info</button>
+
+                <div class="price"
+                <p>€ ${merchItem.price}</p>
+
+                ${
+                    count > 0
+                        ? html` <div class="counter">
+                              <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
+                              <button class="countButton">Confirm ${count}</button>
+                              <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
+                          </div>`
+                        : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`
+                }
+                    </div>
+            </div>
+        `;
+    }
+
+    private addToCart(merchItem: MerchItem): void {
+        this.countMap.set(merchItem.item_id, 1); // Set count for this item to 1
+        this.cartService.adjustItemCount(merchItem.item_id, "increment");
+        this.requestUpdate(); // Trigger re-render
+    }
+
+    private incrementItem(merchItem: MerchItem): void {
+        const currentCount: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
+        this.countMap.set(merchItem.item_id, currentCount + 1); // Increment the count for this item
+        this.cartService.adjustItemCount(merchItem.item_id, "increment");
+        this.requestUpdate(); // Trigger re-render
+    }
+
+    private decrementItem(merchItem: MerchItem): void {
+        const currentCount: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
+        if (currentCount > 0) {
+            this.countMap.set(merchItem.item_id, currentCount - 1); // Decrement the count
+            this.cartService.adjustItemCount(merchItem.item_id, "decrement");
+        }
+        if (currentCount - 1 === 0) {
+            this.countMap.delete(merchItem.item_id); // Remove item if amount is 0
+        }
+        this.requestUpdate(); // Trigger re-render
+    }
+}
