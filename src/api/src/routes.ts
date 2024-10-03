@@ -2,23 +2,46 @@ import { Router } from "express";
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
-
+import { ProductController } from "./controllers/ProductController";
+//import { ProductController } from "./controllers/ProductController";
 export const router: Router = Router();
 
 const userController: UserController = new UserController();
 const orderItemController: OrderItemController = new OrderItemController();
+const productController: ProductController = new ProductController();
+
 
 router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
+//NOTE: userController
 router.post("/users/register", (req, res) => userController.register(req, res));
 router.post("/users/login", (req, res) => userController.login(req, res));
 
-router.get("/orderItems", orderItemController.getAll);
+//NOTE: orderItemController
+router.get("/orderitems", (req, res, next) => {
+    orderItemController.getAllOrderItems(req, res).catch(next);
+});
+//router.get("/orderItems", orderItemController.getAll);
+
+// NOTE: productController 
+router.get("/GetAllGames", (res, req, next) => {   
+    productController.GetAllGames(res, req).catch(next);
+});
+
+
+router.put("/cart/:userId/item", (req, res, next) => {
+    orderItemController.updateShoppingCart(req, res).catch(next);
+});
+
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
+
+router.post("/cart/add", (req, res, next) => {
+    orderItemController.addOrderItemToCart(req, res).catch(next);
+});
 
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));
