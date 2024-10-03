@@ -25,8 +25,7 @@ export class OrderItemController {
      */
     public async getProductById(req: Request, res: Response): Promise<void> {
         let connection: any = null;
-        const id: string = req.params.id; // Switch with logic to get id
-        // const id: number = 1;
+        const id: string = req.params.id;
         try {
             connection = await getConnection();
     

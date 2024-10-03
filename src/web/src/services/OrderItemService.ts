@@ -1,4 +1,4 @@
-import { OrderItem } from "@shared/types";
+import { Item, OrderItem } from "@shared/types";
 
 /**
  * Handles order item related functionality
@@ -28,8 +28,8 @@ export class OrderItemService {
      * 
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
-    public async getProductById(productId: string): Promise<OrderItem[] | undefined> {
-        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById?productId=${productId}`, {
+    public async getProductById(productId: string): Promise<Item[] | undefined> {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById/${productId}`, {
             method: "get",
         });
 
@@ -39,6 +39,6 @@ export class OrderItemService {
             return undefined;
         }
 
-        return (await response.json()) as OrderItem[];
+        return (await response.json()) as Item[];
     }
 }
