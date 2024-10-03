@@ -5,12 +5,13 @@ import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
-import "./HomePage";
+import "../components/HomePage";
+
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
     Home = "orderItems",
-    HomePage = "Homepage",
+    HomePage = "Home-page",
     Login = "login",
     Register = "register",
     Merch = "merchPage",
@@ -231,13 +232,14 @@ export class Root extends LitElement {
                         class="logo"
                         @click=${(): void => {
                             this._currentPage = RouterPage.HomePage;
+                            console.log("click");
                         }}
                     >
                         <img src="/assets/img/logo.png" alt="Logo" />
                     </div>
 
                     ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}
-                    ${this.renderLogoutInNav()}
+                    ${this.renderLogoutInNav()} ${this.renderHomePageInNavv}
                 </nav>
             </header>
             <main>${contentTemplate}</main>
@@ -312,6 +314,18 @@ export class Root extends LitElement {
         `;
     }
 
+        /**
+     * Renders the home page
+     */
+
+        private renderHomePageInNavv(): TemplateResult {
+            return html`
+                <div>
+                    <a href="#" @click=${(event: Event): void => this.navigateToHomePage(event)}<webshop-homepage></webshop-homepage>
+                </div>
+            `;
+        }
+    
     /**
      * Renders the register page
      */
@@ -378,6 +392,12 @@ export class Root extends LitElement {
         </div>`;
     }
 
+    
+    private navigateToHomePage(event: Event): void {
+        event.preventDefault();
+        this._currentPage = RouterPage.HomePage;
+    }
+
     /**
      * Renders the cart button in the navigation
      */
@@ -390,6 +410,7 @@ export class Root extends LitElement {
             <button>Winkelmandje (${this._cartItemsCount} producten)</button>
         </div>`;
     }
+
 
     /**
      * Renders the logout button in the navigation
