@@ -1,4 +1,5 @@
 import { Router } from "express";
+
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
@@ -13,8 +14,13 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
-//NOTE: userContoller
+router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
+router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
+    userController.updateUserInfo(req, res)
+);
+
 router.post("/users/register", (req, res) => userController.register(req, res));
+
 router.post("/users/login", (req, res) => userController.login(req, res));
 
 //NOTE: orderItemConroller
@@ -33,7 +39,6 @@ router.put("/cart/:userId/item", (req, res, next) => {
     orderItemController.updateShoppingCart(req, res).catch(next);
 });
 
-// NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
 
 router.post(
