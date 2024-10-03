@@ -4,7 +4,9 @@ import { handleTokenBasedAuthentication } from "./middlewares/authenticationMidd
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
 
+
 export const router: Router = Router();
+
 
 const userController: UserController = new UserController();
 const orderItemController: OrderItemController = new OrderItemController();
@@ -14,6 +16,8 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
+router.get('/users/info', handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
+router.put('/users/info', handleTokenBasedAuthentication, (req, res) => userController.updateUserInfo(req, res));
 
 router.post('/users/register', (req, res) => userController.register(req, res));
 

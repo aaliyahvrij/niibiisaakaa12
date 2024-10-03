@@ -11,6 +11,7 @@ enum RouterPage {
     Home = "orderItems",
     Login = "login",
     Register = "Create Account",
+    UserInfo = "usersinfo",
 }
 
 /**
@@ -59,19 +60,52 @@ body {
      width: 100px;
      height: auto;
  }
- 
  nav {
-     display: flex;
-     padding: 0px;
-     gap: 20px;
-     align-items: center;
- }
- 
- nav a {
-     text-decoration: none;
-     color: #000;
-     font-weight: bold;
- }
+    display: flex;
+    justify-content: space-between; /* Zorgt ervoor dat nav-left en nav-right worden gescheiden */
+    align-items: center;
+    width: 100%;
+    padding: 10px 20px; /* Voeg wat padding toe voor ruimte rondom de navbar */
+}
+
+.nav-left {
+    display: flex;
+    gap: 20px; /* Zorgt voor een beetje ruimte tussen de knoppen aan de linkerkant */
+    align-items: center;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto; /* Zorgt ervoor dat nav-right naar de rechterkant wordt geduwd */
+}
+
+nav button {
+    background-color: #f5f5f5;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    color: #000;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+nav button:hover {
+    background-color: #ecae20; /* Gele achtergrond bij hover */
+    color: #fff;
+}
+
+
+nav button:active {
+    background-color: #d4981e; /* Donkerdere kleur bij klikken */
+}
+
+nav .logo img {
+    width: 60px; /* Aanpassen naar een betere grootte */
+    height: auto;
+    cursor: pointer;
+}
  
  
  .formregister {
@@ -107,6 +141,14 @@ body {
      font-size: 24px;
      margin-bottom: 20px;
  }
+ .error-message {
+    color: red;
+    margin-top: 10px;
+    font-size: 14px;
+    text-align: center;
+}
+
+
  
  .form-group {
      margin-bottom: 15px;
@@ -266,6 +308,10 @@ body {
 @state()
 private _currentPage: RouterPage = RouterPage.Home;
 
+
+@state()
+private _isLoading: boolean = true;
+
 @state()
 private _isLoggedIn: boolean = false;
 
@@ -275,6 +321,9 @@ private _orderItems: OrderItem[] = [];
 @state()
 public _cartItemsCount: number = 0;
 
+@state()
+private _loginErrorMessage: string | null = null;
+
 
 @state()
 private _errorMessages: string[] = [];
@@ -282,6 +331,7 @@ private _errorMessages: string[] = [];
 public _userService: UserService = new UserService();
 private _orderItemService: OrderItemService = new OrderItemService();
 private _tokenService: TokenService = new TokenService();
+
 
 private _email: string = "";
 private _password: string = "";
@@ -303,14 +353,25 @@ public async connectedCallback(): Promise<void> {
     /**
      * Check if the current token is valid and update the cart item total
      */
-    private async getWelcome(): Promise<void> {
-        const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
+private async getWelcome(): Promise<void> {
+    this._isLoading = true; // Begin de loading state
+
+    try {
+        const result: any = await this._userService.getWelcome();
         if (result) {
             this._isLoggedIn = true;
             this._cartItemsCount = result.cartItems?.length || 0;
+        } else {
+            this._isLoggedIn = false;
         }
+    } catch (error) {
+        console.error("Error fetching welcome data:", error);
+        this._isLoggedIn = false;
     }
+
+    this._isLoading = false; // Stop de loading state
+}
 
     /**
      * Get all available order items
@@ -329,35 +390,28 @@ public async connectedCallback(): Promise<void> {
      * Handler for the login form
      */
     private async submitLoginForm(): Promise<void> {
-        // Reset error messages at the start
         this._errorMessages = [];
     
-        // Simple validation to check if email and password are filled
         if (!this._email || !this._password) {
-            const errorMessage: string = "Please fill in all required fields.";
-            this._errorMessages.push(errorMessage);
+            this._loginErrorMessage = "Please fill in all required fields.";
             return;
         }
     
-        // Try to log in using the UserService
         const result: { success: boolean; message?: string } = await this._userService.login({
             email: this._email,
             password: this._password,
         });
     
-        // Handle the result of the login attempt
         if (result.success) {
+            this._loginErrorMessage = null; // Geen foutmelding meer na succesvolle inlog
             alert("You have successfully logged in!");
             await this.getWelcome();
             this._currentPage = RouterPage.Home;
         } else {
-            const errorMessage: string = result.message?.toLowerCase().includes("incorrect")
-                ? "The email or password you entered is incorrect. Please try again."
-                : "An unexpected error occurred during the login process. Please try again later.";
-            
-            this._errorMessages.push(errorMessage);
+            this._loginErrorMessage = "Incorrect password or email";
         }
     }
+    
     
     
 
@@ -397,10 +451,6 @@ private async submitRegisterForm(): Promise<void> {
         this._errorMessages.push("All fields are required. Please fill in all the information.");
     }
 
-    if (!/^\d+$/.test(this._housenumber)) {
-        this._errorMessages.push("House number must be a number.");
-        return;
-    }
 
     // Valideer e-mailadres
     const emailRegex: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -472,6 +522,7 @@ private async submitRegisterForm(): Promise<void> {
         this._isLoggedIn = false;
     }
 
+    
     /**
      * Handler for the "Add to cart"-button
      *
@@ -492,7 +543,7 @@ private async submitRegisterForm(): Promise<void> {
      */
     protected render(): TemplateResult {
         let contentTemplate: TemplateResult;
-
+    
         switch (this._currentPage) {
             case RouterPage.Login:
                 contentTemplate = this.renderLogin();
@@ -500,30 +551,63 @@ private async submitRegisterForm(): Promise<void> {
             case RouterPage.Register:
                 contentTemplate = this.renderRegister();
                 break;
+            case RouterPage.UserInfo:
+                contentTemplate = html`<user-page-info></user-page-info>`;
+                break;
             default:
                 contentTemplate = this.renderHome();
         }
-
+    
         return html`
             <header>
                 <nav>
-                    <div
-                        class="logo"
+                    <!-- Linker sectie van de navbar (links uitgelijnd) -->
+                    <div class="nav-left">
+                        <div
+                            class="logo"
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.Home;
+                            }}
+                        >
+                            <img src="/assets/img/logo.png" alt="Logo" />
+                        </div>
+
+                        <div
                         @click=${(): void => {
                             this._currentPage = RouterPage.Home;
                         }}
                     >
-                        <img src="/assets/img/logo.png" alt="Logo" />
+                        <button>Homepage</button>
                     </div>
 
-                    ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}
-                    ${this.renderLogoutInNav()}
+                    <div
+                        @click=${(): void => {
+                            this._currentPage = RouterPage.UserInfo;
+                        }}
+                    >
+                        <button>User Profile</button>
+                    </div>
+    
+                        <!-- Zorg ervoor dat renderLoginInNav() hier wordt aangeroepen -->
+                        ${this.renderLoginInNav()} 
+    
+                        ${this.renderRegisterInNav()} 
+                        ${this.renderCartInNav()}
+                    </div>
+    
+                    <!-- Rechter sectie van de navbar (rechts uitgelijnd) -->
+                    <div class="nav-right">
+                        ${this.renderLogoutInNav()} 
+                    </div>
                 </nav>
             </header>
             <main>${contentTemplate}</main>
             <footer>Copyright &copy; Luca Stars 2024</footer>
         `;
     }
+    
+    
+    
 
     /**
      * Renders the home page, which contains a list of all order items.
@@ -546,6 +630,7 @@ private async submitRegisterForm(): Promise<void> {
         `;
     }
 
+    
     /**
      * Renders a single order item
      *
@@ -576,11 +661,9 @@ private async submitRegisterForm(): Promise<void> {
                 ${this.renderEmail()} 
                 ${this.renderPassword()}
     
-                <!-- Error messages displayed here -->
-                ${this._errorMessages.length > 0
-                    ? html`<div class="error-messages">
-                          ${this._errorMessages.map((msg) => html`<p class="error-text">${msg}</p>`)}
-                      </div>`
+                <!-- Toon foutmelding hier als er een is -->
+                ${this._loginErrorMessage 
+                    ? html`<p class="error-message">${this._loginErrorMessage}</p>` 
                     : nothing}
     
                 <div>
@@ -649,21 +732,28 @@ private async submitRegisterForm(): Promise<void> {
     /**
      * Renders the login button in the navigation
      */
-    private renderLoginInNav(): TemplateResult {
-        if (this._isLoggedIn) {
-            return html``;
-        }
+  /**
+ * Renders the login button in the navigation
+ */
+/**
+ * Renders the login button in the navigation
+ */
+private renderLoginInNav(): TemplateResult {
+    if (this._isLoggedIn) {
+        return html``; // Als de gebruiker is ingelogd, wordt de login-knop niet getoond
+    }
 
-        return html`<div
+    return html`
+        <div
             @click=${(): void => {
                 this._currentPage = RouterPage.Login;
             }}
         >
-        <div id="hoofdpaginabutton">
-            <button>Login</button>
-            </div>
-        </div>`;
-    }
+            <button id="login-button">Login</button>
+        </div>
+    `;
+}
+
 
     /**
      * Renders the register button in the navigation

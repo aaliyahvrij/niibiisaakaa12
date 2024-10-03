@@ -3,7 +3,6 @@ import jwt from "jsonwebtoken";
 import { getConnection, queryDatabase } from "../services/databaseService"; 
 import { UserData } from "@shared/types";
 import { UserLoginFormModel, UserRegisterFormModel } from "@shared/formModels";
-import { CustomJwtPayload } from "../types/jwt";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { orderItems } from "../fakeDatabase";
 
@@ -45,11 +44,7 @@ export class UserController {
             return;
         }
 
-        if (!/^\d+$/.test(formModel.housenumber)) {
-            res.status(400).json({ message: "House number must be a number." });
-            return;
-        }
-    
+
         try {
             const connection = await getConnection();
     
@@ -96,49 +91,32 @@ export class UserController {
      * @param req Request object
      * @param res Response object
      */
-   public async login(req: Request, res: Response): Promise<void> {
-    const formModel: UserLoginFormModel = req.body as UserLoginFormModel;
-
-    if (!formModel.email || !formModel.password) {
-        res.status(400).json({ message: "Both email and password are required." });
-        return;
-    }
-
-    try {
+    public async login(req: Request, res: Response): Promise<void> {
+        const formModel: UserLoginFormModel = req.body as UserLoginFormModel;
+    
         const connection = await getConnection();
-
-        // Retrieve user from the database
         const users = await queryDatabase<UserData[]>(
             connection,
             "SELECT * FROM user WHERE email = ?",
             formModel.email
         );
-
+    
         const user = users[0];
-
+    
         if (!user) {
             res.status(400).json({ message: "Incorrect password or email" });
             return;
         }
-
-
-        // Vergelijk het ingevoerde wachtwoord direct (geen bcrypt, dus geen hashing)
-        if (formModel.password !== user.password) {
-            res.status(400).json({ message: "Incorrect password" });
-            return;
-        }
-
-        const payload: CustomJwtPayload = { userId: user.id };
-
+    
+        // Voeg het user_id toe aan de payload van het JWT-token
+        const payload = { user_id: user.user_id }; // Let op: 'user_id' moet overeenkomen met je databasekolom
+    
         const token = jwt.sign(payload, process.env.JWT_SECRET_KEY as string, { expiresIn: "1h" });
-
+    
         res.json({ token });
-    } catch (error) {
-        console.error("Error during login:", error);
-        res.status(500).json({ message: "Server error during login." });
     }
-}
-
+    
+    
     
 
     /**
@@ -214,4 +192,122 @@ export class UserController {
             res.status(500).json({ message: "Server error adding item to cart." });
         }
     }
+ /**
+     * Haal de informatie van de ingelogde gebruiker op
+     *
+     * @param req Request object
+     * @param res Response object
+     */
+ public async getUserInfo(req: Request, res: Response): Promise<void> {
+    try {
+        // Verkrijg de gebruiker ID uit het request (wordt toegevoegd door de authenticatiemiddleware)
+        const userId = req.user!.user_id; // req.user moet al zijn ingesteld door de middleware
+
+        // Maak verbinding met de database
+        const connection = await getConnection();
+
+        // Voer een query uit om de gebruikersinformatie op te halen
+        const users = await queryDatabase<UserData[]>(
+            connection,
+            "SELECT email, username, street, houseNumber, country, dateofBirth, gender FROM user WHERE user_id = ?",
+            userId
+        );
+
+        // Controleer of de gebruiker is gevonden
+        const user = users[0];
+        if (!user) {
+            res.status(404).json({ message: "User not found" });
+            return;
+        }
+
+        // Stuur de gegevens terug, zonder het wachtwoord of andere gevoelige informatie
+        res.json({
+            email: user.email,
+            username: user.username,  // Zorg dat username wordt teruggegeven
+            street: user.street,
+            housenumber: user.houseNumber,
+            country: user.country,
+            birthday: user.dateofBirth,
+            gender: user.gender,
+            // Voeg eventueel andere velden toe
+        });
+    } catch (error) {
+        console.error("Error fetching user info:", error);
+        res.status(500).json({ message: "Server error fetching user info." });
+    }
 }
+
+/**
+ * Werk de informatie van de ingelogde gebruiker bij
+ *
+ * @param req Request object
+ * @param res Response object
+ */
+public async updateUserInfo(req: Request, res: Response): Promise<void> {
+    try {
+        const userId = req.user!.user_id; // Verkrijg de gebruiker ID uit de request
+        const updateData = req.body; // Verkrijg de updategegevens uit de request body
+
+        // Hier kun je validatie toevoegen voor de updateData
+
+        const connection = await getConnection();
+
+        // Bouw de update query dynamisch op basis van de velden die zijn verstrekt
+        const fieldsToUpdate = [];
+        const values = [];
+
+        if (updateData.name) {
+            fieldsToUpdate.push('username = ?');
+            values.push(updateData.name);
+        }
+        if (updateData.email) {
+            fieldsToUpdate.push('email = ?');
+            values.push(updateData.email);
+        }
+        if (updateData.password) {
+            fieldsToUpdate.push('password = ?');
+            values.push(updateData.password);
+        }
+        if (updateData.street) {
+            fieldsToUpdate.push('street = ?');
+            values.push(updateData.street);
+        }
+        if (updateData.housenumber) {
+            fieldsToUpdate.push('houseNumber = ?');
+            values.push(updateData.housenumber);
+        }
+        if (updateData.country) {
+            fieldsToUpdate.push('country = ?');
+            values.push(updateData.country);
+        }
+        if (updateData.birthday) {
+            fieldsToUpdate.push('dateofBirth = ?');
+            values.push(updateData.birthday);
+        }
+        if (updateData.gender) {
+            fieldsToUpdate.push('gender = ?');
+            values.push(updateData.gender);
+        }
+
+        if (fieldsToUpdate.length === 0) {
+            res.status(400).json({ message: "No valid fields provided for update." });
+            return;
+        }
+
+        values.push(userId); // Voeg userId toe aan het einde voor de WHERE clausule
+
+        const query = `UPDATE user SET ${fieldsToUpdate.join(', ')} WHERE user_id = ?`;
+
+        await queryDatabase(connection, query, ...values);
+
+        res.json({ message: "User information updated successfully." });
+    } catch (error) {
+        console.error("Error updating user info:", error);
+        res.status(500).json({ message: "Server error updating user info." });
+    }
+}
+
+
+}
+
+    
