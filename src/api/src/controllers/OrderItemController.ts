@@ -67,7 +67,7 @@ export class OrderItemController {
      * @returns {Promise<void>}
      */
     public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
-        const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
+        const { itemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
         const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
 
         try {
@@ -77,8 +77,8 @@ export class OrderItemController {
             // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
             await queryDatabase(
                 connection,
-                "INSERT INTO shopping_cart (user_id, orderItem_id, amount) VALUES (?, ?, ?)",
-                [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
+                "INSERT INTO shopping_cart (user_id, item_id, amount) VALUES (?, ?, ?)",
+                [userId, itemId, amount] // Uses parameterized query to avoid SQL injection.
             );
 
             connection.release(); // Releases the database connection after the query has been executed.
