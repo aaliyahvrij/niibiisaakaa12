@@ -5,13 +5,16 @@ import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+import "./HomePage";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
     Home = "orderItems",
+    HomePage = "Homepage",
     Login = "login",
     Register = "register",
     Merch = "merchPage",
+
     
 }
 
@@ -215,6 +218,8 @@ export class Root extends LitElement {
             case RouterPage.Register:
                 contentTemplate = this.renderRegister();
                 break;
+            case RouterPage.HomePage:
+                contentTemplate = html`<webshop-homepage></webshop-homepage>`;
             default:
                 contentTemplate = this.renderHome();
         }
@@ -225,7 +230,7 @@ export class Root extends LitElement {
                     <div
                         class="logo"
                         @click=${(): void => {
-                            this._currentPage = RouterPage.Home;
+                            this._currentPage = RouterPage.HomePage;
                         }}
                     >
                         <img src="/assets/img/logo.png" alt="Logo" />
