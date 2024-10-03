@@ -5,6 +5,7 @@ import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+import { Item } from "@shared/types";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
@@ -387,6 +388,19 @@ private async getWelcome(): Promise<void> {
     }
 
     /**
+     * Get product info by id
+     */
+    private async getItemById(id: string): Promise<void> {
+        const result: Item[] | undefined = await this._orderItemService.getProductById(id);
+
+        if (!result) {
+            return;
+        }
+
+        this._productDetails = result;
+    }  
+
+    /**
      * Handler for the login form
      */
     private async submitLoginForm(): Promise<void> {
@@ -539,6 +553,16 @@ private async submitRegisterForm(): Promise<void> {
     }
 
     /**
+     * Loads item details based on the provided ID and navigates to the details page.
+     *
+     * @param id The ID of the item to load details for
+     */
+    private async loadItemDetails(id: string): Promise<void> {
+        await this.getItemById(id); // Fetch item details using the ID
+        this._currentPage = RouterPage.Details; // Navigate to the details page
+    }
+
+    /**
      * Renders the components
      */
     protected render(): TemplateResult {
@@ -641,6 +665,11 @@ private async submitRegisterForm(): Promise<void> {
             <div class="order-item">
                 <h2>${orderItem.name}</h2>
                 <p>${orderItem.description}</p>
+                
+                <button @click=${(): void => this.loadItemDetails(orderItem.id)}>
+                    Load Item Details
+                </button>
+
                 ${this._isLoggedIn
                     ? html`<button @click=${async (): Promise<void> => await this.addItemToCart(orderItem)}>
                           Toevoegen aan winkelmandje
@@ -742,6 +771,49 @@ private renderLoginInNav(): TemplateResult {
     if (this._isLoggedIn) {
         return html``; // Als de gebruiker is ingelogd, wordt de login-knop niet getoond
     }
+
+    /**
+     * Renders the details page
+     */
+    private renderDetails(): TemplateResult {
+        return html`
+            <div class="product-details-container">
+                <h1 class="product-title">${this._productDetails[0].name}</h1>
+
+                <div class="product-banner">
+                    <img class="product-thumbnail" src="${this._productDetails[0].thumbnail_url}" alt="Product Thumbnail" />
+                    <div class="price-cart">
+                        <p class="product-price">€${this._productDetails[0].price}</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="product-meta">
+                    <div class="product-details">
+                        <h2>Description</h2>
+                        <p>${this._productDetails[0].description}</p>
+                    </div>
+                    <div class="product-metadata">
+                        <h2>Information</h2>
+                        <ul>
+                            <li>Release Date: 26 September 2024</li>
+                            <li>Genre: Horror</li>
+                            <li>Platform: PC</li>
+                            <!-- Add other metadata fields here -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * Renders the login button in the navigation
+     */
+    private renderLoginInNav(): TemplateResult {
+        if (this._isLoggedIn) {
+            return html``;
+        }
 
     return html`
         <div
