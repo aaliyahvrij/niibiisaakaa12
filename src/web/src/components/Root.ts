@@ -5,8 +5,7 @@ import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
-import "../components/HomePage";
-
+import { Item } from "@shared/types";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
@@ -14,9 +13,7 @@ enum RouterPage {
     HomePage = "Home-page",
     Login = "login",
     Register = "register",
-    Merch = "merchPage",
-
-    
+    Details = "details",
 }
 
 /**
@@ -64,6 +61,124 @@ export class Root extends LitElement {
             display: block;
             margin-bottom: 5px;
         }
+
+
+        .product-details-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+            background-color: #fbfbfa;
+        }
+
+        /* Title styling */
+        .product-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        /* Banner section */
+        .product-banner {
+            position: relative;
+            background: linear-gradient(135deg, #d0d0d0, #f0f0f0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            width: 100vw;
+            margin-left: calc(-50vw + 50%);
+            overflow: hidden;
+        }
+
+        /* Thumbnail in the banner */
+        .product-thumbnail {
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* Price and Add to Cart button container */
+        .price-cart {
+            position: absolute;
+            bottom: 10px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        /* Price styling */
+        .product-price {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* Add to Cart button */
+        .add-to-cart {
+            background-color: navy;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 18px;
+        }
+
+        .add-to-cart:hover {
+            background-color: #003366; /* Darker navy on hover */
+        }
+
+        /* Product Meta Section */
+        .product-meta {
+            display: flex;
+            gap: 20px; /* Space between the sections */
+            margin-top: 20px;
+            justify-content: space-between;
+        }
+
+        /* Product Details Section (50% width) */
+        .product-details {
+            flex: 0 0 50%; /* Fixed 50% width */
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .product-details h2 {
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            color: #001f3f; /* Navy blue for the label/title */
+        }
+
+        .product-details p {
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Product Metadata Section (33% width) */
+        .product-metadata {
+            flex: 0 0 33%; /* Fixed 33% width */
+            background-color: #f0f0f0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .product-metadata h2 {
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            color: #001f3f; /* Navy blue for the label/title */
+        }
+
+        .product-metadata ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .product-metadata li {
+            line-height: 1.6;
+            color: #333;
+        }
     `;
 
     @state()
@@ -74,6 +189,9 @@ export class Root extends LitElement {
 
     @state()
     private _orderItems: OrderItem[] = [];
+
+    @state()
+    private _productDetails: Item[] = [];
 
     @state()
     public _cartItemsCount: number = 0;
@@ -91,6 +209,7 @@ export class Root extends LitElement {
 
         await this.getWelcome();
         await this.getOrderItems();
+        await this.getItemById();
     }
 
     /**
@@ -117,6 +236,19 @@ export class Root extends LitElement {
 
         this._orderItems = result;
     }
+
+    /**
+     * Get product info by id
+     */
+    private async getItemById(id: string): Promise<void> {
+        const result: Item[] | undefined = await this._orderItemService.getProductById(id);
+
+        if (!result) {
+            return;
+        }
+
+        this._productDetails = result;
+    }  
 
     /**
      * Handler for the login form
@@ -207,6 +339,16 @@ export class Root extends LitElement {
     }
 
     /**
+     * Loads item details based on the provided ID and navigates to the details page.
+     *
+     * @param id The ID of the item to load details for
+     */
+    private async loadItemDetails(id: string): Promise<void> {
+        await this.getItemById(id); // Fetch item details using the ID
+        this._currentPage = RouterPage.Details; // Navigate to the details page
+    }
+
+    /**
      * Renders the components
      */
     protected render(): TemplateResult {
@@ -219,8 +361,9 @@ export class Root extends LitElement {
             case RouterPage.Register:
                 contentTemplate = this.renderRegister();
                 break;
-            case RouterPage.HomePage:
-                contentTemplate = html`<webshop-homepage></webshop-homepage>`;
+            case RouterPage.Details:
+                contentTemplate = this.renderDetails();
+                break;
             default:
                 contentTemplate = this.renderHome();
         }
@@ -278,6 +421,11 @@ export class Root extends LitElement {
             <div class="order-item">
                 <h2>${orderItem.name}</h2>
                 <p>${orderItem.description}</p>
+                
+                <button @click=${(): void => this.loadItemDetails(orderItem.id)}>
+                    Load Item Details
+                </button>
+
                 ${this._isLoggedIn
                     ? html`<button @click=${async (): Promise<void> => await this.addItemToCart(orderItem)}>
                           Toevoegen aan winkelmandje
@@ -359,6 +507,41 @@ export class Root extends LitElement {
     }
 
     /**
+     * Renders the details page
+     */
+    private renderDetails(): TemplateResult {
+        return html`
+            <div class="product-details-container">
+                <h1 class="product-title">${this._productDetails[0].name}</h1>
+
+                <div class="product-banner">
+                    <img class="product-thumbnail" src="${this._productDetails[0].thumbnail_url}" alt="Product Thumbnail" />
+                    <div class="price-cart">
+                        <p class="product-price">€${this._productDetails[0].price}</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="product-meta">
+                    <div class="product-details">
+                        <h2>Description</h2>
+                        <p>${this._productDetails[0].description}</p>
+                    </div>
+                    <div class="product-metadata">
+                        <h2>Information</h2>
+                        <ul>
+                            <li>Release Date: 26 September 2024</li>
+                            <li>Genre: Horror</li>
+                            <li>Platform: PC</li>
+                            <!-- Add other metadata fields here -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
      * Renders the login button in the navigation
      */
     private renderLoginInNav(): TemplateResult {
@@ -392,10 +575,21 @@ export class Root extends LitElement {
         </div>`;
     }
 
-    
-    private navigateToHomePage(event: Event): void {
-        event.preventDefault();
-        this._currentPage = RouterPage.HomePage;
+    /**
+     * Renders the details button in the navigation
+     */
+    private renderDetailsInNav(): TemplateResult {
+        if (this._isLoggedIn) {
+            return html``;
+        }
+
+        return html` <div
+            @click=${(): void => {
+                this._currentPage = RouterPage.Details;
+            }}
+        >
+            <button>Details</button>
+        </div>`;
     }
 
     /**
