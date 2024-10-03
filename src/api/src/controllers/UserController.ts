@@ -1,133 +1,105 @@
 import { Request, Response } from "express";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { getConnection, queryDatabase } from "../services/databaseService"; 
 import { UserData } from "@shared/types";
 import { UserLoginFormModel, UserRegisterFormModel } from "@shared/formModels";
+import { orderItems, users } from "../fakeDatabase";
+import { CustomJwtPayload } from "../types/jwt";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
-import { orderItems } from "../fakeDatabase";
 
+/**
+ * Handles all endpoints related to the User resource
+ */
 export class UserController {
-
     /**
      * Register a user using {@link UserRegisterFormModel}
+     *
      * Returns a 200 with a message when successful.
      * Returns a 400 with a message detailing the reason otherwise.
      *
      * @param req Request object
      * @param res Response object
      */
-    public async register(req: Request, res: Response): Promise<void> {
+    public register(req: Request, res: Response): void {
         const formModel: UserRegisterFormModel = req.body as UserRegisterFormModel;
-    
-        // Bepaal de vereiste velden voor het formulier
-        const requiredFields: { [key: string]: string } = {
-            email: formModel.email,
-            password: formModel.password,
-            username: formModel.username,
-            birthday: formModel.birthday,
-            gender: formModel.gender,
-            street: formModel.street,
-            housenumber: formModel.housenumber,
-            country: formModel.country
-        };
-    
-        // Controleer de ontbrekende velden
-        const missingFields: string[] = Object.keys(requiredFields).filter((field) => {
-            return !requiredFields[field]; // Controleert of een veld leeg of undefined is
-        });
-    
-        // Als er ontbrekende velden zijn, retourneer een foutmelding
-        if (missingFields.length > 0) {
-            res.status(400).json({ 
-                message: "The following fields are missing or empty: " + missingFields.join(", ")
-            });
+
+        // TODO: Validate empty email/password/name
+
+        // Validate if the user already exists
+        const existingUser: UserData | undefined = users.find((u) => u.email === formModel.email);
+
+        if (existingUser) {
+            res.status(400).json({ message: "This email address is already used." });
+
             return;
         }
 
+        // Hash the password
+        const hashedPassword: string = bcrypt.hashSync(formModel.password, 10);
 
-        try {
-            const connection = await getConnection();
-    
-            // Controleer of de gebruiker al bestaat
-            const existingUser = await queryDatabase<UserData[]>(
-                connection,
-                "SELECT * FROM user WHERE email = ?",
-                formModel.email
-            );
-    
-            if (existingUser.length > 0) {
-                res.status(400).json({ message: "This email address is already used." });
-                return;
-            }
-    
-            // Gebruiker toevoegen aan de database zonder hashing
-            await queryDatabase(
-                connection,
-                "INSERT INTO user (email, password, username, street, houseNumber, country, dateofBirth, gender) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                formModel.email,
-                formModel.password,  // Geen hashing, gewoon opslaan
-                formModel.username,
-                formModel.street || '',
-                formModel.housenumber || '',
-                formModel.country || '',
-                formModel.birthday,
-                formModel.gender || ''
-            );
-    
-            // Geef een succesvolle registratieboodschap terug
-            res.status(200).json({ message: "Successfully registered user." });
-        } catch (error) {
-            console.error("Error during registration:", error);
-            res.status(500).json({ message: "Server error during registration." });
-        }
+        // Create a new user and store it in the "fake" database
+        const user: UserData = {
+            id: this.generateFakeId(),
+
+            email: formModel.email,
+            password: hashedPassword,
+            name: formModel.name,
+        };
+
+        users.push(user);
+
+        res.status(200).json({ message: "Successfully registered user." });
     }
-    
 
     /**
      * Login a user using a {@link UserLoginFormModel}
+     *
      * Returns a 200 with a message when successful.
      * Returns a 400 with a message detailing the reason otherwise.
      *
      * @param req Request object
      * @param res Response object
      */
-    public async login(req: Request, res: Response): Promise<void> {
+    public login(req: Request, res: Response): void {
         const formModel: UserLoginFormModel = req.body as UserLoginFormModel;
-    
-        const connection = await getConnection();
-        const users = await queryDatabase<UserData[]>(
-            connection,
-            "SELECT * FROM user WHERE email = ?",
-            formModel.email
-        );
-    
-        const user = users[0];
-    
+
+        // TODO: Validate empty email/password
+
+        // Retrieve user from the fake database
+        const user: UserData | undefined = users.find((u) => u.email === formModel.email);
+
         if (!user) {
-            res.status(400).json({ message: "Incorrect password or email" });
+            res.status(400).json({ message: "User not found" });
+
             return;
         }
-    
-        // Voeg het user_id toe aan de payload van het JWT-token
-        const payload = { user_id: user.user_id }; // Let op: 'user_id' moet overeenkomen met je databasekolom
-    
-        const token = jwt.sign(payload, process.env.JWT_SECRET_KEY as string, { expiresIn: "1h" });
-    
+
+        const passwordMatch: boolean = bcrypt.compareSync(formModel.password, user.password);
+
+        if (!passwordMatch) {
+            res.status(400).json({ message: "Incorrect password" });
+
+            return;
+        }
+
+        // Generate a JWT Token
+        const payload: CustomJwtPayload = { userId: user.id };
+
+        const token: string = jwt.sign(payload, process.env.JWT_SECRET_KEY, { expiresIn: "1h" });
+
         res.json({ token });
     }
-    
-    
-    
 
     /**
      * Logout a user using a valid JWT token
-     * Always returns a 200 signaling success
+     *
+     * Always a returns a 200 signaling success
      *
      * @param _ Request object (unused)
      * @param res Response object
      */
     public logout(_: Request, res: Response): void {
-        // TODO: Optional: Revoke the JWT token.
+        // TODO: Optional, but revoke the JWT Token.
 
         res.json({
             message: "You are logged out.",
@@ -136,178 +108,58 @@ export class UserController {
 
     /**
      * Temporary method to return some data about a user with a valid JWT token
-     * Always returns a 200 with {@link UserHelloResponse} as the body.
+     *
+     * Always a returns a 200 with {@link UserHelloResponse} as the body.
      *
      * @param req Request object
      * @param res Response object
      */
-    public async hello(req: Request, res: Response): Promise<void> {
-        try {
-            const userData: UserData = req.user!;
-    
-            // Controleer of cart bestaat, anders initialiseer het met een lege array
-            if (!userData.cart) {
-                userData.cart = [];
-            }
-    
-            const cartItemNames: string[] = userData.cart.map(
-                (e) => orderItems.find((f) => f.id === e.id)?.name || "Unknown item"
-            );
-    
-            const response: UserHelloResponse = {
-                email: userData.email,
-                cartItems: cartItemNames,
-            };
-    
-            res.json(response);
-        } catch (error) {
-            console.error("Error in hello method:", error);
-            res.status(500).json({ message: "Server error in hello method." });
-        }
+    public hello(req: Request, res: Response): void {
+        const userData: UserData = req.user!;
+
+        const cartItemNames: string[] | undefined = userData.cart?.map(
+            (e) => orderItems.find((f) => f.id === e.id)!.name
+        );
+
+        const response: UserHelloResponse = {
+            email: userData.email,
+            cartItems: cartItemNames,
+        };
+
+        res.json(response);
     }
 
     /**
-     * Add an order item to the cart of the user
-     * Always returns a 200 with the total number of order items in the cart as the body.
+     * Add a order item to the cart of the user
+     *
+     * Always a returns a 200 with the total number of order items in the cart as the body.
      *
      * @param req Request object
      * @param res Response object
      */
-    public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
-        try {
-            const userData: UserData = req.user!;
-            const id: number = parseInt(req.params.id);
+    public addOrderItemToCart(req: Request, res: Response): void {
+        const userData: UserData = req.user!;
+        const id: number = parseInt(req.params.id);
 
-            // TODO: Validate item ID and check if it exists in the database
+        // TODO: Validation
 
-            userData.cart ??= [];
-            userData.cart.push({
-                id: id,
-                amount: 1,
-            });
-
-            res.json(userData.cart?.length || 0);
-        } catch (error) {
-            console.error("Error adding item to cart:", error);
-            res.status(500).json({ message: "Server error adding item to cart." });
-        }
-    }
- /**
-     * Haal de informatie van de ingelogde gebruiker op
-     *
-     * @param req Request object
-     * @param res Response object
-     */
- public async getUserInfo(req: Request, res: Response): Promise<void> {
-    try {
-        // Verkrijg de gebruiker ID uit het request (wordt toegevoegd door de authenticatiemiddleware)
-        const userId = req.user!.user_id; // req.user moet al zijn ingesteld door de middleware
-
-        // Maak verbinding met de database
-        const connection = await getConnection();
-
-        // Voer een query uit om de gebruikersinformatie op te halen
-        const users = await queryDatabase<UserData[]>(
-            connection,
-            "SELECT email, username, street, houseNumber, country, dateofBirth, gender FROM user WHERE user_id = ?",
-            userId
-        );
-
-        // Controleer of de gebruiker is gevonden
-        const user = users[0];
-        if (!user) {
-            res.status(404).json({ message: "User not found" });
-            return;
-        }
-
-        // Stuur de gegevens terug, zonder het wachtwoord of andere gevoelige informatie
-        res.json({
-            email: user.email,
-            username: user.username,  // Zorg dat username wordt teruggegeven
-            street: user.street,
-            housenumber: user.houseNumber,
-            country: user.country,
-            birthday: user.dateofBirth,
-            gender: user.gender,
-            // Voeg eventueel andere velden toe
+        userData.cart ??= [];
+        userData.cart.push({
+            id: id,
+            amount: 1,
         });
-    } catch (error) {
-        console.error("Error fetching user info:", error);
-        res.status(500).json({ message: "Server error fetching user info." });
+
+        res.json(userData.cart?.length || 0);
+    }
+
+    /**
+     * Generate an id for a user
+     *
+     * @note Do not use this method in production, it exists purely for our fake database!
+     * 
+     * @returns Generated id
+     */
+    private generateFakeId(): number {
+        return users.length + 1;
     }
 }
-
-/**
- * Werk de informatie van de ingelogde gebruiker bij
- *
- * @param req Request object
- * @param res Response object
- */
-public async updateUserInfo(req: Request, res: Response): Promise<void> {
-    try {
-        const userId = req.user!.user_id; // Verkrijg de gebruiker ID uit de request
-        const updateData = req.body; // Verkrijg de updategegevens uit de request body
-
-        // Hier kun je validatie toevoegen voor de updateData
-
-        const connection = await getConnection();
-
-        // Bouw de update query dynamisch op basis van de velden die zijn verstrekt
-        const fieldsToUpdate = [];
-        const values = [];
-
-        if (updateData.name) {
-            fieldsToUpdate.push('username = ?');
-            values.push(updateData.name);
-        }
-        if (updateData.email) {
-            fieldsToUpdate.push('email = ?');
-            values.push(updateData.email);
-        }
-        if (updateData.password) {
-            fieldsToUpdate.push('password = ?');
-            values.push(updateData.password);
-        }
-        if (updateData.street) {
-            fieldsToUpdate.push('street = ?');
-            values.push(updateData.street);
-        }
-        if (updateData.housenumber) {
-            fieldsToUpdate.push('houseNumber = ?');
-            values.push(updateData.housenumber);
-        }
-        if (updateData.country) {
-            fieldsToUpdate.push('country = ?');
-            values.push(updateData.country);
-        }
-        if (updateData.birthday) {
-            fieldsToUpdate.push('dateofBirth = ?');
-            values.push(updateData.birthday);
-        }
-        if (updateData.gender) {
-            fieldsToUpdate.push('gender = ?');
-            values.push(updateData.gender);
-        }
-
-        if (fieldsToUpdate.length === 0) {
-            res.status(400).json({ message: "No valid fields provided for update." });
-            return;
-        }
-
-        values.push(userId); // Voeg userId toe aan het einde voor de WHERE clausule
-
-        const query = `UPDATE user SET ${fieldsToUpdate.join(', ')} WHERE user_id = ?`;
-
-        await queryDatabase(connection, query, ...values);
-
-        res.json({ message: "User information updated successfully." });
-    } catch (error) {
-        console.error("Error updating user info:", error);
-        res.status(500).json({ message: "Server error updating user info." });
-    }
-}
-
-
-}
-
-    

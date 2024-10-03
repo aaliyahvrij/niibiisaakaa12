@@ -1,4 +1,7 @@
-import { GameItem } from "./GameItem";
-import { MerchItem } from "./MerchItem";
-
-export type OrderItem = GameItem | MerchItem;
+export type OrderItem = {
+    id: number;
+    name: string;
+    description?: string;
+    price: number;
+    imageURLs?: string[];
+};

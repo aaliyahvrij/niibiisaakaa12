@@ -1,3 +1,4 @@
+import { Address } from "./Address";
 import { CartItem } from "./CartItem";
 import { Order } from "./Order";
 
@@ -8,17 +9,14 @@ export enum AuthorizationLevel {
 }
 
 export type UserData = {
-    gender: any;
-    dateofBirth: any;
-    user_id: number;
     id: number;
-    Username: string;
     email: string;
     password: string;
-    street: string;
-    birthday: Date;
-    housenumber: string;
-    country: string;
+    name: string;
+
+    firstName?: string;
+    lastName?: string;
+    addresses?: Address[];
     orders?: Order[];
     authorizationLevel?: AuthorizationLevel;
     cart?: CartItem[];
