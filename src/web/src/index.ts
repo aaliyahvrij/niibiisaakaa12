@@ -1,4 +1,5 @@
 // NOTE: This makes sure the component can be rendered by the browser
 export * from "./components/Root";
+export * from "./components/gamePage";
 export * from "./components/userpageinfo";
 export * from "./components/MerchPage";
