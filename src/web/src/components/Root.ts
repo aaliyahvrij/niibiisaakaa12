@@ -14,6 +14,7 @@ enum RouterPage {
     Login = "login",
     Register = "Create Account",
     UserInfo = "usersinfo",
+    Merch = "merch",
 }
 
 /**
@@ -324,75 +325,70 @@ nav .logo img {
         }
 
  `;
- 
 
-@state()
-private _currentPage: RouterPage = RouterPage.Home;
+    @state()
+    private _currentPage: RouterPage = RouterPage.Home;
 
+    @state()
+    private _isLoading: boolean = true;
 
-@state()
-private _isLoading: boolean = true;
+    @state()
+    private _isLoggedIn: boolean = false;
 
-@state()
-private _isLoggedIn: boolean = false;
+    @state()
+    private _orderItems: OrderItem[] = [];
 
-@state()
-private _orderItems: OrderItem[] = [];
+    @state()
+    public _cartItemsCount: number = 0;
 
-@state()
-public _cartItemsCount: number = 0;
+    @state()
+    private _loginErrorMessage: string | null = null;
 
-@state()
-private _loginErrorMessage: string | null = null;
+    @state()
+    private _errorMessages: string[] = [];
 
+    public _userService: UserService = new UserService();
+    private _orderItemService: OrderItemService = new OrderItemService();
+    private _tokenService: TokenService = new TokenService();
 
-@state()
-private _errorMessages: string[] = [];
+    private _email: string = "";
+    private _password: string = "";
+    private _username: string = "";
+    private _birthday: string = "";
+    private _gender: string = "";
+    private _street: string = "";
+    private _housenumber: string = "";
+    private _country: string = "";
 
-public _userService: UserService = new UserService();
-private _orderItemService: OrderItemService = new OrderItemService();
-private _tokenService: TokenService = new TokenService();
+    public async connectedCallback(): Promise<void> {
+        super.connectedCallback();
 
-
-private _email: string = "";
-private _password: string = "";
-private _username: string = "";
-private _birthday: string = "";
-private _gender: string = "";
-private _street: string = "";
-private _housenumber: string = "";
-private _country: string ="";
-
-
-public async connectedCallback(): Promise<void> {
-    super.connectedCallback();
-
-    await this.getWelcome();
-    await this.getOrderItems();
-}
+        await this.getWelcome();
+        await this.getOrderItems();
+    }
 
     /**
      * Check if the current token is valid and update the cart item total
      */
 
-private async getWelcome(): Promise<void> {
-    this._isLoading = true; // Begin de loading state
+    private async getWelcome(): Promise<void> {
+        this._isLoading = true; // Begin de loading state
 
-    try {
-        const result: any = await this._userService.getWelcome();
-        if (result) {
-            this._isLoggedIn = true;
-            this._cartItemsCount = result.cartItems?.length || 0;
-        } else {
+        try {
+            const result: any = await this._userService.getWelcome();
+            if (result) {
+                this._isLoggedIn = true;
+                this._cartItemsCount = result.cartItems?.length || 0;
+            } else {
+                this._isLoggedIn = false;
+            }
+        } catch (error) {
+            console.error("Error fetching welcome data:", error);
             this._isLoggedIn = false;
         }
-    } catch (error) {
-        console.error("Error fetching welcome data:", error);
-        this._isLoggedIn = false;
-    }
 
-    this._isLoading = false; // Stop de loading state
-}
+        this._isLoading = false; // Stop de loading state
+    }
 
     /**
      * Get all available order items
@@ -418,24 +414,24 @@ private async getWelcome(): Promise<void> {
         }
 
         this._productDetails = result;
-    }  
+    }
 
     /**
      * Handler for the login form
      */
     private async submitLoginForm(): Promise<void> {
         this._errorMessages = [];
-    
+
         if (!this._email || !this._password) {
             this._loginErrorMessage = "Please fill in all required fields.";
             return;
         }
-    
+
         const result: { success: boolean; message?: string } = await this._userService.login({
             email: this._email,
             password: this._password,
         });
-    
+
         if (result.success) {
             this._loginErrorMessage = null; // Geen foutmelding meer na succesvolle inlog
             await this.getWelcome();
@@ -444,86 +440,86 @@ private async getWelcome(): Promise<void> {
             this._loginErrorMessage = "Incorrect password or email";
         }
     }
-    
-    
-    
 
+    // Methode voor wachtwoordvalidatie
+    private validatePassword(password: string): string[] {
+        const passwordErrors: string[] = []; // Voeg hier een expliciete type-aanduiding toe
 
-// Methode voor wachtwoordvalidatie
-private validatePassword(password: string): string[] {
-    const passwordErrors: string[] = []; // Voeg hier een expliciete type-aanduiding toe
+        // Definieer een array van regels met elk een regex en een foutmelding
+        const validationRules: { validatiePassword: RegExp; error: string }[] = [
+            { validatiePassword: /.{8,}/, error: "Password must be at least 8 characters long." },
+            { validatiePassword: /[A-Z]/, error: "Password must contain at least one uppercase letter." },
+            { validatiePassword: /[a-z]/, error: "Password must contain at least one lowercase letter." },
+            { validatiePassword: /\d/, error: "Password must contain at least one number." },
+            {
+                validatiePassword: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/,
+                error: "Password must contain at least one special character (!@#$%^&*()_+-=[]{};':\"\\|,.<>/?).",
+            },
+        ];
 
-    // Definieer een array van regels met elk een regex en een foutmelding
-    const validationRules: { validatiePassword: RegExp; error: string }[] = [
-        { validatiePassword: /.{8,}/, error: "Password must be at least 8 characters long." },
-        { validatiePassword: /[A-Z]/, error: "Password must contain at least one uppercase letter." },
-        { validatiePassword: /[a-z]/, error: "Password must contain at least one lowercase letter." },
-        { validatiePassword: /\d/, error: "Password must contain at least one number." },
-        { validatiePassword: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/, error: "Password must contain at least one special character (!@#$%^&*()_+-=[]{};':\"\\|,.<>/?)." }
+        // Voor elke regel, controleer of het wachtwoord voldoet
+        validationRules.forEach((rule) => {
+            if (!rule.validatiePassword.test(password)) {
+                passwordErrors.push(rule.error);
+            }
+        });
 
-    ];
+        return passwordErrors;
+    }
 
-    // Voor elke regel, controleer of het wachtwoord voldoet
-    validationRules.forEach(rule => {
-        if (!rule.validatiePassword.test(password)) {
-            passwordErrors.push(rule.error);
+    // Verwerken van het registratieformulier
+    private async submitRegisterForm(): Promise<void> {
+        // Reset foutmeldingen
+        this._errorMessages = [];
+
+        // Check voor ontbrekende velden
+        if (
+            !this._email ||
+            !this._password ||
+            !this._username ||
+            !this._gender ||
+            !this._birthday ||
+            !this._street ||
+            !this._housenumber ||
+            !this._country
+        ) {
+            this._errorMessages.push("All fields are required. Please fill in all the information.");
         }
-    });
 
-    return passwordErrors;
-}
+        // Valideer e-mailadres
+        const emailRegex: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailRegex.test(this._email)) {
+            this._errorMessages.push("Please enter a valid email address.");
+        }
 
+        // Wachtwoordvalidatie
+        const passwordErrors: string[] = this.validatePassword(this._password);
+        this._errorMessages = [...this._errorMessages, ...passwordErrors];
 
-// Verwerken van het registratieformulier
-private async submitRegisterForm(): Promise<void> {
-    // Reset foutmeldingen
-    this._errorMessages = [];
+        // Als er fouten zijn, stop het proces en toon de fouten
+        if (this._errorMessages.length > 0) {
+            return;
+        }
 
-    // Check voor ontbrekende velden
-    if (!this._email || !this._password || !this._username || !this._gender || !this._birthday || !this._street || !this._housenumber || !this._country) {
-        this._errorMessages.push("All fields are required. Please fill in all the information.");
+        // Ga verder met de registratie als er geen fouten zijn
+        const result: boolean = await this._userService.register({
+            email: this._email,
+            password: this._password,
+            username: this._username,
+            gender: this._gender,
+            birthday: this._birthday,
+            street: this._street,
+            housenumber: this._housenumber,
+            country: this._country,
+        });
+
+        if (result) {
+            alert("Successfully registered!");
+            this._currentPage = RouterPage.Login;
+        } else {
+            this._errorMessages.push("Failed to register.");
+        }
     }
-
-
-    // Valideer e-mailadres
-    const emailRegex: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(this._email)) {
-        this._errorMessages.push("Please enter a valid email address.");
-    }
-
-
-
-    // Wachtwoordvalidatie
-    const passwordErrors: string[] = this.validatePassword(this._password);
-    this._errorMessages = [...this._errorMessages, ...passwordErrors]; 
-
-    // Als er fouten zijn, stop het proces en toon de fouten
-    if (this._errorMessages.length > 0) {
-        return;
-    }
-
-    // Ga verder met de registratie als er geen fouten zijn
-    const result: boolean = await this._userService.register({
-        email: this._email,
-        password: this._password,
-        username: this._username,
-        gender: this._gender,
-        birthday: this._birthday,
-        street: this._street,
-        housenumber: this._housenumber,
-        country: this._country,
-    });
-
-    if (result) {
-        alert("Successfully registered!");
-        this._currentPage = RouterPage.Login;
-    } else {
-        this._errorMessages.push("Failed to register.");
-    }
-}
-
-
-    
 
     /**
      * Handler for the cart button
@@ -555,14 +551,13 @@ private async submitRegisterForm(): Promise<void> {
         this._isLoggedIn = false;
     }
 
-    
     /**
      * Handler for the "Add to cart"-button
      *
      * @param orderItem Order item to add to the cart
      */
     private async addItemToCart(orderItem: OrderItem): Promise<void> {
-        const result: number | undefined = await this._userService.addOrderItemToCart(orderItem.id);
+        const result: number | undefined = await this._userService.addOrderItemToCart(orderItem.item_id);
 
         if (!result) {
             return;
@@ -586,7 +581,7 @@ private async submitRegisterForm(): Promise<void> {
      */
     protected render(): TemplateResult {
         let contentTemplate: TemplateResult;
-    
+
         switch (this._currentPage) {
             case RouterPage.Login:
                 contentTemplate = this.renderLogin();
@@ -596,23 +591,16 @@ private async submitRegisterForm(): Promise<void> {
                 break;
             case RouterPage.UserInfo:
                 contentTemplate = html`<user-page-info></user-page-info>`;
+            case RouterPage.Merch:
+                contentTemplate = html`<merch-page></merch-page>`;
                 break;
             default:
                 contentTemplate = this.renderHome();
         }
-    
+
         return html`
             <header>
                 <nav>
-                    <!-- Linker sectie van de navbar (links uitgelijnd) -->
-                    <div class="nav-left">
-                        <div
-                            class="logo"
-                            @click=${(): void => {
-                                this._currentPage = RouterPage.HomePage;
-                            }}
-                        >
-                        </div>
                     <div
                         class="logo"
                         @click=${(): void => {
@@ -624,41 +612,34 @@ private async submitRegisterForm(): Promise<void> {
                     </div>
 
                         <div
-                        @click=${(): void => {
-                            this._currentPage = RouterPage.Home;
-                        }}
-                    >
-                        <button>Homepage</button>
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.Home;
+                            }}
+                        >
+                            <button>Homepage</button>
+                        </div>
+
+                        <div
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.UserInfo;
+                            }}
+                        >
+                            <button>User Profile</button>
+                        </div>
+
+                        <!-- Zorg ervoor dat renderLoginInNav() hier wordt aangeroepen -->
+                        ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}
+                        ${this.renderMerchInNav()}
                     </div>
 
-                    <div
-                        @click=${(): void => {
-                            this._currentPage = RouterPage.UserInfo;
-                        }}
-                    >
-                        <button>User Profile</button>
-                    </div>
-    
-                        <!-- Zorg ervoor dat renderLoginInNav() hier wordt aangeroepen -->
-                        ${this.renderLoginInNav()} 
-    
-                        ${this.renderRegisterInNav()} 
-                        ${this.renderCartInNav()}
-                    </div>
-    
                     <!-- Rechter sectie van de navbar (rechts uitgelijnd) -->
-                    <div class="nav-right">
-                        ${this.renderLogoutInNav()} 
-                    </div>
+                    <div class="nav-right">${this.renderLogoutInNav()}</div>
                 </nav>
             </header>
             <main>${contentTemplate}</main>
             <footer>Copyright &copy; Luca Stars 2024</footer>
         `;
     }
-    
-    
-    
 
     /**
      * Renders the home page, which contains a list of all order items.
@@ -681,7 +662,6 @@ private async submitRegisterForm(): Promise<void> {
         `;
     }
 
-    
     /**
      * Renders a single order item
      *
@@ -695,15 +675,19 @@ private async submitRegisterForm(): Promise<void> {
                 <img src="${orderItem.imageURLs}" alt="alternatetext"
                 <p>${orderItem.description}</p>
                 
-                <button class = "homeButton" @click=${(): void => this.loadItemDetails(orderItem.id)}>
+                <button class = "homeButton" @click=${(): void => this.loadItemDetails(orderItem.item_id)}>
                     Load Item Details
                 </button>
 
-                ${this._isLoggedIn
-                    ? html`<button @click=${async (): Promise<void> => await this.addItemToCart(orderItem)}>
-                          Toevoegen aan winkelmandje
-                      </button>`
-                    : nothing}
+                ${
+                    this._isLoggedIn
+                        ? html`<button
+                              @click=${async (): Promise<void> => await this.addItemToCart(orderItem)}
+                          >
+                              Toevoegen aan winkelmandje
+                          </button>`
+                        : nothing
+                }
             </div>
         `;
     }
@@ -715,22 +699,24 @@ private async submitRegisterForm(): Promise<void> {
         return html`
             <div class="loginform">
                 <h2>Login to Your Account</h2>
-    
-                ${this.renderEmail()} 
-                ${this.renderPassword()}
-    
+
+                ${this.renderEmail()} ${this.renderPassword()}
+
                 <!-- Toon foutmelding hier als er een is -->
-                ${this._loginErrorMessage 
-                    ? html`<p class="error-message">${this._loginErrorMessage}</p>` 
+                ${this._loginErrorMessage
+                    ? html`<p class="error-message">${this._loginErrorMessage}</p>`
                     : nothing}
-    
+
                 <div>
-                    <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="button">Log In</button>
+                    <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="button">
+                        Log In
+                    </button>
                 </div>
-    
+
                 <div>
                     Or
-                    <button class="createaccountverwijzing"
+                    <button
+                        class="createaccountverwijzing"
                         @click="${(): void => {
                             this._currentPage = RouterPage.Register;
                         }}"
@@ -741,7 +727,6 @@ private async submitRegisterForm(): Promise<void> {
             </div>
         `;
     }
-    
 
     /**
      * Renders the register page
@@ -760,22 +745,17 @@ private async submitRegisterForm(): Promise<void> {
                         @change=${this.onChangeName}
                     />
                 </div>
-    
-                ${this.renderEmail()}
-                ${this.renderPassword()}
-                ${this.renderDateofbirth()}
-                ${this.Gender()}
-                ${this.renderStreet()}
-                ${this.renderHouseNumber()}
-                ${this.renderCountry()}
-    
+
+                ${this.renderEmail()} ${this.renderPassword()} ${this.renderDateofbirth()} ${this.Gender()}
+                ${this.renderStreet()} ${this.renderHouseNumber()} ${this.renderCountry()}
+
                 <!-- Toon foutmeldingen hier -->
                 ${this._errorMessages.length > 0
                     ? html`<ul class="error-messages">
-                        ${this._errorMessages.map((message) => html`<li>${message}</li>`)}
+                          ${this._errorMessages.map((message) => html`<li>${message}</li>`)}
                       </ul>`
                     : nothing}
-    
+
                 <div>
                     <button id="createaccountbutton" @click="${this.submitRegisterForm}" type="button">
                         Create Account
@@ -785,41 +765,55 @@ private async submitRegisterForm(): Promise<void> {
         `;
     }
 
-    
-
     /**
      * Renders the details page
      */
-   private renderDetails(): TemplateResult {
-    return html`
-        <div class="product-details-container">
-            <h1 class="product-title">${this._productDetails[0].name}</h1>
+    private renderDetails(): TemplateResult {
+        return html`
+            <div class="product-details-container">
+                <h1 class="product-title">${this._productDetails[0].name}</h1>
 
-            <div class="product-banner">
-                <img class="product-thumbnail" src="${this._productDetails[0].thumbnail_url}" alt="Product Thumbnail" />
-                <div class="price-cart">
-                    <p class="product-price">€${this._productDetails[0].price}</p>
-                    <button class="add-to-cart">Add to Cart</button>
+                <div class="product-banner">
+                    <img
+                        class="product-thumbnail"
+                        src="${this._productDetails[0].thumbnail_url}"
+                        alt="Product Thumbnail"
+                    />
+                    <div class="price-cart">
+                        <p class="product-price">€${this._productDetails[0].price}</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="product-meta">
+                    <div class="product-details">
+                        <h2>Description</h2>
+                        <p>${this._productDetails[0].description}</p>
+                    </div>
+                    <div class="product-metadata">
+                        <h2>Information</h2>
+                        <ul>
+                            <li>Release Date: 26 September 2024</li>
+                            <li>Genre: Horror</li>
+                            <li>Platform: PC</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
+        `;
+    }
+    /**
+     * Renders the merch page
+     */
 
-            <div class="product-meta">
-                <div class="product-details">
-                    <h2>Description</h2>
-                    <p>${this._productDetails[0].description}</p>
-                </div>
-                <div class="product-metadata">
-                    <h2>Information</h2>
-                    <ul>
-                        <li>Release Date: 26 September 2024</li>
-                        <li>Genre: Horror</li>
-                        <li>Platform: PC</li>
-                    </ul>
-                </div>
+    private renderMerchInNav(): TemplateResult {
+        return html`
+            <div>
+                <a href="#" @click=${(event: Event): void => this.navigateToMerch(event)}>Merch</a>
             </div>
-        </div>
-    `;
-}
+        `;
+    }
+
     /**
      * Renders the login button in the navigation
      */
@@ -828,17 +822,14 @@ private async submitRegisterForm(): Promise<void> {
             return html``;
         }
 
-    return html`
-        <div
+        return html`<div
             @click=${(): void => {
                 this._currentPage = RouterPage.Login;
             }}
         >
             <button id="login-button">Login</button>
-        </div>
-    `;
-}
-
+        </div> `;
+    }
 
     /**
      * Renders the register button in the navigation
@@ -852,8 +843,12 @@ private async submitRegisterForm(): Promise<void> {
             @click=${(): void => {
                 this._currentPage = RouterPage.Register;
             }}
-        >
-        </div>`;
+        ></div>`;
+    }
+
+    private navigateToMerch(event: Event): void {
+        event.preventDefault();
+        this._currentPage = RouterPage.Merch;
     }
 
     /**
@@ -868,7 +863,6 @@ private async submitRegisterForm(): Promise<void> {
             <button>Winkelmandje (${this._cartItemsCount} producten)</button>
         </div>`;
     }
-
 
     /**
      * Renders the logout button in the navigation
@@ -904,41 +898,39 @@ private async submitRegisterForm(): Promise<void> {
         `;
     }
 
-
-private Gender(): TemplateResult {
-    return html`
-    <div>
-        <label for="gender">Gender</label>
-        <select
-    class="input-field"
-    name="gender"
-    .value=${this._gender}
-    @change=${this.onChangeGender}
->
-    <option value="">-- Make a choice --</option>
-    <option value="Man">Male</option>
-    <option value="Vrouw">Female</option>
-    <option value="Zeg ik liever niet">Prefer not to say</option>
-</select>
-    </div>
-`;
-
-}
+    private Gender(): TemplateResult {
+        return html`
+            <div>
+                <label for="gender">Gender</label>
+                <select
+                    class="input-field"
+                    name="gender"
+                    .value=${this._gender}
+                    @change=${this.onChangeGender}
+                >
+                    <option value="">-- Make a choice --</option>
+                    <option value="Man">Male</option>
+                    <option value="Vrouw">Female</option>
+                    <option value="Zeg ik liever niet">Prefer not to say</option>
+                </select>
+            </div>
+        `;
+    }
 
     private renderDateofbirth(): TemplateResult {
         return html`
-        <div>
-            <label for="dateofbirth">Date of Birth</label>
+            <div>
+                <label for="dateofbirth">Date of Birth</label>
                 <input
-            class="input-field"
+                    class="input-field"
                     type="date"
                     name="dateofbirth"
                     placeholder="03-06-2006"
                     .value=${this._birthday}
                     @change=${this.onDateofbirth}
-                    />
-    </div>
-    ` ;
+                />
+            </div>
+        `;
     }
 
     /**
@@ -961,9 +953,9 @@ private Gender(): TemplateResult {
     }
     private renderCountry(): TemplateResult {
         return html`
-        <div>
-            <label for="country">Country</label>
-            <input
+            <div>
+                <label for="country">Country</label>
+                <input
                     class="input-field"
                     type="text"
                     name="Country"
@@ -977,9 +969,9 @@ private Gender(): TemplateResult {
 
     private renderStreet(): TemplateResult {
         return html`
-        <div>
-            <label for="street">Street</label>
-            <input
+            <div>
+                <label for="street">Street</label>
+                <input
                     class="input-field"
                     type="text"
                     name="Street"
@@ -993,9 +985,9 @@ private Gender(): TemplateResult {
 
     private renderHouseNumber(): TemplateResult {
         return html`
-        <div>
-            <label for="HouseNumber">House Number</label>
-            <input
+            <div>
+                <label for="HouseNumber">House Number</label>
+                <input
                     class="input-field"
                     type="text"
                     name="House Number"
@@ -1005,7 +997,6 @@ private Gender(): TemplateResult {
                 />
             </div>
         `;
-        
     }
 
     /**
@@ -1047,7 +1038,4 @@ private Gender(): TemplateResult {
     private onCountry(event: InputEvent): void {
         this._country = (event.target as HTMLInputElement).value;
     }
-
-    
 }
-
