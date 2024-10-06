@@ -7,7 +7,7 @@ import { GameItemService } from "../services/GameItemService";
 @customElement("game-page")
 export class gamePage extends LitElement {
   @state() private games: GameItem[] = [];
-  @state() private priceValue: number = 50;
+  @state() private priceValue: number = 0;
   @state() private countMap: Map<number, number> = new Map();
  private gameItemService: GameItemService = new GameItemService();
 
@@ -298,6 +298,14 @@ private async fetchGames(genre: string): Promise<void> {
 private handlePriceChange(event: Event): void {
   const target: HTMLInputElement = event.target as HTMLInputElement;
   this.priceValue = Number(target.value);
+
+  // Call the filtering function to update the displayed games
+  this.filterGames();
+}
+
+// Function to filter games based on selected price
+private filterGames(): void {
+  this.games = this.games.filter((game) => Number(game.price) <= this.priceValue);
 }
 
 
