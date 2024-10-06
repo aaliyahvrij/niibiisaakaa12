@@ -1,17 +1,24 @@
 import { LitElement, TemplateResult, css, html } from "lit";
-import { customElement } from "lit/decorators.js";
+import { customElement, property } from "lit/decorators.js";
 import { removeOrderItemToCart } from "../services/OrderItemService";
 
 @customElement("shopping-cart")
 export class ShoppingCart extends LitElement {
-    // Define styles for the component
+    @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process
+
     public static styles = css`
-        header {
-            background-color: #fbfbfa;
-            padding: 10px;
+        /* Styling */
+        .container {
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 8px;
+            border: 1px solid #ccc;
         }
 
-        main {
+        header, footer {
+            background-color: #fbfbfa;
             padding: 10px;
         }
 
@@ -21,39 +28,8 @@ export class ShoppingCart extends LitElement {
             text-align: center;
         }
 
-        nav {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        nav .logo img {
-            width: auto;
-            height: 100px;
-            cursor: pointer;
-        }
-
-        .merch-container {
-            padding: 20px;
-        }
-
-        /* CSS for the order overview container */
-        .order-overview {
-            border: 1px solid #ccc;
-            padding: 20px;
-            background-color: #fff;
-            border-radius: 8px;
-            max-width: 600px;
-            margin: 20px auto;
-        }
-
-        .order-overview h1 {
-            font-size: 24px;
-            margin-bottom: 20px;
+        .order-overview h1, .step h1 {
             text-align: center;
-        }
-
-        .order-items {
             margin-bottom: 20px;
         }
 
@@ -62,16 +38,12 @@ export class ShoppingCart extends LitElement {
             border-collapse: collapse;
         }
 
-        .order-items table, .order-items th, .order-items td {
-            border: 1px solid #ddd;
-        }
-
         .order-items th, .order-items td {
+            border: 1px solid #ddd;
             padding: 10px;
             text-align: left;
         }
 
-        /* Styling for the remove button */
         .remove-btn {
             background-color: red;
             color: white;
@@ -81,25 +53,10 @@ export class ShoppingCart extends LitElement {
             border-radius: 4px;
         }
 
-        .remove-btn:hover {
-            background-color: darkred;
-        }
-
-        /* CSS for the order summary section */
-        .order-summary {
-            margin-top: 20px;
-            text-align: right;
-        }
-
-        .order-summary p {
-            margin: 5px 0;
-        }
-
-        /* CSS for the action buttons at the bottom */
         .buttons {
-            margin-top: 20px;
             display: flex;
             justify-content: space-between;
+            margin-top: 20px;
         }
 
         button {
@@ -110,36 +67,49 @@ export class ShoppingCart extends LitElement {
             cursor: pointer;
             border-radius: 4px;
         }
-
-        button:hover {
-            background-color: #0055a6;
-        }
     `;
 
-    // Dummy data for order items and prices (this will be replaced with actual data)
     private items = [
-        { name: "Game [zelda: BOTW]", quantity: 1, price: 60.00 },
-        { name: "Merch [cup]", quantity: 2, price: 40.00 }
+        { id: 1, name: "Game [Zelda: BOTW]", quantity: 1, price: 60.00 },
+        { id: 2, name: "Merch [Cup]", quantity: 2, price: 40.00 }
     ];
 
-    private shipmentCost = 0.00;  // Shipping cost placeholder
-    private discount = 0.00;      // Discount placeholder
-    private vatPercentage = 21;   // VAT percentage (21%)
+    private shipmentCost = 0.00;
+    private discount = 0.00;
+    private vatPercentage = 21;
 
-    // Calculate the total amount including VAT and discount
-    private get totalAmount(): any {
-        const subtotal: any = this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);  // Sum of item prices
-        const vat: any = subtotal * (this.vatPercentage / 100);  // VAT calculation
-        return subtotal + vat - this.discount;  // Total amount including VAT minus any discounts
+    private get totalAmount(): number {
+        const subtotal:any = this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+        const vat:any = subtotal * (this.vatPercentage / 100);
+        return subtotal + vat - this.discount;
     }
 
-    // Render the HTML structure of the component
+    // Step Navigation
+    private nextStep(): void {
+        if (this.currentStep < 4) this.currentStep++;
+    }
+
+    private previousStep(): void {
+        if (this.currentStep > 1) this.currentStep--;
+    }
+
     public render(): TemplateResult {
         return html`
-            <div class="order-overview">
-                <h1>Order Overview</h1>
+            <div class="container">
+                <!-- Render the step based on currentStep -->
+                ${this.currentStep === 1 ? this.renderOrderOverview() : ""}
+                ${this.currentStep === 2 ? this.renderShippingInfo() : ""}
+                ${this.currentStep === 3 ? this.renderPaymentDetails() : ""}
+                ${this.currentStep === 4 ? this.renderEndOrder() : ""}
+            </div>
+        `;
+    }
 
-                <!-- Table displaying order items -->
+    // Step 1: Order Overview
+    private renderOrderOverview(): TemplateResult {
+        return html`
+            <div class="order-overview">
+                <h1>Order Review</h1>
                 <div class="order-items">
                     <table>
                         <thead>
@@ -154,9 +124,14 @@ export class ShoppingCart extends LitElement {
                             ${this.items.map(item => html`
                                 <tr>
                                     <td>${item.name}</td>
-                                    <td>${item.quantity}</td>
-                                    <td>€${item.price.toFixed(2)}</td>
-                                    <!-- Remove button for each item -->
+                                    <td>
+                                        <select @change="${(e: Event): void => this.handleQuantityChange(e, item.id)}">
+                                            ${[1, 2, 3, 4, 5].map(qty => html`
+                                                <option value="${qty}" ?selected="${qty === item.quantity}">${qty}x</option>
+                                            `)}
+                                        </select>
+                                    </td>
+                                    <td>€${(item.price * item.quantity).toFixed(2)}</td>
                                     <td>
                                         <button class="remove-btn" @click="${(): any => this.removeItem(item.id)}">Remove</button>
                                     </td>
@@ -165,51 +140,102 @@ export class ShoppingCart extends LitElement {
                         </tbody>
                     </table>
                 </div>
-
-                <!-- Display order -->
                 <div class="order-summary">
                     <p>Shipment costs: €${this.shipmentCost.toFixed(2)}</p>
                     <p>Discount: €${this.discount.toFixed(2)}</p>
                     <p>VAT (${this.vatPercentage}%): €${(this.totalAmount * (this.vatPercentage / 100)).toFixed(2)}</p>
                     <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
                 </div>
-
-                <!-- Action buttons for applying discount, continuing shopping, and proceeding -->
                 <div class="buttons">
-                    <button @click="${this.addDiscount}">Add Discount</button>
-                    <button @click="${this.continueShopping}">Continue Shopping</button>
                     <button @click="${this.nextStep}">Next Step</button>
                 </div>
             </div>
         `;
     }
 
-    // Method to handle removing an item from the cart
-    private async removeItem(orderItemId: number, quantity: number): Promise<void> {
-        const response: any = await removeOrderItemToCart(orderItemId, quantity); // Call the service to remove item from the cart
+    // Step 2: Shipping Information
+    private renderShippingInfo(): TemplateResult {
+        return html`
+            <div class="step">
+                <h1>Shipping Information</h1>
+                <form>
+                    <label>Email</label>
+                    <input type="email" />
+                    <label>Name</label>
+                    <input type="text" />
+                    <label>Country</label>
+                    <input type="text" />
+                    <label>City</label>
+                    <input type="text" />
+                    <label>Address</label>
+                    <input type="text" />
+                </form>
+                <div class="buttons">
+                    <button @click="${this.previousStep}">Previous Step</button>
+                    <button @click="${this.nextStep}">Next Step</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // Step 3: Payment Details
+    private renderPaymentDetails(): TemplateResult {
+        return html`
+            <div class="step">
+                <h1>Payment Details</h1>
+                <form>
+                    <label>Select Payment Method</label>
+                    <select>
+                        <option>Debit</option>
+                        <option>Credit</option>
+                        <option>Pay Later</option>
+                    </select>
+                    <label>Name on Card</label>
+                    <input type="text" />
+                    <label>Card Number</label>
+                    <input type="text" />
+                    <label>Billing Address</label>
+                    <input type="text" />
+                </form>
+                <div class="buttons">
+                    <button @click="${this.previousStep}">Previous Step</button>
+                    <button @click="${this.nextStep}">Confirm Order</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // Step 4: End Order
+    private renderEndOrder(): TemplateResult {
+        return html`
+            <div class="step">
+                <h1>Thank You for Your Purchase!</h1>
+                <p>We will send you a confirmation of your order via email.</p>
+                <div class="buttons">
+                    <button @click="${this.previousStep}">Order Overview</button>
+                    <button @click="${():any => console.log("Continue shopping")}">Continue Shopping</button>
+                </div>
+            </div>
+        `;
+    }
+
+    private handleQuantityChange(event: Event, itemId: number): void {
+        const selectElement:any = event.target as HTMLSelectElement;
+        const newQuantity:any = parseInt(selectElement.value, 10);
+        this.items = this.items.map(item => 
+            item.id === itemId ? { ...item, quantity: newQuantity } : item
+        );
+        this.requestUpdate();
+    }
+
+    private removeItem(orderItemId: number): void {
+        const response:any = removeOrderItemToCart(orderItemId, 1);
 
         if (response) {
-            // Update the items array to exclude the removed item
             this.items = this.items.filter(item => item.id !== orderItemId);
-            this.requestUpdate(); // Force component to re-render
-            console.log("Item removed from cart.");
+            this.requestUpdate();
         } else {
             console.error("Error removing item from cart.");
         }
-    }
-
-    // Placeholder method to handle adding a discount
-    private addDiscount(): any {
-        console.log("Adding discount...");
-    }
-
-    // Placeholder method for continuing shopping
-    private continueShopping(): any {
-        console.log("Continuing shopping...");
-    }
-
-    // Placeholder method for proceeding to the next step
-    private nextStep(): any {
-        console.log("Proceeding to next step...");
     }
 }
