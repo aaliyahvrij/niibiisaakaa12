@@ -1,3 +1,4 @@
+
 import { LitElement, TemplateResult, css, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { UserService } from "../services/UserService";
@@ -5,7 +6,6 @@ import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
-import { Item } from "@shared/types";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
@@ -20,6 +20,8 @@ enum RouterPage {
 
 /**
  * Custom element based on Lit for the header of the webshop.
+ *
+ * @todo Most of the logic in this component is over-simplified. You will have to replace most of if with actual implementions.
  */
 @customElement("webshop-root")
 export class Root extends LitElement {
@@ -371,6 +373,8 @@ nav .logo img {
     /**
      * Check if the current token is valid and update the cart item total
      */
+    private async getWelcome(): Promise<void> {
+        const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
     private async getWelcome(): Promise<void> {
         this._isLoading = true; // Begin de loading state
@@ -436,9 +440,10 @@ nav .logo img {
         if (result.success) {
             this._loginErrorMessage = null; // Geen foutmelding meer na succesvolle inlog
             await this.getWelcome();
+
             this._currentPage = RouterPage.Home;
         } else {
-            this._loginErrorMessage = "Incorrect password or email";
+            alert("Failed to login!");
         }
     }
 
@@ -565,16 +570,6 @@ nav .logo img {
         }
 
         this._cartItemsCount = result;
-    }
-
-    /**
-     * Loads item details based on the provided ID and navigates to the details page.
-     *
-     * @param id The ID of the item to load details for
-     */
-    private async loadItemDetails(id: string): Promise<void> {
-        await this.getItemById(id); // Fetch item details using the ID
-        this._currentPage = RouterPage.Details; // Navigate to the details page
     }
 
     /**
@@ -729,8 +724,9 @@ nav .logo img {
                             this._currentPage = RouterPage.Register;
                         }}"
                     >
-                        Create Account
+                        Registreer
                     </button>
+                    je door hier te klikken.
                 </div>
             </div>
         `;
@@ -741,17 +737,10 @@ nav .logo img {
      */
     private renderRegister(): TemplateResult {
         return html`
-            <div class="formregister">
+            <div class="form">
                 <div>
-                    <label for="username">Username</label>
-                    <input
-                        class="input-field"
-                        type="text"
-                        name="username"
-                        placeholder="Username"
-                        .value=${this._username}
-                        @change=${this.onChangeName}
-                    />
+                    <label for="username">Naam</label>
+                    <input type="text" id="name" value=${this._name} @change=${this.onChangeName} />
                 </div>
 
                 ${this.renderEmail()} ${this.renderPassword()} ${this.renderDateofbirth()} ${this.Gender()}
@@ -765,9 +754,19 @@ nav .logo img {
                     : nothing}
 
                 <div>
-                    <button id="createaccountbutton" @click="${this.submitRegisterForm}" type="button">
-                        Create Account
+                    <button @click="${this.submitRegisterForm}" type="submit">Registreer</button>
+                </div>
+
+                <div>
+                    Of
+                    <button
+                        @click="${(): void => {
+                            this._currentPage = RouterPage.Login;
+                        }}"
+                    >
+                        Login
                     </button>
+                    door hier te klikken.
                 </div>
             </div>
         `;
@@ -1040,7 +1039,7 @@ nav .logo img {
      * Handles changes to the name input field
      */
     private onChangeName(event: InputEvent): void {
-        this._username = (event.target as HTMLInputElement).value;
+        this._name = (event.target as HTMLInputElement).value;
     }
 
     private onChangeGender(event: InputEvent): void {

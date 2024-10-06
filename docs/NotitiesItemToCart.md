@@ -46,7 +46,7 @@ _These are not set because we have no idea what the database exactly looks like 
 3. GET orders based on customer in their cart.
 4. PUT on shoppingCart. **[Stephanie]**
 5. GET specific query to show different items based on either category or tags.
-6. DELETE items from shoppingCart.
+6. DELETE items from shoppingCart. **[Salina]**
 
 ### The plan for tommorow
 
