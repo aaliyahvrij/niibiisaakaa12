@@ -2,3 +2,4 @@
 export * from "./components/Root";
 export * from "./components/MerchPage";
 export * from "./components/ShoppingCart";
+export * from "./components/userpageinfo";

@@ -1,3 +1,4 @@
+import { Item, OrderItem } from "@shared/types";
 
 /**
  * Handles order item related functionality
@@ -8,8 +9,20 @@ export class OrderItemService {
      * 
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
-   
+    public async getAll(): Promise<OrderItem[] | undefined> {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItems`, {
+            method: "get",
+        });
+
+        if (!response.ok) {
+            console.error(response);
+
+            return undefined;
+        }
+
+        return (await response.json()) as OrderItem[];
     }
+}
 
 
 export async function addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
@@ -38,6 +51,9 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
 }
 
 
+
+ 
+
 export async function removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
@@ -55,10 +71,25 @@ export async function removeOrderItemToCart(orderItemId: number): Promise<Respon
             return undefined;
         }
 
-        return response;
-    } catch (error) {
-        console.error("Error in removeOrderItemToCart:", error);
-        return undefined;
+        return (await response.json()) as Item[];
+    }
+
+    /**
+     * Get a single order item using the id
+     * 
+     * @returns A list of all order items when successful, otherwise `undefined`.
+     */
+    public async getProductById(productId: string): Promise<Item[] | undefined> {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById/${productId}`, {
+            method: "get",
+        });
+
+        if (!response.ok) {
+            console.error(response);
+
+            return undefined;
+        }
+
+        return (await response.json()) as Item[];
     }
 }
-
