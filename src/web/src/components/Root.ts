@@ -15,6 +15,7 @@ enum RouterPage {
     Register = "Create Account",
     UserInfo = "usersinfo",
     Merch = "merch",
+    Game = "game"
 }
 
 /**
@@ -595,8 +596,13 @@ nav .logo img {
             case RouterPage.Merch:
                 contentTemplate = html`<merch-page></merch-page>`;
                 break;
+            case RouterPage.Game:
+                contentTemplate = html`<game-page></game-page>`;
+                break;
             default:
                 contentTemplate = this.renderHome();
+            
+
         }
 
         return html`
@@ -630,6 +636,7 @@ nav .logo img {
 
                         <!-- Zorg ervoor dat renderLoginInNav() hier wordt aangeroepen -->
                         ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}${this.renderMerchInNav()}
+                         ${this.renderCartInNav()}${this.renderGameInNav()}
                         
                     </div>
 
@@ -815,6 +822,14 @@ nav .logo img {
         `;
     }
 
+    private renderGameInNav(): TemplateResult {
+        return html`
+            <div>
+                <button @click=${(event: Event): void => this.navigateToGame(event)}>Game</button>
+            </div>
+        `;
+    }
+
     /**
      * Renders the login button in the navigation
      */
@@ -851,6 +866,13 @@ nav .logo img {
         event.preventDefault();
         this._currentPage = RouterPage.Merch;
     }
+
+    private navigateToGame(event: Event): void {
+        event.preventDefault();
+        this._currentPage = RouterPage.Game;
+    }
+
+
 
     /**
      * Renders the cart button in the navigation

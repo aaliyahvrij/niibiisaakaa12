@@ -1,5 +1,4 @@
 import { Router } from "express";
-
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
@@ -36,10 +35,20 @@ router.get("/GetAllGames", (res, req, next) => {
     productController.GetAllGames(res, req).catch(next);
 });
 
+
+
 //NOTE: orderItemConroller
-router.get("/orderitems", (req, res, next) => {
-    orderItemController.getAllOrderItems(req, res).catch(next);
-});
+router.get(
+    "/orderitems",
+    asyncHandler(async (req, res) => orderItemController.getAllItems(req, res))
+);
+
+
+router.get(
+    "/orderItems/merchItems",
+    asyncHandler(async (req, res) => orderItemController.getMerchItems(req, res))
+);
+
 
 router.get("/gameitems",  asyncHandler(async  (req, res,) => orderItemController.getAllGameItems(req, res)));  // Get all game items)
 router.put("/cart/:userId/item", asyncHandler(async (req, res) => orderItemController.updateShoppingCart(req, res)));

@@ -10,11 +10,12 @@ export class OrderItemController {
      * @param _req {Request} - The request object.
      * @param res {Response} - The response object.
      * @returns {Promise<void>}
+
      */
 
     public async getAllItems(_: Request, res: Response): Promise<void> {
         let connection: any = null;
-    
+
         try {
             connection = await getConnection();
 
@@ -38,6 +39,7 @@ export class OrderItemController {
      * @param _req {Request} - The request object.
      * @param res {Response} - The response object.
      * @returns {Promise<void>}
+
      */
 
     public async getMerchItems(_: Request, res: Response): Promise<void> {
@@ -62,6 +64,44 @@ export class OrderItemController {
     }
 
     /**
+     * Adds an order item to the shopping cart for a user.
+     *
+     * @param req {Request} - The request object containing the order item ID and quantity in the body.
+     * @param res {Response} - The response object to send feedback to the client.
+     * @returns {Promise<void>}
+
+     */
+    public getAll(_: Request, res: Response): void {
+        res.json(orderItems);
+    }
+
+    /**
+     * Get product information by id
+     *
+     * @param _ Request object (unused)
+     * @param res Response object
+     */
+    public async getProductById(req: Request, res: Response): Promise<void> {
+        let connection: any = null;
+        const id: string = req.params.id;
+        try {
+            connection = await getConnection();
+
+            const productData: OrderItem[] = await queryDatabase<OrderItem[]>(
+                connection,
+                "SELECT * FROM item WHERE item_id = ?",
+                id
+            );
+            res.status(200).json(productData);
+        } catch (error) {
+            console.error("Error retrieving item data:", error);
+            res.status(500).json({ message: "Server error retrieving data." });
+        }
+    }
+
+
+
+     /**
      * Fetches all game items from the database.
      *
      * @param _req {Request} - The request object (not used here).
@@ -69,7 +109,7 @@ export class OrderItemController {
      * @returns {Promise<void>}
 
      */
-    public async getAllGameItems(req: Request, res: Response): Promise<void> {
+     public async getAllGameItems(req: Request, res: Response): Promise<void> {
         let connection: any = null;
     
           // Get the genre from the query; if none, use "all" as default
@@ -109,16 +149,8 @@ export class OrderItemController {
         }
     }
 
-
-    /**
-     * Adds an order item to the shopping cart for a user.
-     *
-     * @param req {Request} - The request object containing the order item ID and quantity in the body.
-     * @param res {Response} - The response object to send feedback to the client.
-     * @returns {Promise<void>}
-     */
     public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
-        const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
+        const { itemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
         const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
 
         try {
@@ -128,8 +160,8 @@ export class OrderItemController {
             // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
             await queryDatabase(
                 connection,
-                "INSERT INTO shopping_cart (user_id, orderItem_id, amount) VALUES (?, ?, ?)",
-                [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
+                "INSERT INTO shopping_cart (user_id, item_id, amount) VALUES (?, ?, ?)",
+                [userId, itemId, amount] // Uses parameterized query to avoid SQL injection.
             );
 
             connection.release(); // Releases the database connection after the query has been executed.
@@ -156,37 +188,37 @@ export class OrderItemController {
             const connection: any = await getConnection();
 
             // Fetch the user's shopping cart from the database
-            const userCart: any = await queryDatabase(connection, "SELECT * FROM cart WHERE user_id = ?", [
-                userId,
-            ]);
+            const userCart: any = await queryDatabase(
+                connection,
+                "SELECT * FROM carts WHERE userId = ?",
+                userId
+            );
 
             // If no cart found for the user, send a 404 error
-            if (userCart.length === 0) {
+            if (!userCart) {
                 res.status(404).json({ message: "Shopping cart not found" });
                 return;
             }
 
-            const cartId: any = userCart[0].cart_id; // Get the cart ID
+            // Find the item in the user's cart by itemId
+            const itemIndex: any = userCart.items.findIndex((item: any) => item.id === itemId);
 
-            // Check if the item is in the cart
-            const cartItem: any = await queryDatabase(
-                connection,
-                "SELECT * FROM cart_has_order_item WHERE cart_id = ? AND order_item_item_id = ?",
-                [cartId, itemId]
-            );
-
-            // If item not found, send a 404 error
-            if (cartItem.length === 0) {
+            // If the item is not found, send a 404 error
+            if (itemIndex === -1) {
                 res.status(404).json({ message: "Item not found in cart" });
                 return;
             }
 
+            // Update the quantity of the item in the cart
+            userCart.items[itemIndex].quantity = quantity;
+
             // Save the updated cart to the database
             await queryDatabase(
-            connection,
-            "UPDATE cart_has_order_item SET quantity = ? WHERE cart_id = ? AND order_item_item_id = ?",
-            [quantity, cartId, itemId]
-        );
+                connection,
+                "UPDATE carts SET items = ? WHERE userId = ?",
+                userCart.items,
+                userId
+            );
 
             // Send success response to the client
             res.status(200).json({ message: "Item quantity successfully updated" });
@@ -196,3 +228,4 @@ export class OrderItemController {
         }
     }
 }
+
