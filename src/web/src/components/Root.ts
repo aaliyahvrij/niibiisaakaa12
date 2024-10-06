@@ -6,6 +6,7 @@ import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+import { Item } from "@shared/types";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
@@ -15,7 +16,8 @@ enum RouterPage {
     Register = "Create Account",
     UserInfo = "usersinfo",
     Merch = "merch",
-    Game = "game"
+    Game = "game",
+    Cart = "Cart"
 }
 
 /**
@@ -30,7 +32,7 @@ export class Root extends LitElement {
     .order-item{
         width: 150px;
         background-color: blue
-        float: left
+        float, left;
         
     }
 
@@ -374,10 +376,10 @@ nav .logo img {
      * Check if the current token is valid and update the cart item total
      */
     private async getWelcome(): Promise<void> {
-        const result: UserHelloResponse | undefined = await this._userService.getWelcome();
+     //   const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
-    private async getWelcome(): Promise<void> {
-        this._isLoading = true; // Begin de loading state
+ //   private async getWelcome(): Promise<void> {
+      this._isLoading = true; // Begin de loading state
 
         try {
             const result: any = await this._userService.getWelcome();
@@ -594,6 +596,9 @@ nav .logo img {
             case RouterPage.Game:
                 contentTemplate = html`<game-page></game-page>`;
                 break;
+                case RouterPage.Cart:
+                    contentTemplate = html`<shopping-cart></shopping-cart>`;
+                    break;
             default:
                 contentTemplate = this.renderHome();
             
@@ -828,6 +833,7 @@ nav .logo img {
             </div>
         `;
     }
+
 
     /**
      * Renders the login button in the navigation
