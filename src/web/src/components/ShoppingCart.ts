@@ -7,68 +7,96 @@ export class ShoppingCart extends LitElement {
     @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process
 
     public static styles = css`
-        /* Styling */
-        .container {
-            padding: 20px;
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #fff;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-        }
+    .container {
+        padding: 20px;
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #fff;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
 
-        header, footer {
-            background-color: #fbfbfa;
-            padding: 10px;
-        }
+    header, footer {
+        background-color: #fbfbfa;
+        padding: 10px;
+    }
 
-        footer {
-            background-color: #ecae20;
-            padding: 10px;
-            text-align: center;
-        }
+    footer {
+        background-color: #ecae20;
+        padding: 10px;
+        text-align: center;
+    }
 
-        .order-overview h1, .step h1 {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+    .order-overview h1, .step h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
 
-        .order-items table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+    .order-items table {
+        width: 100%;
+        border-collapse: collapse;
+    }
 
-        .order-items th, .order-items td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-        }
+    .order-items th, .order-items td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: left;
+    }
 
-        .remove-btn {
-            background-color: red;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            cursor: pointer;
-            border-radius: 4px;
-        }
+    .remove-btn {
+        background-color: red;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        cursor: pointer;
+        border-radius: 4px;
+    }
 
-        .buttons {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-        }
+    .buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
 
-        button {
-            background-color: #003366;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-        }
-    `;
+    button {
+        background-color: #003366;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+    }
 
+    /* New Spacing for Forms */
+    form {
+        display: flex;
+        flex-direction: column;
+    }
+
+    label {
+        margin-top: 15px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    input, select {
+        margin-top: 5px;
+        padding: 10px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+
+    /* Add some space between the form sections */
+    form > * + * {
+        margin-top: 15px;
+    }
+
+    /* Add more space between major sections */
+    .step {
+        margin-bottom: 30px;
+    }
+`;
     private items = [
         { id: 1, name: "Game [Zelda: BOTW]", quantity: 1, price: 60.00 },
         { id: 2, name: "Merch [Cup]", quantity: 2, price: 40.00 }
