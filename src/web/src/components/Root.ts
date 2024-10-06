@@ -192,7 +192,7 @@ export class Root extends LitElement {
      * @param orderItem Order item to add to the cart
      */
     private async addItemToCart(orderItem: OrderItem): Promise<void> {
-        const result: number | undefined = await this._userService.addOrderItemToCart(orderItem.id);
+        const result: number | undefined = await this._userService.addOrderItemToCart(orderItem.item_id);
 
         if (!result) {
             return;

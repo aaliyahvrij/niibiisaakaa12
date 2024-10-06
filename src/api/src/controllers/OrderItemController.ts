@@ -10,13 +10,13 @@ export class OrderItemController {
      * @returns {Promise<void>}
      */
 
-    public async getAllOrderItems(_: Request, res: Response): Promise<void> {
+    public async getAllItems(_: Request, res: Response): Promise<void> {
         let connection: any = null;
 
         try {
             connection = await getConnection();
 
-            const query: string = "SELECT * FROM order_Items"; // Here I will put the actual query when i know the database structure.
+            const query: string = "SELECT * FROM item";
 
             const orderItems: ResultSetHeader = await queryDatabase(connection, query);
 
@@ -32,6 +32,34 @@ export class OrderItemController {
     }
 
     /**
+     * Fetches all products from the database to display on the merch page.
+     * @param _req {Request} - The request object.
+     * @param res {Response} - The response object.
+     * @returns {Promise<void>}
+     */
+
+    public async getMerchItems(_: Request, res: Response): Promise<void> {
+        let connection: any = null;
+
+        try {
+            connection = await getConnection();
+
+            const query: string = "SELECT * FROM item WHERE type = 'merch' ";
+
+            const merchItems: ResultSetHeader = await queryDatabase(connection, query);
+
+            res.status(200).json(merchItems); // "ok" status
+        } catch (error) {
+            console.error("Error fetching merch items:", error);
+            res.status(500).json({ message: "An error occurred while fetching merchItems" }); // "internal server error" status code
+        } finally {
+            if (connection) {
+                await connection.release();
+            }
+        }
+    }
+
+    /**
      * Adds an order item to the shopping cart for a user.
      *
      * @param req {Request} - The request object containing the order item ID and quantity in the body.
@@ -39,7 +67,7 @@ export class OrderItemController {
      * @returns {Promise<void>}
      */
     public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
-        const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
+        const { itemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
         const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
 
         try {
@@ -49,8 +77,8 @@ export class OrderItemController {
             // It links the order item with the user, using 'userId', 'orderItemId', and the 'amount' to insert.
             await queryDatabase(
                 connection,
-                "INSERT INTO cart_items (id, item_id, amount) VALUES (?, ?, ?)",
-                [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
+                "INSERT INTO shopping_cart (user_id, item_id, amount) VALUES (?, ?, ?)",
+                [userId, itemId, amount] // Uses parameterized query to avoid SQL injection.
             );
 
             connection.release(); // Releases the database connection after the query has been executed.
