@@ -1,4 +1,4 @@
-import { Item, OrderItem } from "@shared/types";
+import { OrderItem } from "@shared/types";
 
 /**
  * Handles order item related functionality
@@ -71,25 +71,11 @@ export async function removeOrderItemToCart(orderItemId: number): Promise<Respon
             return undefined;
         }
 
-        return (await response.json()) as Item[];
-    }
-
-    /**
-     * Get a single order item using the id
-     * 
-     * @returns A list of all order items when successful, otherwise `undefined`.
-     */
-    public async getProductById(productId: string): Promise<Item[] | undefined> {
-        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById/${productId}`, {
-            method: "get",
-        });
-
-        if (!response.ok) {
-            console.error(response);
-
-            return undefined;
-        }
-
-        return (await response.json()) as Item[];
+        return response;
+    } catch (error) {
+        console.error("Error in removeOrderItemToCart:", error);
+        return undefined;
     }
 }
+    
+
