@@ -591,6 +591,7 @@ nav .logo img {
                 break;
             case RouterPage.UserInfo:
                 contentTemplate = html`<user-page-info></user-page-info>`;
+                break;
             case RouterPage.Merch:
                 contentTemplate = html`<merch-page></merch-page>`;
                 break;
@@ -628,8 +629,8 @@ nav .logo img {
                         </div>
 
                         <!-- Zorg ervoor dat renderLoginInNav() hier wordt aangeroepen -->
-                        ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}
-                        ${this.renderMerchInNav()}
+                        ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}${this.renderMerchInNav()}
+                        
                     </div>
 
                     <!-- Rechter sectie van de navbar (rechts uitgelijnd) -->
@@ -809,7 +810,7 @@ nav .logo img {
     private renderMerchInNav(): TemplateResult {
         return html`
             <div>
-                <a href="#" @click=${(event: Event): void => this.navigateToMerch(event)}>Merch</a>
+                <button @click=${(event: Event): void => this.navigateToMerch(event)}>Merch</button>
             </div>
         `;
     }
