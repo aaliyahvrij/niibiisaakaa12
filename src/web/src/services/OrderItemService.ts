@@ -38,7 +38,7 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
 }
 
 
-export async function removeOrderItemToCart(): Promise<Response | undefined> {
+export async function removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
             method: "DELETE",
@@ -46,18 +46,18 @@ export async function removeOrderItemToCart(): Promise<Response | undefined> {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-           
+                orderItemId: orderItemId // Send the orderItemId in the request body
             })
         });
 
         if (!response.ok) {
-            console.error("Failed to add order item to cart:", response);
+            console.error("Failed to remove order item from cart:", response);
             return undefined;
         }
 
         return response;
     } catch (error) {
-        console.error("Error in addOrderItemToCart:", error);
+        console.error("Error in removeOrderItemToCart:", error);
         return undefined;
     }
 }
