@@ -5,7 +5,7 @@ import { UserService } from "../services/UserService";
 import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
-import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+//import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { Item } from "@shared/types";
 
 
@@ -40,6 +40,74 @@ export class Root extends LitElement {
 
     .item {
         color: black
+    }
+    .order-items {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Responsive grid */
+        gap: 20px;
+        padding: 20px;
+    }
+
+    /* Individual item styling */
+    .order-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background-color: #f9f9f9;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .order-item:hover {
+        transform: translateY(-5px);
+    }
+
+    .order-item img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+
+    .order-item h2 {
+        font-size: 18px;
+        color: #333;
+        margin: 10px 0 5px;
+        text-align: center;
+    }
+
+    .order-item p {
+        font-size: 14px;
+        color: #666;
+        text-align: center;
+    }
+
+    .order-item .product-price {
+        font-size: 16px;
+        font-weight: bold;
+        color: #2a377b;
+        margin-top: 10px;
+    }
+
+    /* Button styling for adding to cart */
+    .order-item button {
+        padding: 10px 15px;
+        background-color: #2a377b;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background-color 0.3s;
+    }
+    
+
+    .order-item button:hover {
+        background-color: #1f2c5d;
     }
 
     .homeButton {
@@ -291,6 +359,7 @@ nav .logo img {
     margin-top: 15px;
     color: red;
 }
+
 
 .error-text {
     font-size: 14px;
@@ -699,20 +768,27 @@ footer {
     /**
      * Handler for the cart button
      */
-    private async clickCartButton(): Promise<void> {
-        const result: UserHelloResponse | undefined = await this._userService.getWelcome();
+  //  private async clickCartButton(): Promise<void> {
+    //    const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
-        if (!result) {
-            return;
-        }
+    //    if (!result) {
+     //       return;
+     //   }
 
-        this._cartItemsCount = result.cartItems?.length || 0;
+     //   this._cartItemsCount = result.cartItems?.length || 0;
 
-        alert(
-            `Hallo ${result.email}!\r\n\r\nJe hebt de volgende producten in je winkelmandje:\r\n- ${
-                result.cartItems?.join("\r\n- ") || "Geen"
-            }`
-        );
+      //  alert(
+        //    `Hallo ${result.email}!\r\n\r\nJe hebt de volgende producten in je winkelmandje:\r\n- ${
+      //          result.cartItems?.join("\r\n- ") || "Geen"
+        //    }`
+      //  );
+    //}
+    private clickCartButton(): TemplateResult {
+        return html`
+            <div>
+                <button @click=${(event: Event): void => this.navigateToCart(event)}>Cart</button>
+            </div>
+        `;
     }
 
     /**
@@ -783,31 +859,30 @@ footer {
      *
      * @param orderItem Order item to render
      */
- private renderOrderItems(): TemplateResult[] {
-    return this._orderItems.map((orderItem) => {
-        console.log("Rendering item ID:", orderItem.item_id); // Log de ID van elk item
-
-        return html`
-            <div class="order-item">
-                <h2>${orderItem.name}</h2>
-             <button @click=${async (): Promise<void> => await this.loadItemDetails(String(orderItem.item_id))}>
-    Load Item Details
-</button>
-
-
-                ${
-                    this._isLoggedIn
+    private renderOrderItems(): TemplateResult[] {
+        return this._orderItems.map((orderItem) => {
+            return html`
+                <div class="order-item">
+                    <img src="https://via.placeholder.com/150" alt="${orderItem.name}" />
+                    <h2>${orderItem.name}</h2>
+                    <p>${orderItem.description}</p>
+                    <p class="product-price">€${orderItem.price}</p>
+                    ${this._isLoggedIn
                         ? html`<button
                               @click=${async (): Promise<void> => await this.addItemToCart(orderItem)}
                           >
-                              Toevoegen aan winkelmandje
+                              Add to Cart
                           </button>`
-                        : nothing
-                }
-            </div>
-        `;
-    });
-}
+                        : nothing}
+                </div>
+            `;
+        });
+    }
+    
+    
+    
+    
+    
 
 
     /**
@@ -953,6 +1028,7 @@ footer {
     }
 
 
+
     /**
      * Renders the login button in the navigation
      */
@@ -995,6 +1071,10 @@ footer {
         this._currentPage = RouterPage.Game;
     }
 
+    private navigateToCart(event: Event): void {
+        event.preventDefault();
+        this._currentPage = RouterPage.Cart;
+    }
 
 
     /**
@@ -1005,9 +1085,13 @@ footer {
             return html``;
         }
 
-        return html`<div @click=${this.clickCartButton}>
-            <button>Winkelmandje (${this._cartItemsCount} producten)</button>
-        </div>`;
+        return html`<div
+            @click=${(): void => {
+                this._currentPage = RouterPage.Cart;
+            }}
+        >
+            <button id="Cart">Cart</button>
+        </div> `;
     }
 
     /**
