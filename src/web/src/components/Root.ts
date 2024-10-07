@@ -7,6 +7,7 @@ import { OrderItemService } from "../services/OrderItemService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { Item } from "@shared/types";
 
+
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
     Home = "orderItems",
@@ -15,7 +16,8 @@ enum RouterPage {
     Register = "Create Account",
     UserInfo = "usersinfo",
     Merch = "merch",
-    Game = "game"
+    Game = "game",
+    ProductDetail = "Detail"
 }
 
 /**
@@ -42,20 +44,26 @@ export class Root extends LitElement {
         background-color: #ECAE20
         }
 
-    
+    html, body {
+    height: 100%; /* Zorg ervoor dat html en body 100% van de viewport hoogte zijn */
+}
     * {
-     margin: 0;
-     padding: 0;
-     box-sizing: border-box;
- }
- 
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 body {
     display: flex;
-    justify-content: center; /* Horizontaal centreren */
-    align-items: center;     /* Verticaal centreren */
-    min-height: 100vh;       /* Zorg ervoor dat de body de volledige hoogte van het scherm heeft */
-    margin: 0;
+    flex-direction: column; /* Plaatst elementen in kolommen */
+    min-height: 100vh; /* Zorgt ervoor dat de body minimaal 100% van de hoogte van de viewport heeft */
 }
+main {
+    flex: 1; /* Laat het main-element de resterende ruimte opvullen */
+    padding: 20px; /* Ruimte binnen de main */
+    /* Voeg hier een minimum hoogte toe om extra ruimte onderin te creëren */
+    min-height: calc(100vh - 100px); /* Verminder de hoogte met de hoogte van de footer + header */
+}
+
 
 .error-messages {
         color: red;
@@ -296,17 +304,14 @@ nav .logo img {
 
 
 
- 
- footer {
-     background-color: darkblue;
-     color: white;
-     padding: 20px;
-     text-align: center;
-     font-size: 12px;
-     position: absolute;
-     bottom: 0;
-     width: 100%;
- }
+footer {
+    background-color: darkblue;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    font-size: 12px;
+    width: 100%; /* Zorg ervoor dat de footer de volledige breedte heeft */
+}
  
  footer a {
      color: white;
@@ -324,6 +329,77 @@ nav .logo img {
             margin-top: 10px; /* Voeg wat ruimte toe boven de foutmelding */
             font-size: 14px; /* Maak de tekst iets groter voor zichtbaarheid */
         }
+            /* Product Details CSS */
+.product-details-container {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.product-title {
+    font-size: 28px;
+    color: #1e3a8a;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.product-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.product-thumbnail {
+    max-width: 200px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.price-cart {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 10px;
+}
+
+.product-price {
+    font-size: 24px;
+    color: #10b981;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.add-to-cart {
+    background-color: #2563eb;
+    color: white;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.add-to-cart:hover {
+    background-color: #3b82f6;
+}
+
+.product-meta h2 {
+    font-size: 18px;
+    color: #374151;
+    margin-top: 15px;
+}
+
+.product-meta p,
+.product-meta ul {
+    font-size: 16px;
+    color: #6b7280;
+    line-height: 1.6;
+}
+
 
  `;
 
@@ -332,6 +408,11 @@ nav .logo img {
 
     @state()
     private _isLoading: boolean = true;
+
+
+
+    @state()
+    private _productDetails: Item[] = [];
 
     @state()
     private _isLoggedIn: boolean = false;
@@ -405,17 +486,100 @@ nav .logo img {
     }
 
     /**
+     * Renders the components
+     */
+    protected render(): TemplateResult {
+        let contentTemplate: TemplateResult;
+    
+        // Controleer de huidige pagina om te bepalen of de details moeten worden weergegeven
+        if (this._currentPage === RouterPage.ProductDetail) {
+            return this.renderDetails(); // renderDetails wordt hier aangeroepen als de pagina ProductDetail is
+        }
+    
+        // Gebruik de switch-statement voor andere pagina’s
+        switch (this._currentPage) {
+            case RouterPage.Login:
+                contentTemplate = this.renderLogin();
+                break;
+            case RouterPage.Register:
+                contentTemplate = this.renderRegister();
+                break;
+            case RouterPage.UserInfo:
+                contentTemplate = html`<user-page-info></user-page-info>`;
+                break;
+            case RouterPage.Merch:
+                contentTemplate = html`<merch-page></merch-page>`;
+                break;
+            case RouterPage.Game:
+                contentTemplate = html`<game-page></game-page>`;
+                break;
+            default:
+                contentTemplate = this.renderHome();
+        }
+    
+        return html`
+            <body>
+    <header>
+        <nav>
+            <div
+                class="logo"
+                @click=${(): void => {
+                    this._currentPage = RouterPage.HomePage;
+                    console.log("click");
+                }}
+            >
+                <img src="/assets/img/logo.png" alt="Logo" />
+            </div>
+
+            <div
+                @click=${(): void => {
+                    this._currentPage = RouterPage.Home;
+                }}
+            >
+                <button>Homepage</button>
+            </div>
+
+            <div
+                @click=${(): void => {
+                    this._currentPage = RouterPage.UserInfo;
+                }}
+            >
+                <button>User Profile</button>
+            </div>
+
+            ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}${this.renderMerchInNav()}${this.renderGameInNav()}
+
+            <div class="nav-right">${this.renderLogoutInNav()}</div>
+        </nav>
+    </header>
+    <main>${contentTemplate}</main>
+    <footer>Copyright &copy; Luca Stars 2024</footer>
+</body>
+
+        `;
+    }
+    
+
+    /**
      * Get product info by id
      */
     private async getItemById(id: string): Promise<void> {
-        const result: Item[] | undefined = await this._orderItemService.getProductById(id);
-
+        console.log("Fetching item by ID:", id);
+        // eslint-disable-next-line @typescript-eslint/typedef
+        const result = (await this._orderItemService.getProductById(id))?.map((orderItem) => ({
+            ...orderItem,
+            item_id: orderItem.id, // Zet 'id' om naar 'item_id'
+        })) as unknown as Item[];
+    
         if (!result) {
+            console.error("No details found for item ID:", id);
             return;
         }
-
+    
+        console.log("Item details fetched:", result);
         this._productDetails = result;
     }
+    
 
     /**
      * Handler for the login form
@@ -573,119 +737,53 @@ nav .logo img {
      * @param id The ID of the item to load details for
      */
     private async loadItemDetails(id: string): Promise<void> {
-        await this.getItemById(id); // Fetch item details using the ID
-        this._currentPage = RouterPage.Details; // Navigate to the details page
-    }
-
-    /**
-     * Renders the components
-     */
-    protected render(): TemplateResult {
-        let contentTemplate: TemplateResult;
-
-        switch (this._currentPage) {
-            case RouterPage.Login:
-                contentTemplate = this.renderLogin();
-                break;
-            case RouterPage.Register:
-                contentTemplate = this.renderRegister();
-                break;
-            case RouterPage.UserInfo:
-                contentTemplate = html`<user-page-info></user-page-info>`;
-                break;
-            case RouterPage.Merch:
-                contentTemplate = html`<merch-page></merch-page>`;
-                break;
-            case RouterPage.Game:
-                contentTemplate = html`<game-page></game-page>`;
-                break;
-            default:
-                contentTemplate = this.renderHome();
-            
-
+        console.log("Loading item details for ID:", id);
+        if (!id || id === "undefined") {
+            console.error("Invalid product ID.");
+            return;
         }
-
-        return html`
-            <header>
-                <nav>
-                    <div
-                        class="logo"
-                        @click=${(): void => {
-                            this._currentPage = RouterPage.HomePage;
-                            console.log("click");
-                        }}
-                    >
-                        <img src="/assets/img/logo.png" alt="Logo" />
-                    </div>
-
-                        <div
-                            @click=${(): void => {
-                                this._currentPage = RouterPage.Home;
-                            }}
-                        >
-                            <button>Homepage</button>
-                        </div>
-
-                        <div
-                            @click=${(): void => {
-                                this._currentPage = RouterPage.UserInfo;
-                            }}
-                        >
-                            <button>User Profile</button>
-                        </div>
-
-                        <!-- Zorg ervoor dat renderLoginInNav() hier wordt aangeroepen -->
-                        ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}${this.renderMerchInNav()}
-                         ${this.renderCartInNav()}${this.renderGameInNav()}
-                        
-                    </div>
-
-                    <!-- Rechter sectie van de navbar (rechts uitgelijnd) -->
-                    <div class="nav-right">${this.renderLogoutInNav()}</div>
-                </nav>
-            </header>
-            <main>${contentTemplate}</main>
-            <footer>Copyright &copy; Luca Stars 2024</footer>
-        `;
+        window.history.pushState({}, "", `/product-detail?id=${id}`);
+        this._currentPage = RouterPage.ProductDetail;
+        await this.getItemById(id); 
     }
+    
+    
 
     /**
      * Renders the home page, which contains a list of all order items.
      */
     private renderHome(): TemplateResult {
-        const orderItems: TemplateResult[] = this._orderItems.map((e) => this.renderOrderItem(e));
-
-        if (orderItems.length === 0) {
-            return html`<div class="order-items">Laden... Even geduld alstublieft.</div> `;
-        }
-
+        // Controleer of er items zijn
+        const orderItems: TemplateResult[] = this.renderOrderItems();
+    
         return html`
             <h1>Welkom op de Luca Stars webshop!</h1>
-
+    
             ${this._isLoggedIn
                 ? nothing
                 : html`<p>Je moet ingelogd zijn om producten aan je winkelmandje toe te kunnen voegen!</p>`}
-
+    
             <div class="order-items">${orderItems}</div>
         `;
     }
+    
 
     /**
      * Renders a single order item
      *
      * @param orderItem Order item to render
      */
-    private renderOrderItem(orderItem: OrderItem): TemplateResult {
+ private renderOrderItems(): TemplateResult[] {
+    return this._orderItems.map((orderItem) => {
+        console.log("Rendering item ID:", orderItem.item_id); // Log de ID van elk item
+
         return html`
             <div class="order-item">
+                <h2>${orderItem.name}</h2>
+             <button @click=${async (): Promise<void> => await this.loadItemDetails(String(orderItem.item_id))}>
+    Load Item Details
+</button>
 
-                <h2 class = "item">${orderItem.name}</h2>
-                <img src="${orderItem.imageURLs}" alt="alternatetext"
-                <p>${orderItem.description}</p>
-                
-                <button class = "homeButton" @click=${(): void => this.loadItemDetails(orderItem.item_id)}>
-                    Load Item Details
-                </button>
 
                 ${
                     this._isLoggedIn
@@ -698,7 +796,9 @@ nav .logo img {
                 }
             </div>
         `;
-    }
+    });
+}
+
 
     /**
      * Renders the login page
@@ -777,26 +877,33 @@ nav .logo img {
      * Renders the details page
      */
     private renderDetails(): TemplateResult {
+        if (!this._productDetails || this._productDetails.length === 0) {
+            console.error("Product details zijn niet geladen of ontbreken.");
+            return html`<div>Productgegevens laden... Even geduld alstublieft.</div>`;
+        }
+    
+        // Debugging bericht om te verifiëren dat _productDetails data heeft
+        console.log("Rendering product details:", this._productDetails);
+    
         return html`
             <div class="product-details-container">
-                <h1 class="product-title">${this._productDetails[0].name}</h1>
-
+                <h1 class="product-title">${this._productDetails[0]?.name ?? "Naam onbekend"}</h1>
                 <div class="product-banner">
                     <img
                         class="product-thumbnail"
-                        src="${this._productDetails[0].thumbnail_url}"
+                        src="${this._productDetails[0]?.thumbnail_url ?? ""}"
                         alt="Product Thumbnail"
                     />
                     <div class="price-cart">
-                        <p class="product-price">€${this._productDetails[0].price}</p>
+                        <p class="product-price">€${this._productDetails[0]?.price ?? "Prijs onbekend"}</p>
                         <button class="add-to-cart">Add to Cart</button>
                     </div>
                 </div>
-
+    
                 <div class="product-meta">
                     <div class="product-details">
                         <h2>Description</h2>
-                        <p>${this._productDetails[0].description}</p>
+                        <p>${this._productDetails[0]?.description ?? "Beschrijving niet beschikbaar"}</p>
                     </div>
                     <div class="product-metadata">
                         <h2>Information</h2>
@@ -810,6 +917,7 @@ nav .logo img {
             </div>
         `;
     }
+    
     /**
      * Renders the merch page
      */

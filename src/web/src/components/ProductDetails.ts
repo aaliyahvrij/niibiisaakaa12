@@ -6,7 +6,8 @@ import { OrderItem } from "@shared/types/OrderItem";
 @customElement("product-detail")
 export class ProductDetail extends LitElement {
     public static styles = css`
-        .product-detail {
+        :host {
+            display: block; /* Zorg ervoor dat deze component een blok-element is */
             padding: 20px;
         }
 
@@ -24,6 +25,9 @@ export class ProductDetail extends LitElement {
             font-size: 20px;
             color: green;
         }
+
+        /* Voeg hier de hoofdpagina CSS toe als dat nodig is */
+        @import "path/to/your/main.css"; /* Zorg ervoor dat je het juiste pad opgeeft */
     `;
 
     @state()
@@ -33,32 +37,43 @@ export class ProductDetail extends LitElement {
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
-        // Placeholder: Replace with actual logic to get the product ID from route or state
-        const productId: string = "1"; 
-        await this.loadProductDetails(productId);
-    }
-
-    private async loadProductDetails(productId: string): Promise<void> {
-        // Fetch product details using the product service
-        const result: OrderItem[] | undefined = await this._productService.getProductById(productId);
-
-        if (result) {
-            this._product = result;
+    
+        const url: URL = new URL(window.location.href);
+        const productId: string | null = url.searchParams.get("id");
+    
+        if (productId) {
+            console.log("Product ID found:", productId); 
+            await this.loadProductDetails(productId); 
+        } else {
+            console.error("Geen product ID gevonden");
         }
     }
-
+    
+    private async loadProductDetails(productId: string): Promise<void> {
+        const result: OrderItem[] | undefined = await this._productService.getProductById(productId);
+    
+        if (result) {
+            console.log("Fetched item details:", result);
+            this._product = result.map(item => ({
+                ...item,
+                price: typeof item.price === "string" ? parseFloat(item.price) : item.price || 0,
+            }));
+        }
+    }
+    
     protected render(): TemplateResult {
         if (!this._product) {
             return html`<div>Laden... Even geduld alstublieft.</div>`;
         }
-
+    
         return html`
             <div class="product-detail">
                 <div class="product-name">${this._product[0].name}</div>
                 <div class="product-description">${this._product[0].description}</div>
-                <div class="product-price">€${this._product[0].price.toFixed(2)}</div>
+                <div class="product-price">
+                    €${!isNaN(Number(this._product[0].price)) ? Number(this._product[0].price).toFixed(2) : "Prijs onbekend"}
+                </div>
             </div>
         `;
     }
 }
-

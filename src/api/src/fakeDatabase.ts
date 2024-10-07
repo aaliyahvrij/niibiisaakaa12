@@ -20,23 +20,26 @@ export const users: UserData[] = [
 /**
  * Order item table
  */
+/**
+ * Order item table
+ */
 export const orderItems: OrderItem[] = [
     {
-        id: 1,
+        item_id: 1,
         name: "Item 1",
         description: "Description 1",
         price: 10,
         imageURLs: ["https://via.placeholder.com/150"],
     },
     {
-        id: 2,
+        item_id: 2,
         name: "Item 2",
         description: "Description 2",
         price: 20,
         imageURLs: ["https://via.placeholder.com/150"],
     },
     {
-        id: 3,
+        item_id: 3,
         name: "Item 3",
         description: "Description 3",
         price: 30,

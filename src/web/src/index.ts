@@ -3,3 +3,5 @@ export * from "./components/Root";
 export * from "./components/gamePage";
 export * from "./components/userpageinfo";
 export * from "./components/MerchPage";
+export * from "./components/ProductDetails";
+

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-misused-promises */
 import { Router } from "express";
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
@@ -22,11 +23,14 @@ router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
     userController.updateUserInfo(req, res)
 );
 
-router.post("/users/register", (req, res) => userController.register(req, res));
 
-//NOTE: userController
+
+router.get("/orderItemById/:id", orderItemController.getProductById);
+
+
 router.post("/users/register", (req, res) => userController.register(req, res));
 router.post("/users/login", (req, res) => userController.login(req, res));
+
 
 router.get("/orderItems", orderItemController.getAll);
 

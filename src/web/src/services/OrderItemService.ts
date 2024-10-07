@@ -1,10 +1,12 @@
-import { Item, OrderItem, CartItem } from "@shared/types";
+import { OrderItem, CartItem } from "@shared/types";
 import { MerchItem } from "@shared/types/MerchItem";
+import { TokenService } from "./TokenService";
 
 /**
  * Handles order item related functionality
  */
 export class OrderItemService {
+    private _tokenService: TokenService = new TokenService();
     /**
      * Get all order items
      *
@@ -29,19 +31,21 @@ export class OrderItemService {
      *
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
-    public async getProductById(productId: string): Promise<Item[] | undefined> {
-        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById/${productId}`, {
-            method: "get",
-        });
-
-        if (!response.ok) {
-            console.error(response);
-
-            return undefined;
-        }
-
-        return (await response.json()) as Item[];
+   // Voorbeeld in OrderItemService
+public async getProductById(item_id: string): Promise<OrderItem[] | undefined> {
+    const authToken: string | undefined = this._tokenService.getToken();
+    const response: Response = await fetch(`http://localhost:3001/orderItemById/${item_id}`, {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${authToken}`,
+        },
+    });
+    if (response.ok) {
+        return await response.json();
     }
+    console.error("Failed to fetch product details.");
+    return undefined;
+}
 }
 
 /**
