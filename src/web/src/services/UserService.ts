@@ -21,6 +21,7 @@ export class UserService {
      *
      * @returns `true` when successful, otherwise `false`.
      */
+    
     public async login(formData: UserLoginFormModel): Promise<{ success: boolean, message?: string }> {
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/login`, {
             method: "post",
