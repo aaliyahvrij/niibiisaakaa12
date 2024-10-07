@@ -5,7 +5,7 @@ import { UserService } from "../services/UserService";
 import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
-import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+//import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { Item } from "@shared/types";
 
 
@@ -768,20 +768,27 @@ footer {
     /**
      * Handler for the cart button
      */
-    private async clickCartButton(): Promise<void> {
-        const result: UserHelloResponse | undefined = await this._userService.getWelcome();
+  //  private async clickCartButton(): Promise<void> {
+    //    const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
-        if (!result) {
-            return;
-        }
+    //    if (!result) {
+     //       return;
+     //   }
 
-        this._cartItemsCount = result.cartItems?.length || 0;
+     //   this._cartItemsCount = result.cartItems?.length || 0;
 
-        alert(
-            `Hallo ${result.email}!\r\n\r\nJe hebt de volgende producten in je winkelmandje:\r\n- ${
-                result.cartItems?.join("\r\n- ") || "Geen"
-            }`
-        );
+      //  alert(
+        //    `Hallo ${result.email}!\r\n\r\nJe hebt de volgende producten in je winkelmandje:\r\n- ${
+      //          result.cartItems?.join("\r\n- ") || "Geen"
+        //    }`
+      //  );
+    //}
+    private clickCartButton(): TemplateResult {
+        return html`
+            <div>
+                <button @click=${(event: Event): void => this.navigateToCart(event)}>Cart</button>
+            </div>
+        `;
     }
 
     /**
@@ -1021,6 +1028,7 @@ footer {
     }
 
 
+
     /**
      * Renders the login button in the navigation
      */
@@ -1063,6 +1071,10 @@ footer {
         this._currentPage = RouterPage.Game;
     }
 
+    private navigateToCart(event: Event): void {
+        event.preventDefault();
+        this._currentPage = RouterPage.Cart;
+    }
 
 
     /**
@@ -1073,9 +1085,13 @@ footer {
             return html``;
         }
 
-        return html`<div @click=${this.clickCartButton}>
-            <button>Winkelmandje (${this._cartItemsCount} producten)</button>
-        </div>`;
+        return html`<div
+            @click=${(): void => {
+                this._currentPage = RouterPage.Cart;
+            }}
+        >
+            <button id="Cart">Cart</button>
+        </div> `;
     }
 
     /**
