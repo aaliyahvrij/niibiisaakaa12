@@ -519,6 +519,9 @@ footer {
             case RouterPage.Game:
                 contentTemplate = html`<game-page></game-page>`;
                 break;
+            case RouterPage.Cart:
+                contentTemplate = html`<shopping-cart></shopping-cart>`;
+                break;
             default:
                 contentTemplate = this.renderHome();
         }
