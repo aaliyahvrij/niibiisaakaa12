@@ -143,10 +143,6 @@ export class MerchPage extends LitElement {
         }
 
         return html`
-            <h1>Merchandise</h1>
-            <div>
-                <p>Merch will be here!</p>
-            </div>
             <div class="merch-container">
                 <div class="merch-items">${merchItems}</div>
             </div>

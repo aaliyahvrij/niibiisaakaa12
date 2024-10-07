@@ -304,17 +304,7 @@ private handlePriceChange(event: Event): void {
 public render(): TemplateResult {
     return html`
 
-    <div class = "header">
-    <div class="logo">
-      < <img src="/assets/img/logo.png" alt="Logo"/>
-    </div>
-    <input type="text" placeholder="Search" class="search-bar">
-    <nav>
-          <a href="#">Games</a>
-          <a href="#">Merchandise</a>
-        </nav>
-        <div class="cart-icon">🛒</div>
-    </div>
+   
 
     <div class="filterSection">
         <span>Filter:</span>
