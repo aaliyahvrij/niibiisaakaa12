@@ -1,3 +1,4 @@
+
 import { LitElement, TemplateResult, css, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { UserService } from "../services/UserService";
@@ -16,12 +17,15 @@ enum RouterPage {
     Register = "Create Account",
     UserInfo = "usersinfo",
     Merch = "merch",
+    ProductDetail = "Detail",
+    Cart = "Cart",
     Game = "game",
-    ProductDetail = "Detail"
 }
 
 /**
  * Custom element based on Lit for the header of the webshop.
+ *
+ * @todo Most of the logic in this component is over-simplified. You will have to replace most of if with actual implementions.
  */
 @customElement("webshop-root")
 export class Root extends LitElement {
@@ -30,7 +34,7 @@ export class Root extends LitElement {
     .order-item{
         width: 150px;
         background-color: blue
-        float: left
+        float, left;
         
     }
 
@@ -452,9 +456,11 @@ footer {
     /**
      * Check if the current token is valid and update the cart item total
      */
-
     private async getWelcome(): Promise<void> {
-        this._isLoading = true; // Begin de loading state
+     //   const result: UserHelloResponse | undefined = await this._userService.getWelcome();
+
+ //   private async getWelcome(): Promise<void> {
+      this._isLoading = true; // Begin de loading state
 
         try {
             const result: any = await this._userService.getWelcome();
@@ -600,9 +606,10 @@ footer {
         if (result.success) {
             this._loginErrorMessage = null; // Geen foutmelding meer na succesvolle inlog
             await this.getWelcome();
+
             this._currentPage = RouterPage.Home;
         } else {
-            this._loginErrorMessage = "Incorrect password or email";
+            alert("Failed to login!");
         }
     }
 
@@ -829,8 +836,9 @@ footer {
                             this._currentPage = RouterPage.Register;
                         }}"
                     >
-                        Create Account
+                        Registreer
                     </button>
+                    je door hier te klikken.
                 </div>
             </div>
         `;
@@ -841,17 +849,10 @@ footer {
      */
     private renderRegister(): TemplateResult {
         return html`
-            <div class="formregister">
+            <div class="form">
                 <div>
-                    <label for="username">Username</label>
-                    <input
-                        class="input-field"
-                        type="text"
-                        name="username"
-                        placeholder="Username"
-                        .value=${this._username}
-                        @change=${this.onChangeName}
-                    />
+                    <label for="username">Naam</label>
+                    <input type="text" id="name" value=${this._name} @change=${this.onChangeName} />
                 </div>
 
                 ${this.renderEmail()} ${this.renderPassword()} ${this.renderDateofbirth()} ${this.Gender()}
@@ -865,9 +866,19 @@ footer {
                     : nothing}
 
                 <div>
-                    <button id="createaccountbutton" @click="${this.submitRegisterForm}" type="button">
-                        Create Account
+                    <button @click="${this.submitRegisterForm}" type="submit">Registreer</button>
+                </div>
+
+                <div>
+                    Of
+                    <button
+                        @click="${(): void => {
+                            this._currentPage = RouterPage.Login;
+                        }}"
+                    >
+                        Login
                     </button>
+                    door hier te klikken.
                 </div>
             </div>
         `;
@@ -937,6 +948,7 @@ footer {
             </div>
         `;
     }
+
 
     /**
      * Renders the login button in the navigation
@@ -1148,7 +1160,7 @@ footer {
      * Handles changes to the name input field
      */
     private onChangeName(event: InputEvent): void {
-        this._username = (event.target as HTMLInputElement).value;
+        this._name = (event.target as HTMLInputElement).value;
     }
 
     private onChangeGender(event: InputEvent): void {

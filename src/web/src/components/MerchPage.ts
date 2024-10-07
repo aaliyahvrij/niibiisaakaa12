@@ -2,6 +2,7 @@ import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { MerchItem } from "../../../shared/types/MerchItem";
 import { CartService, MerchItemService } from "../services/OrderItemService";
+//import { OrderItem } from "@shared/types";
 
 @customElement("merch-page")
 export class MerchPage extends LitElement {
