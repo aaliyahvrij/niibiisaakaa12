@@ -9,11 +9,8 @@ import { customElement } from "lit/decorators.js";
 @customElement ("home-page")
 export class HomePage extends LitElement {
 
-    public testing(): any {
-        console.log("connection to the digital homepage works at least");
-    }
 
-
+    // this is the main homepage html 
     public render(): TemplateResult {
     
         console.log("this works at least");
