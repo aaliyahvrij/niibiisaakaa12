@@ -12,8 +12,15 @@ export const users: UserData[] = [
     {
         id: 1,
         email: "test@test.nl",
-        name: "test",
-        password: "$2b$10$GCObbpQrqu1kuaKex6aW8e4SnmC6w8ykffdvLStHNCFq8QECGMzBW", // test
+        Username: "test",
+        password: "$2b$10$GCObbpQrqu1kuaKex6aW8e4SnmC6w8ykffdvLStHNCFq8QECGMzBW",
+        gender: undefined,
+        dateofBirth: undefined,
+        user_id: 0,
+        street: "",
+        birthday: undefined,
+        housenumber: "",
+        country: ""
     },
 ];
 
@@ -30,6 +37,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 1",
         price: 10,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 2,
@@ -37,6 +47,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 2",
         price: 20,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 3,
@@ -44,6 +57,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 3",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 4,
@@ -51,6 +67,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 4",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 5,
@@ -58,6 +77,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 5",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 6,
@@ -65,6 +87,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 6",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 7,
@@ -72,6 +97,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 7",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 8,
@@ -79,6 +107,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 8",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 9,
@@ -86,6 +117,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 9",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 10,
@@ -93,6 +127,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 10",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 11,
@@ -100,6 +137,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 11",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
     {
         item_id: 12,
@@ -107,5 +147,8 @@ export const orderItems: OrderItem[] = [
         description: "Description 12",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        id: "",
+        type: "",
+        thumbnail_url: ""
     },
 ];
