@@ -3,7 +3,7 @@ export * from "./components/Root";
 export * from "./components/gamePage";
 export * from "./components/MerchPage";
 export * from "./components/ShoppingCart";
-export * from "./components/Userpageinfo";
+export * from "./components/userpageinfo";
 export * from "./components/ProductDetails";
 export * from "./components/HomePage";
 

@@ -15,7 +15,7 @@ const orderItemController: OrderItemController = new OrderItemController();
 const productController: ProductController = new ProductController();
 
 router.get("/", (_, res) => {
-    res.send("Hello, this is a simple webshop API.");
+    res.send("API is up and running!");
 });
 
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
