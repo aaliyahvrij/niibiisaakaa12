@@ -9,10 +9,11 @@ import { OrderItemService } from "../services/OrderItemService";
 import { Item } from "@shared/types";
 
 
+
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
     Home = "orderItems",
-    HomePage = "Home-page",
+    Homepages = "Home-page",
     Login = "login",
     Register = "Create Account",
     UserInfo = "usersinfo",
@@ -594,6 +595,9 @@ footer {
             case RouterPage.Cart:
                 contentTemplate = html`<shopping-cart></shopping-cart>`;
                 break;
+            case RouterPage.Homepages:
+                contentTemplate = html `<home-page></home-page>`;
+                break;
             default:
                 contentTemplate = this.renderHome();
         }
@@ -605,7 +609,7 @@ footer {
             <div
                 class="logo"
                 @click=${(): void => {
-                    this._currentPage = RouterPage.HomePage;
+                    this._currentPage = RouterPage.Homepages;
                     console.log("click");
                 }}
             >
