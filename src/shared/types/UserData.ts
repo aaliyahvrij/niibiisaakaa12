@@ -13,7 +13,7 @@ export type UserData = {
     user_id: number;
     name?: string;
     id: number;
-    Username: string;
+    username: string;
     email: string;
     password: string;
     street: string;
