@@ -31,7 +31,7 @@ hic:
         # Deploy the front-end files using lftp
         - lftp -c "
             set ssl:verify-certificate no;
-            set sftp:hostkey accept;  # Add this line to bypass host key verification
+            set sftp:hostkey accept;
             open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
             mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
             bye
@@ -40,7 +40,6 @@ hic:
         # Deploy the back-end files using lftp
         - lftp -c "
             set ssl:verify-certificate no;
-            set sftp:hostkey accept;  # Add this line to bypass host key verification
             open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
             mirror -R backend_dist /$HIC_ENVIRONMENT/app;
             bye
