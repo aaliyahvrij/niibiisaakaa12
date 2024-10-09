@@ -56,16 +56,16 @@ hic:
 
   rules:
     # Rules for deploying to live environment
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "live"
 
     # Rules for deploying to dev environment
-    - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "dev"
 
     # Rules for deploying to dev environment for any other branch
-    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "dev"
