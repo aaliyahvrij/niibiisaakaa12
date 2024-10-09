@@ -43,14 +43,14 @@ hic:
         paths:
             - dist  
             - backend_dist  
-    rules:
-        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
-          variables:
-              HIC_ENVIRONMENT: "live"
-        - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
-          variables:
-              HIC_ENVIRONMENT: "dev"
-        - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
-          when: manual
-          variables:
-              HIC_ENVIRONMENT: "dev"
+     rules:
+     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+       variables:
+           HIC_ENVIRONMENT: "live"
+     - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
+       variables:
+           HIC_ENVIRONMENT: "dev"
+     - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+       variables:
+           HIC_ENVIRONMENT: "dev"
+
