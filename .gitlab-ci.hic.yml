@@ -51,25 +51,14 @@ hic:
     # Deploy the front-end files using lftp
     - lftp -d -c "
         set ssl:verify-certificate no;
-        set sftp:auto-confirm yes; 
+        set sftp:auto-confirm yes;
         open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
         mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
         bye
       "
 
-    # Deploy de back-end bestanden met lftp (als backend_dist bestaat)
-    - |
-      if [ -d "backend_dist" ]; then
-        lftp -d -c "
-          set ssl:verify-certificate no;
-          set sftp:auto-confirm yes; 
-          open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
-          mirror -R backend_dist /$HIC_ENVIRONMENT/app;
-          bye
-        ";
-      else
-        echo "'backend_dist' directory not found, skipping backend deployment";
-      fi
+    # Deploy the back-end files using lftp (if backend_dist exists)
+    - if [ -d "backend_dist" ]; then lftp -d -c "set ssl:verify-certificate no; set sftp:auto-confirm yes; open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT; mirror -R backend_dist /$HIC_ENVIRONMENT/app; bye"; else echo "'backend_dist' directory not found, skipping backend deployment"; fi
 
     # Restart the application using wget with authorization (if applicable)
     # - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
