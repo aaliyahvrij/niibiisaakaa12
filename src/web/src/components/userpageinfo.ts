@@ -186,7 +186,7 @@ body {
   // Render the form with user data
   protected render(): TemplateResult {
     if (this._loading) {
-        return html`<p>Laden... Even geduld alstublieft.</p>`;
+        return html`<p>Loading.... patience please</p>`;
     }
 
     if (this._error) {
@@ -243,7 +243,7 @@ body {
                 <input type="text" id="country" .value=${this._userData.country || ""} />
             </div>
 
-            <button type="submit">Update Info</button>
+            <button type="submit">Update Information</button>
         </form>
 
         <!-- Toon een succes- of foutbericht onderin het formulier -->
