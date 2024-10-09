@@ -118,7 +118,7 @@ export class UserController {
         const userData: UserData = req.user!;
 
         const cartItemNames: string[] | undefined = userData.cart?.map(
-            (e) => orderItems.find((f) => f.id === e.id)!.name
+            (e) => orderItems.find((f) => f.item_id === e.id)!.name
         );
 
         const response: UserHelloResponse = {
