@@ -27,6 +27,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 1",
         price: 10,
         imageURLs: ["https://via.placeholder.com/150"],
+        item_id: 1,  
+        type: "merch", 
+        category: "hoodie", 
     },
     {
         id: 2,
@@ -34,6 +37,9 @@ export const orderItems: OrderItem[] = [
         description: "Description 2",
         price: 20,
         imageURLs: ["https://via.placeholder.com/150"],
+        item_id: 2,  
+        type: "merch", 
+        category: "t-shirt", 
     },
     {
         id: 3,
@@ -41,5 +47,8 @@ export const orderItems: OrderItem[] = [
         description: "Description 3",
         price: 30,
         imageURLs: ["https://via.placeholder.com/150"],
+        item_id: 3,  
+        type: "merch", 
+        category: "mug", 
     },
 ];
