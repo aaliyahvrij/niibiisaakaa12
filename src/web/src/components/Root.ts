@@ -634,7 +634,7 @@ footer {
         </nav>
     </header>
     <main>${contentTemplate}</main>
-    <footer>Copyright &copy; Luca Stars 2024</footer>
+    <footer>Copyright &copy; Luca Stars 2022</footer>
 </body>
 
         `;
@@ -963,7 +963,7 @@ footer {
                     >
                         Login
                     </button>
-                    door hier te klikken.JOEHOE
+                    door hier te klikken.
                 </div>
             </div>
         `;
