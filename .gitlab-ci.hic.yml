@@ -13,10 +13,10 @@ hic:
     cache:
         key:
             files:
-                - package-lock.json  # Use package-lock.json for cache key
-            prefix: npm              # Cache prefix for clarity
+                - package-lock.json
+            prefix: npm
         paths:
-            - node_modules/          # Cache node_modules for quicker installs
+            - node_modules/
 
     script:
         # Clean up previous node_modules and package-lock.json
@@ -31,6 +31,7 @@ hic:
         # Deploy the front-end files using lftp
         - lftp -c "
             set ssl:verify-certificate no;
+            set sftp:hostkey accept;  # Add this line to bypass host key verification
             open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
             mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
             bye
@@ -39,6 +40,7 @@ hic:
         # Deploy the back-end files using lftp
         - lftp -c "
             set ssl:verify-certificate no;
+            set sftp:hostkey accept;  # Add this line to bypass host key verification
             open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
             mirror -R backend_dist /$HIC_ENVIRONMENT/app;
             bye
@@ -49,21 +51,16 @@ hic:
 
     artifacts:
         paths:
-            - dist                # Artifacts to save for future jobs
+            - dist
             - backend_dist        
 
     rules:
-        # Rules for deploying to live environment
         - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
           variables:
               HIC_ENVIRONMENT: "live"
-
-        # Rules for deploying to dev environment
         - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
           variables:
               HIC_ENVIRONMENT: "dev"
-
-        # Rules for deploying to dev environment for any other branch
         - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
           variables:
               HIC_ENVIRONMENT: "dev"
