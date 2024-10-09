@@ -32,8 +32,8 @@ hic:
         - lftp -v -c "
             set ssl:verify-certificate no;
             set sftp:auto-confirm yes; 
-            open -u \$FTP_USERNAME,\$FTP_PASSWORD sftp://\$FTP_HOST:\$FTP_PORT;
-            mirror -R dist /\$HIC_ENVIRONMENT/wwwroot;
+            open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
+            mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
             bye
           "
 
@@ -41,8 +41,8 @@ hic:
         - lftp -v -c "
             set ssl:verify-certificate no;
             set sftp:auto-confirm yes; 
-            open -u \$FTP_USERNAME,\$FTP_PASSWORD sftp://\$FTP_HOST:\$FTP_PORT;
-            mirror -R backend_dist /\$HIC_ENVIRONMENT/app;
+            open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
+            mirror -R backend_dist /$HIC_ENVIRONMENT/app;
             bye
           "
 
