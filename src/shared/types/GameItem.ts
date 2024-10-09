@@ -1,5 +1,5 @@
 export type GameItem = {
-    item_id: number;       
+    id: number;       
     name: string;          
     description?: string;  
     price: string;         
