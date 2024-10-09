@@ -634,7 +634,7 @@ footer {
         </nav>
     </header>
     <main>${contentTemplate}</main>
-    <footer>Copyright &copy; Luca Stars 2022</footer>
+    <footer>Copyright &copy; Luca Stars 2024</footer>
 </body>
 
         `;
@@ -850,7 +850,7 @@ footer {
         const orderItems: TemplateResult[] = this.renderOrderItems();
     
         return html`
-            <h1>Welkom op de Luca Stars webshop!</h1>
+            <h1>Welcome op de Luca Stars webshop!</h1>
     
             ${this._isLoggedIn
                 ? nothing

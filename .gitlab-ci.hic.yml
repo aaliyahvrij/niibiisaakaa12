@@ -43,8 +43,13 @@ hic:
     - echo "Contents of 'backend_dist' directory:"
     - ls -al backend_dist || echo "'backend_dist' directory not found"
 
+    # Debugging: Print variable values
+    - echo "DEPLOY_HIC is set to: '$DEPLOY_HIC'"
+    - echo "HIC_ENVIRONMENT is set to: '$HIC_ENVIRONMENT'"
+    - echo "CI_COMMIT_BRANCH is: '$CI_COMMIT_BRANCH'"
+
     # Deploy the front-end files using lftp
-    - lftp -v -c "
+    - lftp -d -c "
         set ssl:verify-certificate no;
         set sftp:auto-confirm yes; 
         open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
@@ -54,7 +59,7 @@ hic:
 
     # Deploy the back-end files using lftp (if backend_dist exists)
     - if [ -d "backend_dist" ]; then
-        lftp -v -c "
+        lftp -d -c "
           set ssl:verify-certificate no;
           set sftp:auto-confirm yes; 
           open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
@@ -75,16 +80,17 @@ hic:
 
   rules:
     # Rules for deploying to live environment
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "live"
 
     # Rules for deploying to dev environment
-    - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "dev"
 
     # Rules for deploying to dev environment for any other branch
-    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "dev"
+    - when: never
