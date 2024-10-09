@@ -57,8 +57,9 @@ hic:
         bye
       "
 
-    # Deploy the back-end files using lftp (if backend_dist exists)
-    - if [ -d "backend_dist" ]; then
+    # Deploy de back-end bestanden met lftp (als backend_dist bestaat)
+    - |
+      if [ -d "backend_dist" ]; then
         lftp -d -c "
           set ssl:verify-certificate no;
           set sftp:auto-confirm yes; 
