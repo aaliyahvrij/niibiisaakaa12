@@ -43,30 +43,32 @@ hic:
     - echo "Contents of 'backend_dist' directory:"
     - ls -al backend_dist || echo "'backend_dist' directory not found"
 
+    # Debugging: Print variable values
+    - echo "DEPLOY_HIC is set to: '$DEPLOY_HIC'"
+    - echo "HIC_ENVIRONMENT is set to: '$HIC_ENVIRONMENT'"
+    - echo "CI_COMMIT_BRANCH is: '$CI_COMMIT_BRANCH'"
+
     # Deploy the front-end files using lftp
-    - lftp -v -c "
+    - lftp -d -c "
         set ssl:verify-certificate no;
-        set sftp:auto-confirm yes; 
+        set sftp:auto-confirm yes;
         open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
-        mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
+        mirror -R dist/web /$HIC_ENVIRONMENT/wwwroot;
         bye
       "
 
-    # Deploy the back-end files using lftp (if backend_dist exists)
-    - if [ -d "backend_dist" ]; then
-        lftp -v -c "
+    # Deploy the back-end files using lftp (if dist/api exists)
+    - if [ -d "dist/api" ]; then
+        lftp -d -c "
           set ssl:verify-certificate no;
-          set sftp:auto-confirm yes; 
+          set sftp:auto-confirm yes;
           open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
-          mirror -R backend_dist /$HIC_ENVIRONMENT/app;
+          mirror -R dist/api /$HIC_ENVIRONMENT/app;
           bye
         ";
       else
-        echo "'backend_dist' directory not found, skipping backend deployment";
+        echo "'dist/api' directory not found, skipping backend deployment";
       fi
-
-    # Restart the application using wget with authorization (if applicable)
-    # - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
 
   artifacts:
     paths:
@@ -75,16 +77,17 @@ hic:
 
   rules:
     # Rules for deploying to live environment
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "live"
 
     # Rules for deploying to dev environment
-    - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "dev"
 
     # Rules for deploying to dev environment for any other branch
-    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+    - if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
       variables:
         HIC_ENVIRONMENT: "dev"
+    - when: never
