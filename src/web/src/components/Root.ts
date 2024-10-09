@@ -850,7 +850,7 @@ footer {
         const orderItems: TemplateResult[] = this.renderOrderItems();
     
         return html`
-            <h1>Welcome op de Luca Stars webshop!</h1>
+            <h1>Welkom op de Luca Stars webshop!</h1>
     
             ${this._isLoggedIn
                 ? nothing
