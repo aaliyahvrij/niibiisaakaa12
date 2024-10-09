@@ -49,6 +49,7 @@ hic:
     # Restart the application using wget with authorization
     - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
 
+    artifacts:
         paths:
             - dist                # Artifacts to save for future jobs
             - backend_dist        
