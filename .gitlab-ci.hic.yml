@@ -31,7 +31,7 @@ hic:
     # Deploy the front-end files using lftp
     - lftp -v -c "
         set ssl:verify-certificate no;
-        set sftp:verify-host-key no; 
+        set sftp:hostkey accept; 
         open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
         mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
         bye
@@ -40,7 +40,7 @@ hic:
     # Deploy the back-end files using lftp
     - lftp -v -c "
         set ssl:verify-certificate no;
-        set sftp:verify-host-key no; 
+        set sftp:hostkey accept; 
         open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
         mirror -R backend_dist /$HIC_ENVIRONMENT/app;
         bye
@@ -49,7 +49,6 @@ hic:
     # Restart the application using wget with authorization
     - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
 
-    artifacts:
         paths:
             - dist                # Artifacts to save for future jobs
             - backend_dist        
