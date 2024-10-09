@@ -18,6 +18,12 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
+
+router.get("/greet/:name", (req, res) => {
+    const { name } = req.params; 
+    res.json({ message: `Hello, ${name}!` });  
+});
+
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
 router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
     userController.updateUserInfo(req, res)
