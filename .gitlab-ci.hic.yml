@@ -17,9 +17,9 @@ hic:
     key:
       files:
         - package-lock.json  # Use package-lock.json for cache key
-      prefix: npm            # Cache prefix for clarity
+      prefix: npm              # Cache prefix for clarity
     paths:
-      - node_modules/        # Cache node_modules for quicker installs
+      - node_modules/          # Cache node_modules for quicker installs
 
   script:
     # Clean up previous node_modules and package-lock.json
@@ -39,48 +39,35 @@ hic:
     - echo "Searching for 'backend_dist' directory:"
     - find . -type d -name 'backend_dist'
 
-    # Show contents of 'backend_dist' directory
-    - echo "Contents of 'backend_dist' directory:"
-    - ls -al backend_dist || echo "'backend_dist' directory not found"
-
-    # Debugging: Print variable values
-    - echo "DEPLOY_HIC is set to: '$DEPLOY_HIC'"
-    - echo "HIC_ENVIRONMENT is set to: '$HIC_ENVIRONMENT'"
-    - echo "CI_COMMIT_BRANCH is: '$CI_COMMIT_BRANCH'"
-
     # Deploy the front-end files using lftp
-    - lftp -d -c "
+    - lftp -v -c "
         set ssl:verify-certificate no;
-        set sftp:auto-confirm yes;
+        set sftp:auto-confirm yes; 
         open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
         mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
         bye
       "
 
-    # Deploy the back-end files using lftp (if backend_dist exists)
-    - if [ -d "backend_dist" ]; then lftp -d -c "set ssl:verify-certificate no; set sftp:auto-confirm yes; open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT; mirror -R backend_dist /$HIC_ENVIRONMENT/app; bye"; else echo "'backend_dist' directory not found, skipping backend deployment"; fi
-
-    # Restart the application using wget with authorization (if applicable)
-    # - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
+    # Restart the application using wget with authorization
+    - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
 
   artifacts:
     paths:
       - dist                # Artifacts to save for future jobs
-      - backend_dist
+      - src/api/backend_dist
 
   rules:
     # Rules for deploying to live environment
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
       variables:
         HIC_ENVIRONMENT: "live"
 
     # Rules for deploying to dev environment
-    - if: '$CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"'
+    - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
       variables:
         HIC_ENVIRONMENT: "dev"
 
     # Rules for deploying to dev environment for any other branch
-    - if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
       variables:
         HIC_ENVIRONMENT: "dev"
-    - when: never
