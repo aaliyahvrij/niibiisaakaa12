@@ -1,71 +1,71 @@
 hic:
-  image: node:18.16.0
-  before_script:
-    # Update package list and install necessary utilities
-    - apt-get update
-    - apt-get install -y lftp wget
+    image: node:18.16.0
+    before_script:
+        # Update package list and install necessary utilities
+        - apt-get update
+        - apt-get install -y lftp wget
 
-  stage: deploy
-  when: always
-  tags:
-    - hva
+    stage: deploy
+    when: always
+    tags:
+        - hva
 
-  cache:
-    key:
-      files:
-        - package-lock.json  # Use package-lock.json for cache key
-      prefix: npm              # Cache prefix for clarity
-    paths:
-      - node_modules/          # Cache node_modules for quicker installs
+    cache:
+        key:
+            files:
+                - package-lock.json  # Use package-lock.json for cache key
+            prefix: npm              # Cache prefix for clarity
+        paths:
+            - node_modules/          # Cache node_modules for quicker installs
 
-  script:
-    # Clean up previous node_modules and package-lock.json
-    - rm -rf node_modules package-lock.json
+    script:
+        # Clean up previous node_modules and package-lock.json
+        - rm -rf node_modules package-lock.json
 
-    # Install npm dependencies
-    - npm install
+        # Install npm dependencies
+        - npm install
 
-    # Build the project
-    - npm run build
+        # Build the project
+        - npm run build
 
-    # Deploy the front-end files using lftp
-    - lftp -v -c "
-        set ssl:verify-certificate no;
-        set sftp:auto-confirm yes;  # Automatically accept the host key
-        open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
-        mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
-        bye
-      "
+        # Deploy the front-end files using lftp
+        - lftp -v -c "
+            set ssl:verify-certificate no;
+            set sftp:hostkey accept; 
+            open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
+            mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
+            bye
+          "
 
-    # Deploy the back-end files using lftp
-    - lftp -v -c "
-        set ssl:verify-certificate no;
-        set sftp:auto-confirm yes;  # Automatically accept the host key
-        open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
-        mirror -R backend_dist /$HIC_ENVIRONMENT/app;
-        bye
-      "
+        # Deploy the back-end files using lftp
+        - lftp -v -c "
+            set ssl:verify-certificate no;
+            set sftp:hostkey accept; 
+            open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
+            mirror -R backend_dist /$HIC_ENVIRONMENT/app;
+            bye
+          "
 
-    # Restart the application using wget with authorization
-    - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
+        # Restart the application using wget with authorization
+        - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
 
-  artifacts:
-    paths:
-      - dist                # Artifacts to save for future jobs
-      - backend_dist        
+    artifacts:
+        paths:
+            - dist                # Artifacts to save for future jobs
+            - backend_dist        
 
-  rules:
-    # Rules for deploying to live environment
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
-      variables:
-        HIC_ENVIRONMENT: "live"
+    rules:
+        # Rules for deploying to live environment
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+          variables:
+              HIC_ENVIRONMENT: "live"
 
-    # Rules for deploying to dev environment
-    - if: '$CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"'
-      variables:
-        HIC_ENVIRONMENT: "dev"
+        # Rules for deploying to dev environment
+        - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
+          variables:
+              HIC_ENVIRONMENT: "dev"
 
-    # Rules for deploying to dev environment for any other branch
-    - if: '$CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"'
-      variables:
-        HIC_ENVIRONMENT: "dev"
+        # Rules for deploying to dev environment for any other branch
+        - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+          variables:
+              HIC_ENVIRONMENT: "dev"
