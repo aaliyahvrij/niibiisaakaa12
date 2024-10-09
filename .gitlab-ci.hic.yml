@@ -13,10 +13,10 @@ hic:
     cache:
         key:
             files:
-                - package-lock.json
-            prefix: npm
+                - package-lock.json  # Use package-lock.json for cache key
+            prefix: npm              # Cache prefix for clarity
         paths:
-            - node_modules/
+            - node_modules/          # Cache node_modules for quicker installs
 
     script:
         # Clean up previous node_modules and package-lock.json
@@ -51,16 +51,21 @@ hic:
 
     artifacts:
         paths:
-            - dist
+            - dist                # Artifacts to save for future jobs
             - backend_dist        
 
     rules:
+        # Rules for deploying to live environment
         - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
           variables:
               HIC_ENVIRONMENT: "live"
+
+        # Rules for deploying to dev environment
         - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
           variables:
               HIC_ENVIRONMENT: "dev"
+
+        # Rules for deploying to dev environment for any other branch
         - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
           variables:
               HIC_ENVIRONMENT: "dev"
