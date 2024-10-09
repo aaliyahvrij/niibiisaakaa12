@@ -49,26 +49,10 @@ hic:
     - echo "CI_COMMIT_BRANCH is: '$CI_COMMIT_BRANCH'"
 
     # Deploy the front-end files using lftp
-    - lftp -d -c "
-        set ssl:verify-certificate no;
-        set sftp:auto-confirm yes;
-        open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
-        mirror -R dist/web /$HIC_ENVIRONMENT/wwwroot;
-        bye
-      "
+    - lftp -d -c "set ssl:verify-certificate no; set sftp:auto-confirm yes; open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT; mirror -R dist/web /$HIC_ENVIRONMENT/wwwroot; bye"
 
     # Deploy the back-end files using lftp (if dist/api exists)
-    - if [ -d "dist/api" ]; then
-        lftp -d -c "
-          set ssl:verify-certificate no;
-          set sftp:auto-confirm yes;
-          open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
-          mirror -R dist/api /$HIC_ENVIRONMENT/app;
-          bye
-        ";
-      else
-        echo "'dist/api' directory not found, skipping backend deployment";
-      fi
+    - if [ -d "dist/api" ]; then lftp -d -c "set ssl:verify-certificate no; set sftp:auto-confirm yes; open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT; mirror -R dist/api /$HIC_ENVIRONMENT/app; bye"; else echo "'dist/api' directory not found, skipping backend deployment"; fi
 
   artifacts:
     paths:
