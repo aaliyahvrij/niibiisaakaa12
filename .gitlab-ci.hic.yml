@@ -20,7 +20,10 @@ hic:
         - npm run test
         - npm run build
         - lftp -e "
-            TODO"
+            open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER;
+            mirror -R../../dist/web /public_html/;
+            bye
+          "
         - 'wget --header="Authorization: $HIC_API_KEY" $HIC_API_URL/$HIC_ENVIRONMENT/Restart'
     artifacts:
         paths:
