@@ -15,42 +15,33 @@ hic:
         paths:
             - node_modules/
     script:
-        # Installeer dependencies en build de frontend en backend
         - npm install
         - npm run test
         - npm run build
-        
-        # Upload de frontend (dist) naar de wwwroot map
         - lftp -c "
             set ssl:verify-certificate no;
             open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
             mirror -R dist /$HIC_ENVIRONMENT/wwwroot;
             bye
           "
-        
-        # Upload de backend (bijv. backend_dist) naar de app map
         - lftp -c "
             set ssl:verify-certificate no;
             open -u $FTP_USERNAME,$FTP_PASSWORD sftp://$FTP_HOST:$FTP_PORT;
             mirror -R backend_dist /$HIC_ENVIRONMENT/app;
             bye
           "
-        
-        # Herstart de omgeving via API-aanroep
         - 'wget --header="Authorization: $HIC_API_KEY" "$HIC_API_URL/$HIC_ENVIRONMENT/Restart"'
-        
     artifacts:
         paths:
             - dist  
             - backend_dist  
-     rules:
-     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
-       variables:
-           HIC_ENVIRONMENT: "live"
-     - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
-       variables:
-           HIC_ENVIRONMENT: "dev"
-     - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
-       variables:
-           HIC_ENVIRONMENT: "dev"
-
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+          variables:
+              HIC_ENVIRONMENT: "live"
+        - if: $CI_COMMIT_BRANCH == "dev" && $DEPLOY_HIC == "true"
+          variables:
+              HIC_ENVIRONMENT: "dev"
+        - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $DEPLOY_HIC == "true"
+          variables:
+              HIC_ENVIRONMENT: "dev"
