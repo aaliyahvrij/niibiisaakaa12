@@ -566,7 +566,7 @@ footer {
         number: false,
         specialChar: false,
     };
-    
+
     public _userService: UserService = new UserService();
     private _orderItemService: OrderItemService = new OrderItemService();
     private _tokenService: TokenService = new TokenService();
@@ -579,7 +579,6 @@ footer {
     private _street: string = "";
     private _housenumber: string = "";
     private _country: string = "";
-    private _name: unknown;
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
@@ -1340,8 +1339,7 @@ this._errorMessages.push("Failed to register.");
     /**
      * Handles changes to the name input field
      */
-    private onChangeName(event: InputEvent): void {
-        this._name = (event.target as HTMLInputElement).value;
+    private onChangeName(_event: InputEvent): void {
     }
 
     private onChangeGender(event: InputEvent): void {
