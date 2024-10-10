@@ -1226,7 +1226,7 @@ this._errorMessages.push("Failed to register.");
      */
     private renderPassword(): TemplateResult {
         return html`
-            <div>
+            <div style="position: relative;">
                 <label for="password">Password</label>
                 <input
                     class="input-field"
@@ -1234,8 +1234,34 @@ this._errorMessages.push("Failed to register.");
                     name="password"
                     placeholder="Password"
                     .value=${this._password}
-                    @change=${this.onChangePassword}
+                    @input=${this.onChangePassword}
                 />
+    
+                <!-- Conditionally display the password guide only on the registration page -->
+                ${this._currentPage === RouterPage.Register
+                    ? html`
+                        <div class="password-guide">
+                            <h3>Password Requirements</h3>
+                            <ul>
+                                <li class=${this._passwordValidationState.length ? "valid" : "invalid"}>
+                                    Minimum 8 characters
+                                </li>
+                                <li class=${this._passwordValidationState.uppercase ? "valid" : "invalid"}>
+                                    At least one uppercase letter
+                                </li>
+                                <li class=${this._passwordValidationState.lowercase ? "valid" : "invalid"}>
+                                    At least one lowercase letter
+                                </li>
+                                <li class=${this._passwordValidationState.number ? "valid" : "invalid"}>
+                                    At least one number
+                                </li>
+                                <li class=${this._passwordValidationState.specialChar ? "valid" : "invalid"}>
+                                    At least one special character (!@#$%^&*)
+                                </li>
+                            </ul>
+                        </div>
+                      `
+                    : nothing}
             </div>
         `;
     }
