@@ -18,17 +18,8 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
-router.get("/custom/:name/:firstname", (req, res) => {
-    const { name, firstname } = req.params;
-    res.json({ message: `Hello, ${name} ${firstname}` });
-});
-
-router.get("/nederland/:dorp/:stad", (req, res) => {
-    const { dorp, stad } = req.params;
-    res.json({ message: `Hello, ${dorp} ${stad}!` });
-});
-
-
+router.post("/users/register", (req, res) => userController.register(req, res));
+router.post("/users/login", (req, res) => userController.login(req, res));
 
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
 router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
@@ -40,8 +31,7 @@ router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
 router.get("/orderItemById/:id", orderItemController.getProductById);
 
 
-router.post("/users/register", (req, res) => userController.register(req, res));
-router.post("/users/login", (req, res) => userController.login(req, res));
+
 
 
 router.get("/orderItems", orderItemController.getAll);
