@@ -908,7 +908,7 @@ this._errorMessages.push("Failed to register.");
         const orderItems: TemplateResult[] = this.renderOrderItems();
     
         return html`
-            <h1>Welkom op de Luca Stars webshop!</h1>
+            <h1>Welcome op de Luca Stars webshop!</h1>
     
             ${this._isLoggedIn
                 ? nothing
