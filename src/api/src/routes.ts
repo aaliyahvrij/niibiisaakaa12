@@ -18,9 +18,15 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
-router.get("/greet/:firstName/:lastName", (req, res) => {
-    const { firstName, lastName } = req.params;
-    res.json({ message: `Hello, ${firstName} ${lastName}!` });
+
+router.get("/nederland/:dorp/:stad", (req, res) => {
+    const { dorp, stad } = req.params;
+    res.json({ message: `Hello, ${dorp} ${stad}!` });
+});
+
+router.get("/custom/:name", (req, res) => {
+    const { name } = req.params;
+    res.json({ message: `Hello, ${name}` });
 });
 
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
