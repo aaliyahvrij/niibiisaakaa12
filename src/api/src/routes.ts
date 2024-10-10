@@ -18,6 +18,14 @@ router.get("/", (_, res) => {
     res.send("API is up and running!");
 });
 
+router.get("/greetUser/:Username", (req,res) => {
+
+    const {Username} = req.params;
+    res.json({ message: `Hello, ${Username}! welkom on the lucastars site` });
+
+});
+
+
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
 router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
     userController.updateUserInfo(req, res)
