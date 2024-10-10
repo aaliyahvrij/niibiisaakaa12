@@ -157,7 +157,14 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
         }
     }
 
+     /**
+     * Fetches all game items from the database.
+     *
+     * @param _req {Request} - The request object (not used here).
+     * @param res {Response} - The response object used to send data back.
+     * @returns {Promise<void>}
 
+     */
         public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
             const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
             const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
@@ -180,6 +187,47 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
                 // and sends a 500 HTTP response indicating that adding the item to the cart failed.
                 console.error("Error adding item to cart:", error);
                 res.status(500).json({ message: "Failed to add item to cart" });
+            }
+        }
+
+     /**
+     * 
+     *
+     * @param _req {Request} - The request object (not used here).
+     * @param res {Response} - The response object used to send data back.
+     * @returns {Promise<void>}
+
+     */
+        public async getCartItem(req: Request, res: Response): Promise<void> {
+            const userId: number = req.user!.id; 
+        
+            try {
+                const connection: any = await getConnection(); 
+        
+
+                const cartItems:any = await queryDatabase(
+                    connection,
+                    `SELECT oi.*, i.name, i.thumbnail_url, i.price 
+                     FROM order_item oi
+                     JOIN item i ON oi.item_id = i.item_id
+                     JOIN \`order\` o ON oi.order_id = o.order_id
+                     WHERE o.user_id = ?`,
+                    [userId] 
+                );
+        
+                connection.release(); 
+        
+
+                if (cartItems.length === 0) {
+                    res.status(200).json({ message: "cart is empty" });
+                    return;
+                }
+        
+                // Verstuur de winkelwagen items terug als JSON
+                res.status(200).json(cartItems);
+            } catch (error) {
+                console.error("error fetching cart:", error);
+                res.status(500).json({ message: "error with fetching cart." });
             }
         }
 
@@ -267,3 +315,4 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
         }
     }
 }
+

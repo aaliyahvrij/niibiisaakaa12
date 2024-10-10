@@ -64,7 +64,8 @@ router.delete(
     asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
 );
 
-
+router.get
+("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
