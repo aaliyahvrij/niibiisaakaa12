@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
-import { Router } from "express";
+import { response, Router } from "express";
 import { handleTokenBasedAuthentication } from "./middlewares/authenticationMiddleware";
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
@@ -18,10 +18,17 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
+
+
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
 router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
     userController.updateUserInfo(req, res)
 );
+
+router.get("/nederland/:dorp/:straat", (req, res) => {
+    const { dorp, straat } = req.params;
+    res.json({ message: `Hello, ${dorp} ${straat}!` });
+});
 
 
 
