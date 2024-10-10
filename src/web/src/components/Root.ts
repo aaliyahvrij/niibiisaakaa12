@@ -557,6 +557,16 @@ footer {
     @state()
     private _errorMessages: string[] = [];
 
+
+    @state()
+    private _passwordValidationState: Record<string, boolean> = {
+        length: false,
+        uppercase: false,
+        lowercase: false,
+        number: false,
+        specialChar: false,
+    };
+    
     public _userService: UserService = new UserService();
     private _orderItemService: OrderItemService = new OrderItemService();
     private _tokenService: TokenService = new TokenService();
