@@ -983,36 +983,38 @@ this._errorMessages.push("Failed to register.");
      */
     private renderRegister(): TemplateResult {
         return html`
-            <div class="form">
+            <div class="formregister">
                 <div>
-                    <label for="username">Naam</label>
-                    <input type="text" id="name" value=${this._name} @change=${this.onChangeName} />
+                    <label for="username">Username</label>
+                    <input
+                        class="input-field"
+                        type="text"
+                        name="username"
+                        placeholder="Username"
+                        .value=${this._username}
+                        @change=${this.onChangeName}
+                    />
                 </div>
-
-                ${this.renderEmail()} ${this.renderPassword()} ${this.renderDateofbirth()} ${this.Gender()}
-                ${this.renderStreet()} ${this.renderHouseNumber()} ${this.renderCountry()}
-
+    
+                ${this.renderEmail()}
+                ${this.renderPassword()}
+                ${this.renderDateofbirth()}
+                ${this.Gender()}
+                ${this.renderStreet()}
+                ${this.renderHouseNumber()}
+                ${this.renderCountry()}
+    
                 <!-- Toon foutmeldingen hier -->
                 ${this._errorMessages.length > 0
                     ? html`<ul class="error-messages">
-                          ${this._errorMessages.map((message) => html`<li>${message}</li>`)}
+                        ${this._errorMessages.map((message) => html`<li>${message}</li>`)}
                       </ul>`
                     : nothing}
-
+    
                 <div>
-                    <button @click="${this.submitRegisterForm}" type="submit">Registreer</button>
-                </div>
-
-                <div>
-                    Of
-                    <button
-                        @click="${(): void => {
-                            this._currentPage = RouterPage.Login;
-                        }}"
-                    >
-                        Login
+                    <button id="createaccountbutton" @click="${this.submitRegisterForm}" type="button">
+                        Create Account
                     </button>
-                    door hier te klikken.
                 </div>
             </div>
         `;
