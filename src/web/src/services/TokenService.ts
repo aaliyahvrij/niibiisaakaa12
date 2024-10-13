@@ -2,6 +2,7 @@
  * Handles token related functionality
  */
 export class TokenService {
+    private readonly tokenKey = "token";
     /**
      * Store the current JWT token in local storage
      * 
@@ -17,7 +18,7 @@ export class TokenService {
      * @returns JWT token when successful, otherwise `undefined`.
      */
     public getToken(): string | undefined {
-        return localStorage.getItem("token") || undefined;
+        return localStorage.getItem(this.tokenKey) || undefined;  // Haal de token uit localStorage
     }
 
     /**

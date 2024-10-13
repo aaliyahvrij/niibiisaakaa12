@@ -1,0 +1,476 @@
+[
+    {
+        "item_id": 1,
+        "name": "Lost Memories: Quest of the Forgotten Knight",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/7da176806505408c88b0d5f16f000a7b/00000006000000000000000000000000.png",
+        "description": "In a realm of magic and mystery, an unnamed protagonist sets out on a quest to find the lost damsel, aided by strange artifacts and unexpected allies. Through forests, caves, and cliffs, he uncovers fragments of his forgotten memories.",
+        "price": 95.51,
+        "type": "game",
+        "images_id": 1
+        
+    },
+
+    {
+        "item_id": 2,
+        "name": "The dragon-Slayer 3000",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/aeb7eb3c542347b6830659a4e0d9885d/00000006000000000000000000000000.png",
+        "description": "Bij deze game ga je met een van de drie characters op pad met je party om de draak te verslaan.\nKun jij het gevaar aan? ",
+        "price": 87.44,
+        "type": "merchandise",
+        "images_id": 2
+    },
+    
+    {
+        "item_id": 3,
+        "name": "Metro 8",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/26076afdcf4f4151a6e8bf9833c9981e/00000006000000000000000000000000.png",
+        "description": "In dit spel bevind je je in een spannende wereld van ondergrondse tunnels en metrostations. Gewapend met slechts je eigen verstand en doorzettingsvermogen, moet je navigeren door een uitgestrekt metronetwerk. Het spel is een doolhof, met verborgen paden, puzzels en obstakels die je moet overwinnen om verder te komen. Terwijl je dieper de duistere gangen verkent, ontdek je geheimen en uitdagingen die je vaardigheden op de proef stellen. Durf jij de weg te vinden en te ontsnappen uit dit ondergrondse labyrint?",
+        "price": 33.85,
+        "type": "game",
+        "images_id": 3
+    },
+
+    {
+        "item_id": 4,
+        "name": "Save The Future",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/2626cba298e74c869dfabb1fe9f778b3/00000006000000000000000000000000.png",
+        "description": "Are you able to save the future of mankind?\n\nIf you like science, logical thinking and wine you should give it a go...",
+        "price": 10.53,
+        "type": "merchandise",
+        "images_id": 4
+    },
+
+    {
+        "item_id": 5,
+        "name": "Game",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/3369c097cc83459c91795ab0a79e96f4/00000006000000000000000000000000.png",
+        "description": "Dit is onze game",
+        "price": 88.83,
+        "type": "merchandise",
+        "images_id": 5
+    },
+
+    {
+        "item_id": 6,
+        "name": " Escape the Unseen",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/9cb32af5b14249498649c208fe6e417d/00000006000000000000000000000000.png",
+        "description": "Trapped in five mysterious rooms, you must solve puzzles and find hidden clues to escape.",
+        "price": 7.98,
+        "type": "merchandise",
+        "images_id": 6
+    },
+
+    {
+        "item_id": 7,
+        "name": "Lost Girl",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/3fcbea3f2e3b4818ba8e1b0584550df0/00000006000000000000000000000000.png",
+        "description": "Je bent met je vriendin in een hotel. Wanneer je even naar de lobby gaat om snacks te halen en terugkeert naar je kamer, ontdek je dat je vriendin weg is...",
+        "price": 82.76,
+        "type": "game",
+        "images_id": 7
+    },
+
+    {
+        "item_id": 8,
+        "name": "Eternal Quest",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/028a6097ac954df188cea4cd66bbde3f/00000006000000000000000000000000.png",
+        "description": "Jij bent een koning, maar je bent vermist geraakt. De mensen van jouw rijk geloven niet meer dat jij de echte bent. Om jezelf te bewijzen moet je de gekke koning van het vijandelijke rijk verslaan, om zijn volk te bevrijden van zijn tyrannie en om met de jonkvrouw van dat kasteel te trouwen. \nKip. \ud83d\udc14",
+        "price": 94.41,
+        "type": "game",
+        "images_id": 8
+    },
+
+    {
+        "item_id": 9,
+        "name": "The Cave of Magic",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/a1817eb437324b71b233be41587d1d8d/00000006000000000000000000000000.png",
+        "description": "## Introduction\nThis is the cave of magic!\n\n## Controls\nJust click things.\n\n## Goal\nGet into the cave of magic, by any means necessary.",
+        "price": 16.14,
+        "type": "game",
+        "images_id": 9
+    },
+
+    {
+        "item_id": 10,
+        "name": "Breakout",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/f8f2998c0bfc407cbfe46f367b3ab727/00000006000000000000000000000000.png",
+        "description": "Try to breakout whilst super hungry. ",
+        "price": 47.92,
+        "type": "game",
+        "images_id": 10
+    },
+
+    {
+        "item_id": 11,
+        "name": "Escape or Die",
+        "thumbnail_url": null,
+        "description": null,
+        "price": 19.9,
+        "type": "merchandise",
+        "images_id": 11
+    },
+
+    {
+        "item_id": 12,
+        "name": "Bomb squad: classroom crisis",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/84c86ce53485454382fb2287e387fa9e/00000006000000000000000000000000.png",
+        "description": "Bomb squad: classroom crisis",
+        "price": 17.74,
+        "type": "merchandise",
+        "images_id": 12
+    },
+
+    {
+        "item_id": 13,
+        "name": "Oblivion",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/3d82e7989db04709b6444d17ebab5df3/00000006000000000000000000000000.png",
+        "description": "Welcome to Oblivion, a point and click puzzle adventure game. \n\nIn Oblivion, you start off waking up in a forest. You don't remember anything at all. You have to navigate your way through the forest to then find a piece of stone that opens a portal to the castle.\n\nOnce you get to the castle entrance, you get more information about who you are and what happened. Afterwards you pass out, wake up in the throne room, get a quest from the king, and this is when the game actually starts.\n\nAt this point you must navigate through the castle, going back and forth through the rooms to solve puzzles. At the end of each puzzle you get the opportinity to find a piece of a stone, 3 of which you'll need to unlock the hidden door. Behind here is the good ending! (Beware, there are a few bad endings aswell!)\n\nEnjoy!",
+        "price": 15.51,
+        "type": "game",
+        "images_id": 13
+    },
+
+    {
+        "item_id": 14,
+        "name": "Lost Memories",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/52dbe9a72299427a87fe9bd4e31538ee/00000006000000000000000000000000.png",
+        "description": "<h3>Things you need to know</h3> \n\n\nLost Memories' is a text-based adventure game where players take on the role of Ethan Blackwood, who wakes up in a dark environment with no memory of how he got there.\n\nAs he tries to uncover the truth behind his lost memories, he is confronted with frightening discoveries and a dark secrets.\n\n<h3>How to play</h3>\n\nUse the buttons to move. \nCheck stuff out with the examine button. \nAnd don't rush it\u2014think before you act. \nEasy peasy!",
+        "price": 88.17,
+        "type": "game",
+        "images_id": 14
+    },
+
+    {
+        "item_id": 15,
+        "name": "Realm of Enigma | Chronicles of Time",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/0d30bd2354d64d8b908ed3c44b02e74e/00000006000000000000000000000000.png",
+        "description": "# Introductie\nIn Realm of Enigma ga je als Aric Stormrider op avontuur om het lot van een mysterieuze legendarische magi\u00ebr te ontrafelen!\n\nTijdens je avontuur zullen er steeds meer karakters bij jouw avontuur aansluiten. \n\nWe wensen jullie veel speel plezier!\n\n**Team MediBit**",
+        "price": 3.77,
+        "type": "game",
+        "images_id": 15
+    },
+
+    {
+        "item_id": 16,
+        "name": "Tanner de Virus Scanner",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/328165035bc543ed851ea38e76053bf4/00000006000000000000000000000000.png",
+        "description": "## Overzicht:\n\nWelkom bij de spelpagina van Tanner de Virus Scanner! Het spel is een retro game dat zich afspeelt in een computer, met name de onderdelen hiervan (CPU, GPU, moederbord, RAM, harde schijf, etc.). Je speelt een text-based adventure game over een virus-scan strijder genaamd Tanner, die door een virus ge\u00efnfecteerde computer heen moet werken om alle virussen te vernietigen en de computer virusvrij te maken.",
+        "price": 63.78,
+        "type": "merchandise",
+        "images_id": 16
+    },
+
+    {
+        "item_id": 17,
+        "name": "Lost in Dissonance",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/24b2a08e25ca4c87b21e332b182db68f/00000006000000000000000000000000.png",
+        "description": "\"Verloren in Dissonantie\" is een meeslepend tekstgebaseerd avonturenspel waar jouw verbeelding de grenzen bepaalt. In dit spel word je meegenomen op een reis door een raadselachtige wereld, waar elke keuze de loop van je verhaal kan veranderen. Terwijl je navigeert door deze wereld vol vreemde wonderen en verborgen gevaren, zullen je beslissingen bepalen of je verloren blijft in de dissonantie of de harmonie vindt om je weg naar huis te ontdekken.\nIn dit spel ben jij de held van je eigen verhaal, met de kracht om de wereld om je heen te vormen door je keuzes en acties. Elk pad dat je inslaat, elke beslissing die je neemt, heeft zijn eigen unieke consequenties, waardoor je avontuur elke keer dat je speelt anders is. \"Verloren in Dissonantie\" is niet zomaar een spel; het is een uitnodiging om een onbekende wereld te verkennen, jezelf te testen tegen de uitdagingen die opduiken, en uiteindelijk het mysterie achter de dissonantie te ontrafelen. Ben jij klaar om jezelf te verliezen in dit avontuur en te ontdekken wat er echt nodig is om weer gevonden te worden? Stap binnen in \"Verloren in Dissonantie\" en laat het avontuur beginnen!",
+        "price": 43.79,
+        "type": "game",
+        "images_id": 17
+    },
+
+    {
+        "item_id": 18,
+        "name": "The Lord's Journey to Ragnarok",
+        "thumbnail_url": null,
+        "description": "thor slaat op hol",
+        "price": 36.47,
+        "type": "merchandise",
+        "images_id": 18
+    },
+
+    {
+        "item_id": 19,
+        "name": "DOORWAY OF DECEPTION",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/12306551034f4d2ebeed526ffd193121/00000006000000000000000000000000.png",
+        "description": "# Doorway of deception.\nBetreed een wereld vol intrige en verborgen waarheden in \"Door of Deception\"!\n\n## Hoe te spelen\n **Verken elk hoekje en gaatje:** Onderzoek zorgvuldig je omgeving om verborgen aanwijzingen te vinden die je helpen bij het oplossen van de puzzels.\n   \n **Gebruik je verstand:** Combineer aanwijzingen en denk logisch na om de raadsels te ontcijferen die je tegenkomt.\n\n **Laat je creativiteit de vrije loop:** Soms is de oplossing niet altijd voor de hand liggend. Denk buiten de kaders en gebruik je verbeeldingskracht om vooruit te komen.\n\n## Doe mee aan de Reis\nStap in de schoenen van een ontdekkingsreiziger en laat je verrassen door de geheimen die \"Door of Deception\" te bieden heeft. Bereid je voor op een avontuur vol uitdagingen, intriges en onverwachte wendingen. Durf jij de waarheid te achterhalen?\n\n\n",
+        "price": 4.55,
+        "type": "game",
+        "images_id": 19
+    },
+
+    {
+        "item_id": 20,
+        "name": "Lost lands",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/4b920de079414dec8df411e94f771bf0/00000006000000000000000000000000.png",
+        "description": "## Lost lands\nEen text-based game met een leuke verhaallijn en diverse functionaliteit.\n\n### Functionaliteit:\n- Save systeem.\n- Authenticatie systeem.\n- Aparte inventory\n- Leuke storyline",
+        "price": 85.91,
+        "type": "merchandise",
+        "images_id": 20
+    },
+
+    
+    {
+        "item_id": 21,
+        "name": "The Ancient Quest of Infinity",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/229f314470944332b2e5b14c948639a8/00000006000000000000000000000000.png",
+        "description": "Kun jij de loop verbreken?",
+        "price": 78.04,
+        "type": "game",
+        "images_id": 21
+    },
+
+    {
+        "item_id": 22,
+        "name": "Djunkie Trails",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/ce6fccf2eedc4be793b7a03446e5db0b/00000006000000000000000000000000.png",
+        "description": "In Djunkie Trails speel je als een junkie die is beland in rehab. <br> \nJouw doel is om uit rehab te ontsnappen en een inkomen en overnachtingsplaats te vinden. <br>\nHet spel is het best speelbaar op volledig scherm omdat anders te tekst mogelijk niet zichtbaar is. <br> \nSucces en veel speelplezier!",
+        "price": 14.55,
+        "type": "merchandise",
+        "images_id": 22
+    },
+
+    {
+        "item_id": 23,
+        "name": "Masr",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/9e25734d6c6a4b3d92308622e1522c76/00000006000000000000000000000000.png",
+        "description": "Masr - The dynasty of the future",
+        "price": 79.43,
+        "type": "game",
+        "images_id": 23
+    },
+
+    {
+        "item_id": 24,
+        "name": "Realm of the Kings",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/f0ca66315c884437b1f552105c75c0a8/00000006000000000000000000000000.png",
+        "description": "Onze game is een text based adventure game die zich afspeelt in de middeleeuwen waarbij je de rol speelt van iemand van de Kingsguard. Om de game zo goed mogelijk te kunnen testen zal je nadat je het verhaal hebt gelezen in de eerste kamer de oplossing moeten uitvogelen van waar je naartoe moet gaan. Er zijn meerdere manieren om de oplossing te vinden maar de makkelijkste manier is om niet uit de kamer te gaan. Daarna is het eigenlijk gewoon de verhaallijn volgen en de text lezen. Wanneer dit allemaal is gedaan kan je nog tegen de eindbaas vechten die erg lastig is om te verslaan. Om dit te doen kan je health potions kopen om je health weer terug te brengen om een betere kans te maken tegen de eindbaas.",
+        "price": 1.52,
+        "type": "game",
+        "images_id": 24
+    },
+
+    {
+        "item_id": 25,
+        "name": "Castle escape",
+        "thumbnail_url": null,
+        "description": null,
+        "price": 93.75,
+        "type": "merchandise",
+        "images_id": 25
+    },
+
+    {
+        "item_id": 26,
+        "name": "Deep Clean",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/39c81135eb484da68dae305124d2ba20/00000006000000000000000000000000.png",
+        "description": "Deep Clean is een game over een schoonmaker (Oscar) die perongeluk in dumpster valt. Hij beland dan in geheime laboratorium diep onder de grond. Hij moet dan doormiddle van puzzels ontsnappen.",
+        "price": 11.65,
+        "type": "game",
+        "images_id": 26
+    },
+
+    {
+        "item_id": 27,
+        "name": "Kingdom Conquest",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/c1a6ee35cdb4477e87643e7b4a1c9262/00000006000000000000000000000000.png",
+        "description": "You wake up behind bars, with no idea of what happened until one of the guards mentions that one of his friends is trapped in the forest.\n\nUpon hearing this, you begin to piece together what has occurred. In this story, you seek revenge on the person who captured us, with the friends you may meet along the way.\n\n[Speel op de website](https://loobuuxeekee47-pb3a2324.hbo-ict.cloud/) \nof\n[download de app](https://testflight.apple.com/join/Hw6mjIad) (voor iOS 17)",
+        "price": 84.28,
+        "type": "game",
+        "images_id": 27
+    },
+
+    {
+        "item_id": 28,
+        "name": "Quest of Valor: The Tower's Secret",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/822513d3cbb74195bd8f021d0bf36bca/00000006000000000000000000000000.png",
+        "description": "Quest of Valor: The Tower's Secret is a text-based adventure game. The objective of this game is to free the princess. You will have to fight against all sorts of bosses to get all of the 5 keys to unlock the final, and last room.",
+        "price": 92.15,
+        "type": "merchandise",
+        "images_id": 28
+    },
+    
+    {
+        "item_id": 29,
+        "name": "The Tower",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/2b1fd6f0e0974b51987cdc371e247567/00000006000000000000000000000000.png",
+        "description": "In the Tower ga je op een spannend avontuur. Door verschillende puzzels op te lossen en raadsels te beantwoorden ga je op weg door de toren. Lukt het jou om de schat te bemachtigen?",
+        "price": 75.15,
+        "type": "merchandise",
+        "images_id": 29
+    },
+
+    {
+        "item_id": 30,
+        "name": "Escape!",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/5a1f8a096ff042f98e7d3217b98f65a1/00000006000000000000000000000000.png",
+        "description": "<h1>Blijf jij uit handen van Bob en Laura???</h1>",
+        "price": 3.5,
+        "type": "merchandise",
+        "images_id": 30
+    },
+
+    {
+        "item_id": 31,
+        "name": "Murderous Mysteries",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/3d97c66a0092447c93b1c04e63dd1988/00000006000000000000000000000000.png",
+        "description": "On a foggy day in London you, Sherkey Jones, investigate the murder of Jessica Smith in her family's mansion. Suspects include her mother, father and brother. With your sharp mind you unravel clues hidden within the opulent home, determined to uncover the truth behind the tragedy.\n\nIn this point-and-click detective game, you assume the role of Sherkey Jones a detective, investigating the murder of Jessica Smith in her family's mansion. Through exploration, interaction with objects, puzzle-solving and finding clues. You wil unravel the truth behind the murder. Multiple endings may result from your choices. So choose carefully....",
+        "price": 0.87,
+        "type": "game",
+        "images_id": 31
+    },
+
+    {
+        "item_id": 32,
+        "name": "That Time I Got A Bad Grade On My Scorion Form And Built A Nuke From Scratch To Blow Up The School",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/80d5a5c49df1423ea71dcb25faff50fe/00000006000000000000000000000000.png",
+        "description": "# Verhaal\n\nDe titel zegt alles! Je hebt zojuist een vreselijke beoordeling op je scorion formulier gekregen van de \"legally distinct\" HVB school. Dit resulteert in een zoektocht door de hele school om onderdelen te vinden voor de ultieme payback!\n\nNa de opening sequence is de game volledig non-lineair, je kan alle kamers bezoeken wanneer je maar wilt en een verspreid web van puzzels oplossen.\n\n# Stijl\n\nIn deze klassieke text adventure game is er geen sprake van fancy knoppen en interfaces, je doet alles met een autocomplete-assisted text prompt! Maak je geen zorgen tho, we hebben een sterke tutorial ingebouwd om wat specifieke quirks van de UX uit te leggen.\n\nFoei boefjes: <code>&lt;script src=&quot;https://nukegame.enjarai.dev/script.js&quot;&gt;&lt;/script&gt;</code>",
+        "price": 57.43,
+        "type": "game",
+        "images_id": 32
+    },
+
+    {
+        "item_id": 33,
+        "name": "On the run.",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/313c8fd459d4481e8b6cc05a5294e5f5/00000006000000000000000000000000.png",
+        "description": "Forge your fate\nEmbark on a journey as a babysitter. While babysitting you encounter the most horrendous of things...",
+        "price": 43.26,
+        "type": "merchandise",
+        "images_id": 33
+    },
+
+    {
+        "item_id": 34,
+        "name": "The Lost Cousin",
+        "thumbnail_url": null,
+        "description": null,
+        "price": 64.59,
+        "type": "merchandise",
+        "images_id": 34
+    },
+
+    {
+        "item_id": 35,
+        "name": "De Legende Van De Minotaurus",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/9ea4b3ffaf1e4cd9889028fbee77ee6a/00000006000000000000000000000000.jpeg",
+        "description": "De Legende Van De Minotaurus",
+        "price": 88.24,
+        "type": "game",
+        "images_id": 35
+    },
+
+    {
+        "item_id": 36,
+        "name": "Into The Shadows",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/bcdbd5fb411244749e2ca67152d3b394/00000006000000000000000000000000.jpg",
+        "description": "Welcome to \"Into the Shadows,\" a gripping narrative text-based adventure game where you take on the role of Alex, \n\nA 34-year-old man, on a journey with his daughter, Emily. After a rough divorce, Alex and Emily look to reconnect with one another by going on a road trip visiting Alex\u2019s parents in the town called Havenwood.\n\nDuring the adventure you'll unravel mysteries, confront past mistakes, and navigate challenges that test the strength of your bond. Get ready for an immersive experience where every choice matters as you delve into the shadows of Alex's past. Are you prepared to face what lies ahead?",
+        "price": 64.05,
+        "type": "game",
+        "images_id": 36
+    
+    },
+
+    {
+        "item_id": 37,
+        "name": "Knight's Quest",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/38aea6acacbf402596986385721ee44a/00000006000000000000000000000000.png",
+        "description": "Een spel in een middeleeuwse setting waar je op zoek gaat naar een prinses.",
+        "price": 39.96,
+        "type": "game",
+        "images_id": 37
+    },
+
+    
+    {
+        "item_id": 38,
+        "name": "City of Shadows: McCarthy's Confrontation",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/91003cbe0cdb4f318577ce456b5b43c8/00000006000000000000000000000000.jpg",
+        "description": "City of Shadows: McCarthy's Confrontation!\n\nSpeel als ervaren detective John Manny en zijn assistent William McCarthy en achtervolg de 'Boston Mutilator' serial killer om hem eindelijk te kunnen tegenhouden.",
+        "price": 30.42,
+        "type": "game",
+        "images_id": 38
+    },
+
+    {
+        "item_id": 39,
+        "name": "Ambigious Darkness",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/8a3e37c0662b402486a203f502087f64/00000006000000000000000000000000.png",
+        "description": "The eerie stillness of Blackwood Manor\u200b.\nSPEEL OP VOLLEDIG SCHERM",
+        "price": 80.88,
+        "type": "game",
+        "images_id": 39
+    },
+
+    {
+        "item_id": 40,
+        "name": "Last Night at HvA",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/2c99e2c371c04db09a45e1af2666384d/00000006000000000000000000000000.png",
+        "description": "Lukt het jouw om een \"Op Niveau\" te krijgen? Los de mysteries van de HvA op en find out!",
+        "price": 62.35,
+        "type": "game",
+        "images_id": 40
+    },
+
+    {
+        "item_id": 41,
+        "name": "Lost Signal",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/96aacbc286ce4c5389214d2be9c1d037/00000006000000000000000000000000.png",
+        "description": "Embark a journey together with Mark and the captain of the spaceship that works under SPACE Y.\nSolve different kinds of puzzles while meeting new people in this text based story game!\nExperience what's happening through out the story and find new ways to solve problems.\nUnlock new chapters by solving puzzles and opening new rooms.\nStart again from your favorite part with the new chapter select function!\nWe wish you the best of luck conquering this fun game made by:\nTom, Tejash, Matei, Kasper and Symone.",
+        "price": 84.97,
+        "type": "merchandise",
+        "images_id": 41
+    },
+
+    {
+        "item_id": 42,
+        "name": "Behind Closed Doors",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/bcfc7fe72cd842489ae1f23a9bb75b24/00000006000000000000000000000000.png",
+        "description": "Step into the mystery of 'Behind Closed Doors' as Jack, where the calm facade of Jack's life is shattered by a strange tension brewing within his own home. As he awakens to find his wife, Emily, acting peculiarly, he senses something amiss. With unanswered questions lingering, Jack delves into a gripping search through their home, uncovering clues hidden within each room. But as the puzzle pieces fall into place, he inches closer to a shocking revelation behind a secretive door. Will you dare to confront the truth, even if it means unraveling everything you thought you knew?\n\n<h3>Enjoy the game and remember to upvote it if you had a great time!</h3>\n<h6>Happy gaming, Enjoli :)<h6>",
+        "price": 57.35,
+        "type": "game",
+        "images_id": 42
+    },
+
+
+    {
+        "item_id": 43,
+        "name": "Journey To Wizard Academy",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/3e6e6266e9784511bb4d999e854a9caa/00000006000000000000000000000000.png",
+        "description": "Verken de magische wereld van Harry's Wizarding Quest. Als jonge tovenaar Harry moet je een bezem, een spreukenboek, een toverstaf en de magische uitnodiging zelf vinden in betoverende kamers vol raadsels en uitdagingen om toegang te krijgen tot de prestigieuze Wizard School. Durf jij deze magische reis aan?\n\n\n\n*Voor een beter resultaat, speel in volledig scherm.",
+        "price": 75.34,
+        "type": "merchandise",
+        "images_id": 43
+    },
+
+    {
+        "item_id": 44,
+        "name": "Tribus Forest",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/acf305d75b7d4e0f8da3f966ee917707/00000006000000000000000000000000.jpeg",
+        "description": "###**Belangrijk, om het spel goed te kunnen spelen moet je het spelen in vol scherm (boven in het menu als het spel is gestart).**\n\nWith a sudden jolt, you wake up shivering you can't see anything. A loud sound of the engine and the smell of gasoline fills the air around you.\n\nBut before you can even think a loud *bing* occurs.\n\nYou're head slams against the rear of the trunk, you groan in pain while you drift unconscious.\n\nSuddenly you wake up in the middle of a forest unknow to you and you get an eerie feeling from it. You have to try to find your way out of here!",
+        "price": 81.2,
+        "type": "game",
+        "images_id": 44
+    },
+
+    {
+        "item_id": 45,
+        "name": "Terror Trial",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/6918722fe0104049b27aa218c692a417/00000006000000000000000000000000.png",
+        "description": "Terror Trial is een angstaanjagend huis vol met valstrikken en duistere geheimen, waar wanhopige reizigers gevangen zitten en enkel kunnen ontsnappen door raadsels op te lossen voordat de klok tikt naar hun ondergang.",
+        "price": 51.45,
+        "type": "game",
+        "images_id": 45
+    },
+
+    {
+        "item_id": 46,
+        "name": "The Nutty Putty Cave",
+        "thumbnail_url": null,
+        "description": null,
+        "price": 97.18,
+        "type": "merchandise",
+        "images_id": 46
+    },
+
+    {
+        "item_id": 47,
+        "name": "In between Times",
+        "thumbnail_url": "https://lucastars.hbo-ict.cloud/media/52896ccab0d84d63b924167a0ba72d40/00000006000000000000000000000000.png",
+        "description": "In Between Times is een time-travel en detective-avonturengame waarin jij, als detective, door verschillende tijdperken reist, gebaseerd op echte historische locaties, om mysteries op te lossen.",
+        "price": 8.38,
+        "type": "game",
+        "images_id": 47
+    }
+]

@@ -53,7 +53,7 @@ geen moeite met orienteren+ in kunnen zijn van de verschillende types en hoe je 
 
 
 resultaten : 
-knoppen zijn duidelijk
+knoppen zijn duidelijk/ pijltjes 
 navigatie voelt natuurlijk
 
 aanpassing 
