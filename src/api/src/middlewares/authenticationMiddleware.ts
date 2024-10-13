@@ -50,3 +50,4 @@ export function handleTokenBasedAuthentication(
 
     return next();
 }
+

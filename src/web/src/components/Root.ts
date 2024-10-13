@@ -11,7 +11,6 @@ enum RouterPage {
     Home = "orderItems",
     Login = "login",
     Register = "register",
-    Merch = "merch",
 }
 
 /**
@@ -214,9 +213,6 @@ export class Root extends LitElement {
             case RouterPage.Register:
                 contentTemplate = this.renderRegister();
                 break;
-            case RouterPage.Merch:
-                contentTemplate = html`<merch-page></merch-page>`;
-                break;
             default:
                 contentTemplate = this.renderHome();
         }
@@ -234,7 +230,7 @@ export class Root extends LitElement {
                     </div>
 
                     ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}
-                    ${this.renderLogoutInNav()} ${this.renderMerchInNav()}
+                    ${this.renderLogoutInNav()}
                 </nav>
             </header>
             <main>${contentTemplate}</main>
@@ -342,18 +338,6 @@ export class Root extends LitElement {
     }
 
     /**
-     * Renders the merch page
-     */
-
-    private renderMerchInNav(): TemplateResult {
-        return html`
-            <div>
-                <a href="#" @click=${(event: Event): void => this.navigateToMerch(event)}>Merch</a>
-            </div>
-        `;
-    }
-
-    /**
      * Renders the login button in the navigation
      */
     private renderLoginInNav(): TemplateResult {
@@ -385,11 +369,6 @@ export class Root extends LitElement {
         >
             <button>Registreren</button>
         </div>`;
-    }
-
-    private navigateToMerch(event: Event): void {
-        event.preventDefault();
-        this._currentPage = RouterPage.Merch;
     }
 
     /**
