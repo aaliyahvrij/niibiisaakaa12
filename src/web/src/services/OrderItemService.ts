@@ -1,5 +1,4 @@
 import { OrderItem, CartItem } from "@shared/types";
-import { OrderItem, CartItem } from "@shared/types";
 import { MerchItem } from "@shared/types/MerchItem";
 import { TokenService } from "./TokenService";
 
@@ -32,33 +31,33 @@ export class OrderItemService {
      *
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
-   // Voorbeeld in OrderItemService
-public async getProductById(item_id: string): Promise<OrderItem[] | undefined> {
-    const authToken: string | undefined = this._tokenService.getToken();
-    const response: Response = await fetch(`http://localhost:3001/orderItemById/${item_id}`, {
-        method: "GET",
-        headers: {
-            Authorization: `Bearer ${authToken}`,
-        },
-    });
-    if (response.ok) {
-        return await response.json();
+    // Voorbeeld in OrderItemService
+    public async getProductById(item_id: string): Promise<OrderItem[] | undefined> {
+        const authToken: string | undefined = this._tokenService.getToken();
+        const response: Response = await fetch(`http://localhost:3001/orderItemById/${item_id}`, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${authToken}`,
+            },
+        });
+        if (response.ok) {
+            return await response.json();
+        }
+        console.error("Failed to fetch product details.");
+        return undefined;
     }
-    console.error("Failed to fetch product details.");
-    return undefined;
-}
 }
 export async function addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/add`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             },
             body: JSON.stringify({
                 orderItemId: orderItemId,
-                amount: amount
-            })
+                amount: amount,
+            }),
         });
 
         if (!response.ok) {
@@ -73,20 +72,16 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
     }
 }
 
-
-
- 
-
 export async function removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
             method: "DELETE",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                orderItemId: orderItemId // Send the orderItemId in the request body
-            })
+                orderItemId: orderItemId, // Send the orderItemId in the request body
+            }),
         });
 
         if (!response.ok) {
@@ -132,7 +127,7 @@ export class CartService {
         return this._cart;
     }
 
-    public adjustItemCount(itemId: number, action: "increment" | "decrement"): void {
+    public adjustItemCount(itemId: number, action: "increment" | "decrement" | "confirm"): void {
         const existingItemIndex: number = this._cart.findIndex((item) => item.id === itemId);
         console.log(this._cart);
         if (action === "increment") {
