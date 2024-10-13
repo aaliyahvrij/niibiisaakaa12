@@ -7,7 +7,6 @@
         "price": 95.51,
         "type": "game",
         "images_id": 1
-        
     },
 
     {
@@ -19,7 +18,7 @@
         "type": "merchandise",
         "images_id": 2
     },
-    
+
     {
         "item_id": 3,
         "name": "Metro 8",
@@ -200,7 +199,6 @@
         "images_id": 20
     },
 
-    
     {
         "item_id": 21,
         "name": "The Ancient Quest of Infinity",
@@ -280,7 +278,7 @@
         "type": "merchandise",
         "images_id": 28
     },
-    
+
     {
         "item_id": 29,
         "name": "The Tower",
@@ -359,7 +357,6 @@
         "price": 64.05,
         "type": "game",
         "images_id": 36
-    
     },
 
     {
@@ -372,7 +369,6 @@
         "images_id": 37
     },
 
-    
     {
         "item_id": 38,
         "name": "City of Shadows: McCarthy's Confrontation",
@@ -423,7 +419,6 @@
         "images_id": 42
     },
 
-
     {
         "item_id": 43,
         "name": "Journey To Wizard Academy",
@@ -472,5 +467,339 @@
         "price": 8.38,
         "type": "game",
         "images_id": 47
+    },
+
+    {
+        "item_id": 48,
+        "name": "Mystery Solver Mug",
+        "thumbnail_url": null,
+        "description": "A sleek black mug with a magnifying glass design, perfect for fans of mystery-solving games.",
+        "price": 12.99,
+        "type": "merch",
+        "images_id": 48
+    },
+    {
+        "item_id": 49,
+        "name": "Fantasy Quest Hoodie",
+        "thumbnail_url": null,
+        "description": "A cozy hoodie featuring the map of a mystical fantasy world from a popular RPG game.",
+        "price": 35.5,
+        "type": "merch",
+        "images_id": 49
+    },
+    {
+        "item_id": 50,
+        "name": "Horror Survivor T-Shirt",
+        "thumbnail_url": null,
+        "description": "T-shirt with a chilling design that captures the essence of survival horror games.",
+        "price": 18.75,
+        "type": "merch",
+        "images_id": 50
+    },
+    {
+        "item_id": 51,
+        "name": "Action Hero Mug",
+        "thumbnail_url": null,
+        "description": "A bold red mug with action-packed graphics, ideal for action game lovers.",
+        "price": 13.99,
+        "type": "merch",
+        "images_id": 51
+    },
+    {
+        "item_id": 52,
+        "name": "Puzzle Master Hoodie",
+        "thumbnail_url": null,
+        "description": "A hoodie featuring a brain-teasing puzzle design, perfect for puzzle enthusiasts.",
+        "price": 36.0,
+        "type": "merch",
+        "images_id": 52
+    },
+    {
+        "item_id": 53,
+        "name": "Adventure Seeker T-Shirt",
+        "thumbnail_url": null,
+        "description": "T-shirt that showcases the spirit of exploration and discovery found in adventure games.",
+        "price": 20.99,
+        "type": "merch",
+        "images_id": 53
+    },
+    {
+        "item_id": 54,
+        "name": "Detective’s Notebook",
+        "thumbnail_url": null,
+        "description": "A premium leather-bound notebook inspired by detective games, perfect for jotting down clues.",
+        "price": 14.5,
+        "type": "merch",
+        "images_id": 54
+    },
+    {
+        "item_id": 55,
+        "name": "Fantasy Realm Mug",
+        "thumbnail_url": null,
+        "description": "A ceramic mug with a dragon emblem, straight from a fantasy RPG world.",
+        "price": 11.99,
+        "type": "merch",
+        "images_id": 55
+    },
+    {
+        "item_id": 56,
+        "name": "Horror Escape Hoodie",
+        "thumbnail_url": null,
+        "description": "A chilling hoodie featuring graphics from a popular horror escape game.",
+        "price": 38.75,
+        "type": "merch",
+        "images_id": 56
+    },
+    {
+        "item_id": 57,
+        "name": "Puzzle Champion Mug",
+        "thumbnail_url": null,
+        "description": "A mug with interlocking puzzle pieces, perfect for sipping while solving brain games.",
+        "price": 9.99,
+        "type": "merch",
+        "images_id": 57
+    },
+    {
+        "item_id": 58,
+        "name": "RPG Quest T-Shirt",
+        "thumbnail_url": null,
+        "description": "T-shirt showcasing a hero's journey through a magical RPG landscape.",
+        "price": 21.45,
+        "type": "merch",
+        "images_id": 58
+    },
+    {
+        "item_id": 59,
+        "name": "Mystery Detective Hoodie",
+        "thumbnail_url": null,
+        "description": "A hoodie designed with intricate details inspired by detective games.",
+        "price": 40.0,
+        "type": "merch",
+        "images_id": 59
+    },
+    {
+        "item_id": 60,
+        "name": "Fantasy RPG Map Poster",
+        "thumbnail_url": null,
+        "description": "A detailed poster map from a famous fantasy RPG game world.",
+        "price": 15.75,
+        "type": "merch",
+        "images_id": 60
+    },
+    {
+        "item_id": 61,
+        "name": "Horror Night Mug",
+        "thumbnail_url": null,
+        "description": "A spooky mug with ghostly graphics, perfect for horror game fans.",
+        "price": 10.99,
+        "type": "merch",
+        "images_id": 61
+    },
+    {
+        "item_id": 62,
+        "name": "Puzzle Solver T-Shirt",
+        "thumbnail_url": null,
+        "description": "T-shirt featuring a maze-like puzzle, ideal for those who love puzzle games.",
+        "price": 19.25,
+        "type": "merch",
+        "images_id": 62
+    },
+    {
+        "item_id": 63,
+        "name": "Adventure Compass Mug",
+        "thumbnail_url": null,
+        "description": "A mug with a compass design, symbolizing the thrill of adventure games.",
+        "price": 12.49,
+        "type": "merch",
+        "images_id": 63
+    },
+    {
+        "item_id": 64,
+        "name": "Action Hero Hoodie",
+        "thumbnail_url": null,
+        "description": "A hoodie that features dynamic graphics from an action-packed game.",
+        "price": 42.99,
+        "type": "merch",
+        "images_id": 64
+    },
+    {
+        "item_id": 65,
+        "name": "Mystery Thriller Mug",
+        "thumbnail_url": null,
+        "description": "Mug with a thrilling crime scene design, perfect for mystery fans.",
+        "price": 11.49,
+        "type": "merch",
+        "images_id": 65
+    },
+    {
+        "item_id": 66,
+        "name": "RPG Hero’s Hoodie",
+        "thumbnail_url": null,
+        "description": "A hoodie inspired by a hero’s journey through a fantastical RPG world.",
+        "price": 39.99,
+        "type": "merch",
+        "images_id": 66
+    },
+    {
+        "item_id": 67,
+        "name": "Puzzle Solver Mug",
+        "thumbnail_url": null,
+        "description": "Mug with a labyrinth puzzle design, great for fans of complex puzzles.",
+        "price": 9.49,
+        "type": "merch",
+        "images_id": 67
+    },
+    {
+        "item_id": 68,
+        "name": "Horror Escape T-Shirt",
+        "thumbnail_url": null,
+        "description": "A dark and eerie T-shirt design based on a popular horror escape game.",
+        "price": 17.89,
+        "type": "merch",
+        "images_id": 68
+    },
+    {
+        "item_id": 69,
+        "name": "Fantasy Adventure Mug",
+        "thumbnail_url": null,
+        "description": "Mug with a design inspired by grand adventures and mythical creatures.",
+        "price": 10.5,
+        "type": "merch",
+        "images_id": 69
+    },
+    {
+        "item_id": 70,
+        "name": "Detective Chronicles Hoodie",
+        "thumbnail_url": null,
+        "description": "A hoodie featuring iconic imagery from classic detective games.",
+        "price": 45.5,
+        "type": "merch",
+        "images_id": 70
+    },
+    {
+        "item_id": 71,
+        "name": "Action Game T-Shirt",
+        "thumbnail_url": null,
+        "description": "A T-shirt with a design inspired by high-octane action games.",
+        "price": 18.5,
+        "type": "merch",
+        "images_id": 71
+    },
+    {
+        "item_id": 72,
+        "name": "Fantasy Quest Mug",
+        "thumbnail_url": null,
+        "description": "A mug adorned with mystical runes and symbols from fantasy RPG games.",
+        "price": 9.75,
+        "type": "merch",
+        "images_id": 72
+    },
+    {
+        "item_id": 73,
+        "name": "Puzzle Enthusiast Hoodie",
+        "thumbnail_url": null,
+        "description": "A hoodie with geometric patterns, inspired by the best puzzle games.",
+        "price": 37.99,
+        "type": "merch",
+        "images_id": 73
+    },
+    {
+        "item_id": 74,
+        "name": "Horror Mystery Mug",
+        "thumbnail_url": null,
+        "description": "A mug that captures the suspense and eerie atmosphere of horror mysteries.",
+        "price": 12.25,
+        "type": "merch",
+        "images_id": 74
+    },
+    {
+        "item_id": 75,
+        "name": "Adventure Explorer Hoodie",
+        "thumbnail_url": null,
+        "description": "A hoodie with a detailed map design, perfect for adventurers and explorers.",
+        "price": 40.99,
+        "type": "merch",
+        "images_id": 75
+    },
+    {
+        "item_id": 76,
+        "name": "Mystery Detective T-Shirt",
+        "thumbnail_url": null,
+        "description": "A T-shirt inspired by thrilling detective games, featuring a magnifying glass design.",
+        "price": 19.5,
+        "type": "merch",
+        "images_id": 76
+    },
+    {
+        "item_id": 77,
+        "name": "Fantasy Warrior Mug",
+        "thumbnail_url": null,
+        "description": "A mug with a powerful warrior design from a popular fantasy RPG.",
+        "price": 9.99,
+        "type": "merch",
+        "images_id": 77
+    },
+    {
+        "item_id": 78,
+        "name": "Puzzle Genius T-Shirt",
+        "thumbnail_url": null,
+        "description": "T-shirt with a mind-bending puzzle design, made for puzzle-solving geniuses.",
+        "price": 16.99,
+        "type": "merch",
+        "images_id": 78
+    },
+    {
+        "item_id": 79,
+        "name": "Horror Escape Poster",
+        "thumbnail_url": null,
+        "description": "A chilling poster with a haunting scene from a popular horror escape game.",
+        "price": 14.99,
+        "type": "merch",
+        "images_id": 79
+    },
+    {
+        "item_id": 80,
+        "name": "RPG Adventure Map Hoodie",
+        "thumbnail_url": null,
+        "description": "A hoodie featuring a detailed map from a well-known RPG world.",
+        "price": 43.5,
+        "type": "merch",
+        "images_id": 80
+    },
+    {
+        "item_id": 81,
+        "name": "Puzzle Master Poster",
+        "thumbnail_url": null,
+        "description": "A poster featuring a complex and abstract puzzle, great for puzzle lovers.",
+        "price": 12.75,
+        "type": "merch",
+        "images_id": 81
+    },
+    {
+        "item_id": 82,
+        "name": "Fantasy Hero T-Shirt",
+        "thumbnail_url": null,
+        "description": "T-shirt showcasing an iconic hero from a popular fantasy RPG game.",
+        "price": 22.0,
+        "type": "merch",
+        "images_id": 82
+    },
+    {
+        "item_id": 83,
+        "name": "Action Packed Mug",
+        "thumbnail_url": null,
+        "description": "A mug with intense graphics inspired by fast-paced action games.",
+        "price": 11.99,
+        "type": "merch",
+        "images_id": 83
+    },
+    {
+        "item_id": 84,
+        "name": "Horror Survivor Poster",
+        "thumbnail_url": null,
+        "description": "A poster depicting a gripping scene from a survival horror game.",
+        "price": 16.5,
+        "type": "merch",
+        "images_id": 84
     }
 ]
