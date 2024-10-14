@@ -18,10 +18,11 @@ router.get("/", (_, res) => {
     res.send("API is up and running!");
 });
 
-router.get("/greetUser/:Username", (req,res) => {
+router.get("/greetUser/:Username/:UserLastname", (req,res) => {
 
     const {Username} = req.params;
-    res.json({ message: `Hello, ${Username}! welkom on the lucastars site` });
+    const {UserLastname}= req.params;
+    res.json({ message: `Hello, ${Username}${UserLastname}! welkom on the lucastars site` });
 
 });
 
