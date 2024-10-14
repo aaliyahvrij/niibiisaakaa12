@@ -201,7 +201,8 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
  * @returns {Promise<void>}
  */
 public async getCartItem(req: Request, res: Response): Promise<void> {
-    const userId: number = req.user!.id;
+    const userId: number | undefined = req.user?.user_id;
+    console.log(userId);
     
     try {
    
