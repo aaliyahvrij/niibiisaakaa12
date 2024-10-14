@@ -98,7 +98,8 @@ export async function removeOrderItemToCart(orderItemId: number): Promise<Respon
         console.error("Error in removeOrderItemToCart:", error);
         return undefined;
     }
-}export class FetchOrderService {
+}
+export class FetchOrderService {
     private _tokenService: TokenService = new TokenService();
 
     /**

@@ -201,8 +201,10 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
  * @returns {Promise<void>}
  */
 public async getCartItem(req: Request, res: Response): Promise<void> {
+    const userId: number = req.user!.id;
+    
     try {
-        const userId: number = req.user!.id;
+   
 
         if (!userId) {
             res.status(400).json({ error: "User ID is required." });
