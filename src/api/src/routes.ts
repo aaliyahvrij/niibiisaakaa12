@@ -64,9 +64,14 @@ router.delete(
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
 
+// router.post(
+//     "/cart/add",
+//     asyncHandler(async (req, res) => orderItemController.addOrderItemToCart(req, res))
+// );
+
 router.post(
     "/cart/add",
-    asyncHandler(async (req, res) => orderItemController.addOrderItemToCart(req, res))
+    asyncHandler(async (req, res) => orderItemController.addItemToCart(req, res))
 );
 
 router.get("/users/logout", (req, res) => userController.logout(req, res));
