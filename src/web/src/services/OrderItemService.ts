@@ -99,6 +99,31 @@ export async function removeOrderItemToCart(orderItemId: number): Promise<Respon
         return undefined;
     }
 }
+  export async function fetchCartItems(): Promise<void> {
+    try {
+        const response:any = await fetch(`${viteConfiguration.API_URL}api/cart`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                // Add authentication headers here if required (e.g., JWT token)
+            }
+        });
+
+        if (!response.ok) {
+            console.error("Failed to fetch cart items");
+            return;
+        }
+
+        const cartItems:any = await response.json();
+
+        // Update the items array with the fetched cart items
+        this.items = cartItems;
+        this.requestUpdate(); // Trigger a re-render
+
+    } catch (error) {
+        console.error("Error fetching cart items:", error);
+    }
+}
 
 /**
  * Handles merch item related functionality
