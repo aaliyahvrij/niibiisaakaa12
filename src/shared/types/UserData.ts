@@ -11,6 +11,7 @@ export type UserData = {
     gender: any;
     dateofBirth: any;
     user_id: number;
+    Username: string;
     name?: string;
     username: string;
     email: string;

@@ -121,6 +121,9 @@ export class MerchPage extends LitElement {
     @state()
     private _merchItems: MerchItem[] = [];
 
+    @state()
+    private _isLoggedIn: boolean = false;
+
     private countMap: Map<number, number> = new Map();
 
     private _merchItemService: MerchItemService = new MerchItemService();
@@ -166,6 +169,18 @@ export class MerchPage extends LitElement {
     private renderMerchItem(merchItem: MerchItem): TemplateResult {
         const count: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
 
+        if (this._isLoggedIn) {
+            return html`
+                ${count > 0
+                    ? html` <div class="counter">
+                          <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
+                          <button class="countButton">Confirm ${count}</button>
+                          <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
+                      </div>`
+                    : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`}
+            `;
+        }
+
         return html`
             <div class="merch-item">
                 <h2>${merchItem.name}</h2>
@@ -173,17 +188,7 @@ export class MerchPage extends LitElement {
                 <button class="infoButton">More info</button>
 
                 <div class="price"
-                <p>€ ${merchItem.price}</p>
-
-                ${
-                    count > 0
-                        ? html` <div class="counter">
-                              <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
-                              <button class="countButton">Confirm ${count}</button>
-                              <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
-                          </div>`
-                        : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`
-                }
+                <p>€ ${merchItem.price}</p>                
                     </div>
             </div>
         `;
@@ -203,7 +208,7 @@ export class MerchPage extends LitElement {
     }
 
     private decrementItem(merchItem: MerchItem): void {
-        const currentCount: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
+        const currentCount: number = this.countMap.get(merchItem.item_id) || 0;
         if (currentCount > 0) {
             this.countMap.set(merchItem.item_id, currentCount - 1); // Decrement the count
             this.cartService.adjustItemCount(merchItem.item_id, "decrement");
@@ -213,4 +218,10 @@ export class MerchPage extends LitElement {
         }
         this.requestUpdate(); // Trigger re-render
     }
+
+    // private confirmOrder(merchItem: MerchItem): void {
+    //      const currentCount: number = this.countMap.get(merchItem.item_id) || 0;
+
+    //     //  this.cartService.
+    // }
 }

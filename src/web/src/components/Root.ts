@@ -1,4 +1,3 @@
-
 import { LitElement, TemplateResult, css, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { UserService } from "../services/UserService";
@@ -7,7 +6,6 @@ import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 //import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { Item } from "@shared/types";
-
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
@@ -30,451 +28,430 @@ enum RouterPage {
 @customElement("webshop-root")
 export class Root extends LitElement {
     public static styles = css`
-
-    .order-item{
-        width: 150px;
-        background-color: blue
-        float, left;
-        
-    }
-
-    .item {
-        color: black
-    }
-    .order-items {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Responsive grid */
-        gap: 20px;
-        padding: 20px;
-    }
-
-    /* Individual item styling */
-    .order-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        background-color: #f9f9f9;
-        padding: 15px;
-        border-radius: 10px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        transition: transform 0.3s ease;
-    }
-
-    .order-item:hover {
-        transform: translateY(-5px);
-    }
-
-    .order-item img {
-    width: 150px;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 8px;
-    margin-bottom: 10px;
-}
-
-
-    .order-item h2 {
-        font-size: 18px;
-        color: #333;
-        margin: 10px 0 5px;
-        text-align: center;
-    }
-
-    .order-item p {
-        font-size: 14px;
-        color: #666;
-        text-align: center;
-    }
-
-    .order-item .product-price {
-        font-size: 16px;
-        font-weight: bold;
-        color: #2a377b;
-        margin-top: 10px;
-    }
-
-    /* Button styling for adding to cart */
-    .order-item button {
-        padding: 10px 15px;
-        background-color: #2a377b;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        margin-top: 10px;
-        transition: background-color 0.3s;
-    }
-    
-
-    .order-item button:hover {
-        background-color: #1f2c5d;
-    }
-
-    .homeButton {
-        width: 150px; /* Set a fixed width */
-        height: 24px;
-        background-color: #ECAE20
+        .order-item {
+            width: 150px;
+            background-color: blue float, left;
         }
 
-    html, body {
-    height: 100%; /* Zorg ervoor dat html en body 100% van de viewport hoogte zijn */
-}
-    * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-body {
-    display: flex;
-    flex-direction: column; /* Plaatst elementen in kolommen */
-    min-height: 100vh; /* Zorgt ervoor dat de body minimaal 100% van de hoogte van de viewport heeft */
-}
-main {
-    flex: 1; /* Laat het main-element de resterende ruimte opvullen */
-    padding: 20px; /* Ruimte binnen de main */
-    /* Voeg hier een minimum hoogte toe om extra ruimte onderin te creëren */
-    min-height: calc(100vh - 100px); /* Verminder de hoogte met de hoogte van de footer + header */
-}
+        .item {
+            color: black;
+        }
+        .order-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Responsive grid */
+            gap: 20px;
+            padding: 20px;
+        }
 
+        /* Individual item styling */
+        .order-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
 
-.error-messages {
-        color: red;
-        list-style-type: none;
-        padding: 0;
-        margin-top: 15px;
-    }
+        .order-item:hover {
+            transform: translateY(-5px);
+        }
 
-    .error-messages li {
-        margin-bottom: 5px;
-    }
- 
- header {
-     background-color: #f5f5f5;
-     padding: 20px;
-     display: flex;
-     justify-content: space-between;
-     align-items: center;
-     width: 100%;
-     top: 0;
- }
- 
- 
- header img {
-     width: 100px;
-     height: auto;
- }
- nav {
-    display: flex;
-    justify-content: space-between; /* Zorgt ervoor dat nav-left en nav-right worden gescheiden */
-    align-items: center;
-    width: 100%;
-    padding: 10px 20px; /* Voeg wat padding toe voor ruimte rondom de navbar */
-}
+        .order-item img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
 
-.nav-left {
-    display: flex;
-    gap: 20px; /* Zorgt voor een beetje ruimte tussen de knoppen aan de linkerkant */
-    align-items: center;
-}
+        .order-item h2 {
+            font-size: 18px;
+            color: #333;
+            margin: 10px 0 5px;
+            text-align: center;
+        }
 
-.nav-right {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-left: auto; /* Zorgt ervoor dat nav-right naar de rechterkant wordt geduwd */
-}
+        .order-item p {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
 
-nav button {
-    background-color: #f5f5f5;
-    border: none;
-    padding: 10px 15px;
-    border-radius: 5px;
-    color: #000;
-    font-weight: bold;
-    transition: background-color 0.3s ease;
-}
+        .order-item .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2a377b;
+            margin-top: 10px;
+        }
 
-nav button:hover {
-    background-color: #ecae20; /* Gele achtergrond bij hover */
-    color: #fff;
-}
+        /* Button styling for adding to cart */
+        .order-item button {
+            padding: 10px 15px;
+            background-color: #2a377b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
 
+        .order-item button:hover {
+            background-color: #1f2c5d;
+        }
 
-nav button:active {
-    background-color: #d4981e; /* Donkerdere kleur bij klikken */
-}
+        .homeButton {
+            width: 150px; /* Set a fixed width */
+            height: 24px;
+            background-color: #ecae20;
+        }
 
-nav .logo img {
-    width: 60px; /* Aanpassen naar een betere grootte */
-    height: auto;
-    cursor: pointer;
-}
- 
- 
- .formregister {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    margin: 0; /* Optioneel: Verwijder eventuele marges die centreren kunnen verstoren */
-    width: 100%;
-    max-width: 400px;
-    padding: 20px;
-    border: 2px solid #000;
-    border-radius: 4px;
-    background-color: #fff;
-}
- 
+        html,
+        body {
+            height: 100%; /* Zorg ervoor dat html en body 100% van de viewport hoogte zijn */
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            flex-direction: column; /* Plaatst elementen in kolommen */
+            min-height: 100vh; /* Zorgt ervoor dat de body minimaal 100% van de hoogte van de viewport heeft */
+        }
+        main {
+            flex: 1; /* Laat het main-element de resterende ruimte opvullen */
+            padding: 20px; /* Ruimte binnen de main */
+            /* Voeg hier een minimum hoogte toe om extra ruimte onderin te creëren */
+            min-height: calc(100vh - 100px); /* Verminder de hoogte met de hoogte van de footer + header */
+        }
 
-.loginform {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    margin: 0;
-    width: 100%;
-    max-width: 400px;
-    padding: 20px;
-    border: 2px solid #000;
-    border-radius: 4px;
-    background-color: #fff;
-}
- h1 {
-     text-align: center;
-     font-size: 24px;
-     margin-bottom: 20px;
- }
- .error-message {
-    color: red;
-    margin-top: 10px;
-    font-size: 14px;
-    text-align: center;
-}
+        .error-messages {
+            color: red;
+            list-style-type: none;
+            padding: 0;
+            margin-top: 15px;
+        }
 
+        .error-messages li {
+            margin-bottom: 5px;
+        }
 
- 
- .form-group {
-     margin-bottom: 15px;
- }
- 
- label {
-     display: block;
-     font-size: 14px;
-     font-size: bold;
-     color: #000;
-     margin-bottom: 5px;
- }
- 
+        header {
+            background-color: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            top: 0;
+        }
 
+        header img {
+            width: 100px;
+            height: auto;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between; /* Zorgt ervoor dat nav-left en nav-right worden gescheiden */
+            align-items: center;
+            width: 100%;
+            padding: 10px 20px; /* Voeg wat padding toe voor ruimte rondom de navbar */
+        }
 
- input[type="text"],
- input[type="email"],
- input[type="password"],
- input[type="date"],
- select {
-     display: block;
-     width: 90%;
-     padding: 8px;
-     border: 2px solid #000;
-     border-radius: 5px;
-     font-size: 12px;
-     margin-bottom: 8px;
- }
- 
+        .nav-left {
+            display: flex;
+            gap: 20px; /* Zorgt voor een beetje ruimte tussen de knoppen aan de linkerkant */
+            align-items: center;
+        }
 
-.Inlogbuttonregister {
-    width: 90%;
-    background-color: #2a377b;
-    color: white;
-    padding: 5px;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    text-align: center;
-    display: block;
-}
+        .nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-left: auto; /* Zorgt ervoor dat nav-right naar de rechterkant wordt geduwd */
+        }
 
-.createaccountverwijzing {
-    width: 90%;
-    background-color: #ecae20;
-    color: black;
-    padding: 5px;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-    text-align: center;
-    display: block;
-}
+        nav button {
+            background-color: #f5f5f5;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
 
- #createaccountbutton {
-    width: 90%;
-     background-color: #ecae20;
-     color: black;
-     padding: 15px;
-     border: none;
-     border-radius: 10px;
-     font-size: 16px;
-     cursor: pointer;
-     transition: background-color 0.3s ease;
+        nav button:hover {
+            background-color: #ecae20; /* Gele achtergrond bij hover */
+            color: #fff;
+        }
 
- }
- #hoofdpaginabutton {
-    position: absolute; /* Plaatst de knop rechtsboven */
-    top: 20px;
-    right: 20px;
-    width: 140px; /* Vaste breedte om knop kleiner te maken */
-    background-color: #2a377b; /* Blauwe kleur */
-    color: white;
-    padding: 10px 20px; /* Pas padding aan voor mooiere ruimte */
-    text-align: center; /* Tekst gecentreerd in de knop */
-    border: none; /* Geen rand */
-    border-radius: 10px; /* Lichte afronding van hoeken */
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease, padding 0.3s ease;
-    box-shadow: none; /* Geen schaduwen */
-    outline: none; /* Geen focusring */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+        nav button:active {
+            background-color: #d4981e; /* Donkerdere kleur bij klikken */
+        }
 
-#hoofdpaginabutton button {
-    background: none; /* Verwijder achtergrond van de interne knop */
-    border: none; /* Verwijder rand van de interne knop */
-    color: inherit; /* Kleur overnemen van de ouder */
-    font: inherit; /* Lettertype en grootte overnemen van de ouder */
-    cursor: pointer; /* Zorg ervoor dat de cursor blijft zoals verwacht */
-    padding: 0; /* Geen extra padding */
-}
+        nav .logo img {
+            width: 60px; /* Aanpassen naar een betere grootte */
+            height: auto;
+            cursor: pointer;
+        }
 
-#hoofdpaginabutton:hover {
-    background-color: #1f2c5d; /* Donkerdere kleur bij hover */
-}
-.error-messages {
-    margin-top: 15px;
-    color: red;
-}
+        .formregister {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0; /* Optioneel: Verwijder eventuele marges die centreren kunnen verstoren */
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            border: 2px solid #000;
+            border-radius: 4px;
+            background-color: #fff;
+        }
 
+        .loginform {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            border: 2px solid #000;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .error-message {
+            color: red;
+            margin-top: 10px;
+            font-size: 14px;
+            text-align: center;
+        }
 
-.error-text {
-    font-size: 14px;
-    margin: 5px 0;
-}
+        .form-group {
+            margin-bottom: 15px;
+        }
 
+        label {
+            display: block;
+            font-size: 14px;
+            font-size: bold;
+            color: #000;
+            margin-bottom: 5px;
+        }
 
-#hoofdpaginabutton:active {
-    background-color: #1a2447; /* Nog donkerdere kleur bij klikken */
-}
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="date"],
+        select {
+            display: block;
+            width: 90%;
+            padding: 8px;
+            border: 2px solid #000;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
 
-#hoofdpaginabutton:focus {
-    outline: none; /* Verwijdert focusring */
-}
+        .Inlogbuttonregister {
+            width: 90%;
+            background-color: #2a377b;
+            color: white;
+            padding: 5px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-align: center;
+            display: block;
+        }
 
+        .createaccountverwijzing {
+            width: 90%;
+            background-color: #ecae20;
+            color: black;
+            padding: 5px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-align: center;
+            display: block;
+        }
 
+        #createaccountbutton {
+            width: 90%;
+            background-color: #ecae20;
+            color: black;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #hoofdpaginabutton {
+            position: absolute; /* Plaatst de knop rechtsboven */
+            top: 20px;
+            right: 20px;
+            width: 140px; /* Vaste breedte om knop kleiner te maken */
+            background-color: #2a377b; /* Blauwe kleur */
+            color: white;
+            padding: 10px 20px; /* Pas padding aan voor mooiere ruimte */
+            text-align: center; /* Tekst gecentreerd in de knop */
+            border: none; /* Geen rand */
+            border-radius: 10px; /* Lichte afronding van hoeken */
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, padding 0.3s ease;
+            box-shadow: none; /* Geen schaduwen */
+            outline: none; /* Geen focusring */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-footer {
-    background-color: darkblue;
-    color: white;
-    padding: 20px;
-    text-align: center;
-    font-size: 12px;
-    width: 100%; /* Zorg ervoor dat de footer de volledige breedte heeft */
-}
- 
- footer a {
-     color: white;
-     text-decoration: none;
-     margin: 0 15px;
- }
+        #hoofdpaginabutton button {
+            background: none; /* Verwijder achtergrond van de interne knop */
+            border: none; /* Verwijder rand van de interne knop */
+            color: inherit; /* Kleur overnemen van de ouder */
+            font: inherit; /* Lettertype en grootte overnemen van de ouder */
+            cursor: pointer; /* Zorg ervoor dat de cursor blijft zoals verwacht */
+            padding: 0; /* Geen extra padding */
+        }
 
- header .logo img {
-    width: 50px; /* Verklein de breedte naar 50px */
-    height: auto; /* De hoogte wordt automatisch aangepast in verhouding tot de breedte */
-    cursor: pointer;
-}
-.error-message {
+        #hoofdpaginabutton:hover {
+            background-color: #1f2c5d; /* Donkerdere kleur bij hover */
+        }
+        .error-messages {
+            margin-top: 15px;
+            color: red;
+        }
+
+        .error-text {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        #hoofdpaginabutton:active {
+            background-color: #1a2447; /* Nog donkerdere kleur bij klikken */
+        }
+
+        #hoofdpaginabutton:focus {
+            outline: none; /* Verwijdert focusring */
+        }
+
+        footer {
+            background-color: darkblue;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            width: 100%; /* Zorg ervoor dat de footer de volledige breedte heeft */
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        header .logo img {
+            width: 50px; /* Verklein de breedte naar 50px */
+            height: auto; /* De hoogte wordt automatisch aangepast in verhouding tot de breedte */
+            cursor: pointer;
+        }
+        .error-message {
             color: red; /* Maak de tekst rood voor foutmeldingen */
             margin-top: 10px; /* Voeg wat ruimte toe boven de foutmelding */
             font-size: 14px; /* Maak de tekst iets groter voor zichtbaarheid */
         }
-            /* Product Details CSS */
-.product-details-container {
-    max-width: 800px;
-    margin: 20px auto;
-    padding: 20px;
-    background-color: white;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
+        /* Product Details CSS */
+        .product-details-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
 
-.product-title {
-    font-size: 28px;
-    color: #1e3a8a;
-    font-weight: bold;
-    margin-bottom: 20px;
-}
+        .product-title {
+            font-size: 28px;
+            color: #1e3a8a;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
 
-.product-banner {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    margin-top: 20px;
-}
+        .product-banner {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
 
-.product-thumbnail {
-    max-width: 200px;
-    border-radius: 8px;
-    border: 1px solid #e5e7eb;
-}
+        .product-thumbnail {
+            max-width: 200px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
 
-.price-cart {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-top: 10px;
-}
+        .price-cart {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-top: 10px;
+        }
 
-.product-price {
-    font-size: 24px;
-    color: #10b981;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
+        .product-price {
+            font-size: 24px;
+            color: #10b981;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
 
-.add-to-cart {
-    background-color: #2563eb;
-    color: white;
-    border-radius: 5px;
-    padding: 8px 12px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
+        .add-to-cart {
+            background-color: #2563eb;
+            color: white;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
 
-.add-to-cart:hover {
-    background-color: #3b82f6;
-}
+        .add-to-cart:hover {
+            background-color: #3b82f6;
+        }
 
-.product-meta h2 {
-    font-size: 18px;
-    color: #374151;
-    margin-top: 15px;
-}
+        .product-meta h2 {
+            font-size: 18px;
+            color: #374151;
+            margin-top: 15px;
+        }
 
-.product-meta p,
-.product-meta ul {
-    font-size: 16px;
-    color: #6b7280;
-    line-height: 1.6;
-}
-
-
- `;
+        .product-meta p,
+        .product-meta ul {
+            font-size: 16px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+    `;
 
     @state()
     private _currentPage: RouterPage = RouterPage.Home;
@@ -483,8 +460,6 @@ footer {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
     private _isLoading: boolean = true;
-
-
 
     @state()
     private _productDetails: Item[] = [];
@@ -529,10 +504,10 @@ footer {
      * Check if the current token is valid and update the cart item total
      */
     private async getWelcome(): Promise<void> {
-     //   const result: UserHelloResponse | undefined = await this._userService.getWelcome();
+        //   const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
- //   private async getWelcome(): Promise<void> {
-      this._isLoading = true; // Begin de loading state
+        //   private async getWelcome(): Promise<void> {
+        this._isLoading = true; // Begin de loading state
 
         try {
             const result: any = await this._userService.getWelcome();
@@ -568,12 +543,12 @@ footer {
      */
     protected render(): TemplateResult {
         let contentTemplate: TemplateResult;
-    
+
         // Controleer de huidige pagina om te bepalen of de details moeten worden weergegeven
         if (this._currentPage === RouterPage.ProductDetail) {
             return this.renderDetails(); // renderDetails wordt hier aangeroepen als de pagina ProductDetail is
         }
-    
+
         // Gebruik de switch-statement voor andere pagina’s
         switch (this._currentPage) {
             case RouterPage.Login:
@@ -597,49 +572,48 @@ footer {
             default:
                 contentTemplate = this.renderHome();
         }
-    
+
         return html`
             <body>
-    <header>
-        <nav>
-            <div
-                class="logo"
-                @click=${(): void => {
-                    this._currentPage = RouterPage.HomePage;
-                    console.log("click");
-                }}
-            >
-                <img src="/assets/img/logo.png" alt="Logo" />
-            </div>
+                <header>
+                    <nav>
+                        <div
+                            class="logo"
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.HomePage;
+                                console.log("click");
+                            }}
+                        >
+                            <img src="/assets/img/logo.png" alt="Logo" />
+                        </div>
 
-            <div
-                @click=${(): void => {
-                    this._currentPage = RouterPage.Home;
-                }}
-            >
-                <button>Homepage</button>
-            </div>
+                        <div
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.Home;
+                            }}
+                        >
+                            <button>Homepage</button>
+                        </div>
 
-            <div
-                @click=${(): void => {
-                    this._currentPage = RouterPage.UserInfo;
-                }}
-            >
-                <button>User Profile</button>
-            </div>
+                        <div
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.UserInfo;
+                            }}
+                        >
+                            <button>User Profile</button>
+                        </div>
 
-            ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}${this.renderMerchInNav()}${this.renderGameInNav()}
+                        ${this.renderLoginInNav()} ${this.renderRegisterInNav()}
+                        ${this.renderCartInNav()}${this.renderMerchInNav()}${this.renderGameInNav()}
 
-            <div class="nav-right">${this.renderLogoutInNav()}</div>
-        </nav>
-    </header>
-    <main>${contentTemplate}</main>
-    <footer>Copyright &copy; Luca Stars 2024</footer>
-</body>
-
+                        <div class="nav-right">${this.renderLogoutInNav()}</div>
+                    </nav>
+                </header>
+                <main>${contentTemplate}</main>
+                <footer>Copyright &copy; Luca Stars 2024</footer>
+            </body>
         `;
     }
-    
 
     /**
      * Get product info by id
@@ -651,16 +625,15 @@ footer {
             ...orderItem,
             item_id: orderItem.id, // Zet 'id' om naar 'item_id'
         })) as unknown as Item[];
-    
+
         if (!result) {
             console.error("No details found for item ID:", id);
             return;
         }
-    
+
         console.log("Item details fetched:", result);
         this._productDetails = result;
     }
-    
 
     /**
      * Handler for the login form
@@ -771,20 +744,20 @@ footer {
     /**
      * Handler for the cart button
      */
-  //  private async clickCartButton(): Promise<void> {
+    //  private async clickCartButton(): Promise<void> {
     //    const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
     //    if (!result) {
-     //       return;
-     //   }
+    //       return;
+    //   }
 
-     //   this._cartItemsCount = result.cartItems?.length || 0;
+    //   this._cartItemsCount = result.cartItems?.length || 0;
 
-      //  alert(
-        //    `Hallo ${result.email}!\r\n\r\nJe hebt de volgende producten in je winkelmandje:\r\n- ${
-      //          result.cartItems?.join("\r\n- ") || "Geen"
-        //    }`
-      //  );
+    //  alert(
+    //    `Hallo ${result.email}!\r\n\r\nJe hebt de volgende producten in je winkelmandje:\r\n- ${
+    //          result.cartItems?.join("\r\n- ") || "Geen"
+    //    }`
+    //  );
     //}
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
@@ -837,10 +810,8 @@ footer {
         }
         window.history.pushState({}, "", `/product-detail?id=${id}`);
         this._currentPage = RouterPage.ProductDetail;
-        await this.getItemById(id); 
+        await this.getItemById(id);
     }
-    
-    
 
     /**
      * Renders the home page, which contains a list of all order items.
@@ -848,18 +819,17 @@ footer {
     private renderHome(): TemplateResult {
         // Controleer of er items zijn
         const orderItems: TemplateResult[] = this.renderOrderItems();
-    
+
         return html`
             <h1>Welkom op de Luca Stars webshop!</h1>
-    
+
             ${this._isLoggedIn
                 ? nothing
                 : html`<p>Je moet ingelogd zijn om producten aan je winkelmandje toe te kunnen voegen!</p>`}
-    
+
             <div class="order-items">${orderItems}</div>
         `;
     }
-    
 
     /**
      * Renders a single order item
@@ -885,12 +855,6 @@ footer {
             `;
         });
     }
-    
-    
-    
-    
-    
-
 
     /**
      * Renders the login page
@@ -977,10 +941,10 @@ footer {
             console.error("Product details zijn niet geladen of ontbreken.");
             return html`<div>Productgegevens laden... Even geduld alstublieft.</div>`;
         }
-    
+
         // Debugging bericht om te verifiëren dat _productDetails data heeft
         console.log("Rendering product details:", this._productDetails);
-    
+
         return html`
             <div class="product-details-container">
                 <h1 class="product-title">${this._productDetails[0]?.name ?? "Naam onbekend"}</h1>
@@ -995,7 +959,7 @@ footer {
                         <button class="add-to-cart">Add to Cart</button>
                     </div>
                 </div>
-    
+
                 <div class="product-meta">
                     <div class="product-details">
                         <h2>Description</h2>
@@ -1013,7 +977,7 @@ footer {
             </div>
         `;
     }
-    
+
     /**
      * Renders the merch page
      */
@@ -1033,8 +997,6 @@ footer {
             </div>
         `;
     }
-
-
 
     /**
      * Renders the login button in the navigation
@@ -1082,7 +1044,6 @@ footer {
         event.preventDefault();
         this._currentPage = RouterPage.Cart;
     }
-
 
     /**
      * Renders the cart button in the navigation
