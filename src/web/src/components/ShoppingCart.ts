@@ -1,10 +1,13 @@
 import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { removeOrderItemToCart } from "../services/OrderItemService";
+import { FetchOrderService } from "../services/OrderItemService";
 
 @customElement("shopping-cart")
 export class ShoppingCart extends LitElement {
     @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process
+    @property({ type: Array }) private items: any[] = [];
+
 
     public static styles = css`
     .container {
@@ -97,10 +100,10 @@ export class ShoppingCart extends LitElement {
         margin-bottom: 30px;
     }
 `;
-    private items = [
-        { id: 1, name: "Game [Zelda: BOTW]", quantity: 1, price: 60.00 },
-        { id: 2, name: "Merch [Cup]", quantity: 2, price: 40.00 }
-    ];
+   // private items = [
+    //    { id: 1, name: "Game [Zelda: BOTW]", quantity: 1, price: 60.00 },
+      //  { id: 2, name: "Merch [Cup]", quantity: 2, price: 40.00 }
+  //  ];
 
     private shipmentCost = 0.00;
     private discount = 0.00;
@@ -120,7 +123,29 @@ export class ShoppingCart extends LitElement {
     private previousStep(): void {
         if (this.currentStep > 1) this.currentStep--;
     }
+      
+    public async connectedCallback(): Promise<void> {
+        super.connectedCallback();
+        try {
+            await this.fetchCartItems(); // Await the fetch call
+        } catch (error) {
+            console.error("Error fetching cart items:", error);
+        }
+    }
+  
+    private fetchService: FetchOrderService = new FetchOrderService();
 
+    // Fetch cart items from the server
+    private async fetchCartItems(): Promise<void> {
+        try {
+            const fetchedItems: any = await this.fetchService.fetchCartItems(); // Gebruik de service om items op te halen
+            this.items = fetchedItems; // Wijs de opgehaalde items toe
+            this.requestUpdate(); // Update de weergave
+        } catch (error) {
+            console.error("Error fetching cart items:", error);
+        }
+
+    }
     public render(): TemplateResult {
         return html`
             <div class="container">
@@ -152,13 +177,7 @@ export class ShoppingCart extends LitElement {
                             ${this.items.map(item => html`
                                 <tr>
                                     <td>${item.name}</td>
-                                    <td>
-                                        <select @change="${(e: Event): void => this.handleQuantityChange(e, item.id)}">
-                                            ${[1, 2, 3, 4, 5].map(qty => html`
-                                                <option value="${qty}" ?selected="${qty === item.quantity}">${qty}x</option>
-                                            `)}
-                                        </select>
-                                    </td>
+                                    <td>${item.quantity}x</td>
                                     <td>€${(item.price * item.quantity).toFixed(2)}</td>
                                     <td>
                                         <button class="remove-btn" @click="${(): any => this.removeItem(item.id)}">Remove</button>

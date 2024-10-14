@@ -98,32 +98,41 @@ export async function removeOrderItemToCart(orderItemId: number): Promise<Respon
         console.error("Error in removeOrderItemToCart:", error);
         return undefined;
     }
-}
-  export async function fetchCartItems(): Promise<void> {
-    try {
-        const response:any = await fetch(`${viteConfiguration.API_URL}api/cart`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                // Add authentication headers here if required (e.g., JWT token)
+}export class FetchOrderService {
+    private _tokenService: TokenService = new TokenService();
+
+    /**
+     * Fetches cart items from the server.
+     * 
+     * @returns {Promise<CartItem[]>} - A promise that resolves to an array of cart items.
+     */
+    public async fetchCartItems(): Promise<CartItem[]> { // Vervang 'CartItem' door de juiste type definitie
+        const authToken: string | undefined = this._tokenService.getToken(); // Verkrijg de token via de TokenService
+
+        try {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}api/cart`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}` // Gebruik de token van de TokenService
+                }
+            });
+
+            if (!response.ok) {
+                console.error("Failed to fetch cart items");
+                return []; // Return an empty array if the response is not OK
             }
-        });
 
-        if (!response.ok) {
-            console.error("Failed to fetch cart items");
-            return;
+            const cartItems: CartItem[] = await response.json(); // Vervang 'any' door 'CartItem'
+            return cartItems; // Return the fetched cart items
+
+        } catch (error) {
+            console.error("Error fetching cart items:", error);
+            return []; // Return an empty array if an error occurs
         }
-
-        const cartItems:any = await response.json();
-
-        // Update the items array with the fetched cart items
-        this.items = cartItems;
-        this.requestUpdate(); // Trigger a re-render
-
-    } catch (error) {
-        console.error("Error fetching cart items:", error);
     }
 }
+
 
 /**
  * Handles merch item related functionality

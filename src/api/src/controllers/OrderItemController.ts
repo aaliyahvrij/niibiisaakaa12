@@ -190,46 +190,49 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
             }
         }
 
-     /**
-     * 
-     *
-     * @param _req {Request} - The request object (not used here).
-     * @param res {Response} - The response object used to send data back.
-     * @returns {Promise<void>}
 
-     */
-        public async getCartItem(req: Request, res: Response): Promise<void> {
-            const userId: number = req.user!.id; 
-        
-            try {
-                const connection: any = await getConnection(); 
-        
 
-                const cartItems:any = await queryDatabase(
-                    connection,
-                    `SELECT oi.*, i.name, i.thumbnail_url, i.price 
-                     FROM order_item oi
-                     JOIN item i ON oi.item_id = i.item_id
-                     JOIN \`order\` o ON oi.order_id = o.order_id
-                     WHERE o.user_id = ?`,
-                    [userId] 
-                );
         
-                connection.release(); 
-        
+/**
+ * 
+ *
+ * @param _req {Request} - The request object.
+ * @param res {Response} - The response object used to send data back.
+ * @returns {Promise<void>}
+ */
+public async getCartItem(req: Request, res: Response): Promise<void> {
+    try {
+        const userId: number = req.user!.id;
 
-                if (cartItems.length === 0) {
-                    res.status(200).json({ message: "cart is empty" });
-                    return;
-                }
-        
-                // Verstuur de winkelwagen items terug als JSON
-                res.status(200).json(cartItems);
-            } catch (error) {
-                console.error("error fetching cart:", error);
-                res.status(500).json({ message: "error with fetching cart." });
-            }
+        if (!userId) {
+            res.status(400).json({ error: "User ID is required." });
+            return; // Ensure this doesn't return a value
         }
+
+        const connection: any = await getConnection();
+        const cartItems: any = await queryDatabase(
+            connection,
+            `SELECT oi.*, i.name, i.thumbnail_url, i.price 
+             FROM order_item oi
+             JOIN item i ON oi.item_id = i.item_id
+             JOIN \`order\` o ON oi.order_id = o.order_id
+             WHERE o.user_id = ?`,
+            [userId]
+        );
+
+        connection.release();
+
+        if (cartItems.length === 0) {
+            res.status(200).json({ message: "Cart is empty" });
+            return; // Same here
+        }
+
+        res.status(200).json(cartItems); // Send the response
+    } catch (error) {
+        console.error("Error fetching cart:", error);
+        res.status(500).json({ message: "Error fetching cart." });
+    }
+}
 
     /**
      * removes an order item to the shopping cart for a user.
