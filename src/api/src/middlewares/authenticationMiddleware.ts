@@ -8,7 +8,7 @@ export async function handleTokenBasedAuthentication(
     res: Response,
     next: NextFunction
 ): Promise<void> {
-    const authenticationToken: string | undefined = req.headers["authorization"]?.split(' ')[1];
+    const authenticationToken: string | undefined = req.headers["authorization"]?.split(" ")[1];
 
     if (!authenticationToken) {
         res.status(401).json({ message: "Unauthorized: No token provided" });
@@ -20,7 +20,7 @@ export async function handleTokenBasedAuthentication(
     try {
         jwtToken = jwt.verify(
             authenticationToken,
-            process.env.JWT_SECRET_KEY as string
+            process.env.JWT_SECRET_KEY
         ) as { user_id: number }; // Verifieer en zorg dat het de user_id bevat
     } catch (err) {
         res.status(401).json({ message: "Unauthorized: Invalid token" });
@@ -34,13 +34,13 @@ export async function handleTokenBasedAuthentication(
 
     // Zoek de gebruiker op basis van user_id
     try {
-        const connection = await getConnection();
-        const users = await queryDatabase<UserData[]>(
+        const connection: any = await getConnection();
+        const users: UserData[] = await queryDatabase<UserData[]>(
             connection,
             "SELECT * FROM user WHERE user_id = ?",
             jwtToken.user_id // Let op dat je user_id gebruikt
         );
-        const user = users[0];
+        const user: UserData = users[0];
 
         if (!user) {
             res.status(401).json({ message: "Unauthorized: User not found" });

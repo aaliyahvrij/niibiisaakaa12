@@ -16,24 +16,25 @@ export class OrderItemController {
 
     public async getAllItems(_: Request, res: Response): Promise<void> {
         let connection: any = null;
-
+    
         try {
             connection = await getConnection();
-
-            const query: string = "SELECT * FROM item";
-
-            const orderItems: ResultSetHeader = await queryDatabase(connection, query);
-
-            res.status(200).json(orderItems); // "ok" status
+            const query: string = "SELECT item_id, name, thumbnail_url, description, price, type FROM item";
+            const orderItems: OrderItem[] = await queryDatabase<OrderItem[]>(connection, query);
+            
+            console.log("Fetched order items:", orderItems); // Controleer de URLs hier
+            res.status(200).json(orderItems);
         } catch (error) {
             console.error("Error fetching order items:", error);
-            res.status(500).json({ message: "An error occurred while fetching orderItems" }); // "internal server error" status code
+            res.status(500).json({ message: "An error occurred while fetching orderItems" });
         } finally {
             if (connection) {
                 await connection.release();
             }
         }
     }
+    
+    
 
     /**
      * Fetches all products from the database to display on the merch page.

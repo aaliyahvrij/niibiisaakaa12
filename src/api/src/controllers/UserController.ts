@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await */
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { getConnection, queryDatabase } from "../services/databaseService"; 
@@ -46,10 +47,10 @@ export class UserController {
 
 
         try {
-            const connection = await getConnection();
+            const connection: any = await getConnection();
     
             // Controleer of de gebruiker al bestaat
-            const existingUser = await queryDatabase<UserData[]>(
+            const existingUser: UserData[] = await queryDatabase<UserData[]>(
                 connection,
                 "SELECT * FROM user WHERE email = ?",
                 formModel.email
@@ -67,11 +68,11 @@ export class UserController {
                 formModel.email,
                 formModel.password,  // Geen hashing, gewoon opslaan
                 formModel.username,
-                formModel.street || '',
-                formModel.housenumber || '',
-                formModel.country || '',
+                formModel.street || "",
+                formModel.housenumber || "",
+                formModel.country || "",
                 formModel.birthday,
-                formModel.gender || ''
+                formModel.gender || ""
             );
     
             // Geef een succesvolle registratieboodschap terug
@@ -94,14 +95,14 @@ export class UserController {
     public async login(req: Request, res: Response): Promise<void> {
         const formModel: UserLoginFormModel = req.body as UserLoginFormModel;
     
-        const connection = await getConnection();
-        const users = await queryDatabase<UserData[]>(
+        const connection: any = await getConnection();
+        const users: UserData[] = await queryDatabase<UserData[]>(
             connection,
             "SELECT * FROM user WHERE email = ?",
             formModel.email
         );
     
-        const user = users[0];
+        const user: UserData = users[0];
     
         if (!user) {
             res.status(400).json({ message: "Incorrect password or email" });
@@ -109,9 +110,10 @@ export class UserController {
         }
     
         // Voeg het user_id toe aan de payload van het JWT-token
+        // eslint-disable-next-line @typescript-eslint/typedef
         const payload = { user_id: user.user_id }; // Let op: 'user_id' moet overeenkomen met je databasekolom
     
-        const token = jwt.sign(payload, process.env.JWT_SECRET_KEY as string, { expiresIn: "1h" });
+        const token: string = jwt.sign(payload, process.env.JWT_SECRET_KEY , { expiresIn: "1h" });
     
         res.json({ token });
     }
@@ -141,6 +143,7 @@ export class UserController {
      * @param req Request object
      * @param res Response object
      */
+    // eslint-disable-next-line @typescript-eslint/require-await
     public async hello(req: Request, res: Response): Promise<void> {
         try {
             const userData: UserData = req.user!;
@@ -151,8 +154,9 @@ export class UserController {
             }
     
             const cartItemNames: string[] = userData.cart.map(
-                (e) => orderItems.find((f) => f.id === e.id)?.name || "Unknown item"
+                (e) => orderItems.find((f) => f.id === String(e.id))?.name || "Unknown item"
             );
+            
     
             const response: UserHelloResponse = {
                 email: userData.email,
@@ -201,20 +205,21 @@ export class UserController {
  public async getUserInfo(req: Request, res: Response): Promise<void> {
     try {
         // Verkrijg de gebruiker ID uit het request (wordt toegevoegd door de authenticatiemiddleware)
-        const userId = req.user!.user_id; // req.user moet al zijn ingesteld door de middleware
+        const userId: number = req.user!.user_id; // req.user moet al zijn ingesteld door de middleware
 
         // Maak verbinding met de database
-        const connection = await getConnection();
+        const connection: any = await getConnection();
 
         // Voer een query uit om de gebruikersinformatie op te halen
-        const users = await queryDatabase<UserData[]>(
+        const users: UserData[] = await queryDatabase<UserData[]>(
             connection,
             "SELECT email, username, street, houseNumber, country, dateofBirth, gender FROM user WHERE user_id = ?",
             userId
         );
 
         // Controleer of de gebruiker is gevonden
-        const user = users[0];
+        // eslint-disable-next-line @typescript-eslint/typedef
+        const user= users[0];
         if (!user) {
             res.status(404).json({ message: "User not found" });
             return;
@@ -225,7 +230,7 @@ export class UserController {
             email: user.email,
             username: user.username,  // Zorg dat username wordt teruggegeven
             street: user.street,
-            housenumber: user.houseNumber,
+            housenumber: user.housenumber,
             country: user.country,
             birthday: user.dateofBirth,
             gender: user.gender,
@@ -245,47 +250,44 @@ export class UserController {
  */
 public async updateUserInfo(req: Request, res: Response): Promise<void> {
     try {
-        const userId = req.user!.user_id; // Verkrijg de gebruiker ID uit de request
-        const updateData = req.body; // Verkrijg de updategegevens uit de request body
+        const userId: number = req.user!.user_id;
+        const updateData: Partial<UserData> = req.body as Partial<UserData>;
 
-        // Hier kun je validatie toevoegen voor de updateData
+        const connection: any = await getConnection();
 
-        const connection = await getConnection();
-
-        // Bouw de update query dynamisch op basis van de velden die zijn verstrekt
-        const fieldsToUpdate = [];
-        const values = [];
+        const fieldsToUpdate: string[] = [];
+        const values: (string | number | Date)[] = [];
 
         if (updateData.name) {
-            fieldsToUpdate.push('username = ?');
+            fieldsToUpdate.push("username = ?");
             values.push(updateData.name);
         }
         if (updateData.email) {
-            fieldsToUpdate.push('email = ?');
+            fieldsToUpdate.push("email = ?");
             values.push(updateData.email);
         }
         if (updateData.password) {
-            fieldsToUpdate.push('password = ?');
+            fieldsToUpdate.push("password = ?");
             values.push(updateData.password);
         }
         if (updateData.street) {
-            fieldsToUpdate.push('street = ?');
+            fieldsToUpdate.push("street = ?");
             values.push(updateData.street);
         }
         if (updateData.housenumber) {
-            fieldsToUpdate.push('houseNumber = ?');
+            fieldsToUpdate.push("houseNumber = ?");
             values.push(updateData.housenumber);
         }
         if (updateData.country) {
-            fieldsToUpdate.push('country = ?');
+            fieldsToUpdate.push("country = ?");
             values.push(updateData.country);
         }
         if (updateData.birthday) {
-            fieldsToUpdate.push('dateofBirth = ?');
+            fieldsToUpdate.push("dateofBirth = ?");
             values.push(updateData.birthday);
         }
         if (updateData.gender) {
-            fieldsToUpdate.push('gender = ?');
+            fieldsToUpdate.push("gender = ?");
             values.push(updateData.gender);
         }
 
@@ -294,9 +296,9 @@ public async updateUserInfo(req: Request, res: Response): Promise<void> {
             return;
         }
 
-        values.push(userId); // Voeg userId toe aan het einde voor de WHERE clausule
+        values.push(userId);
 
-        const query = `UPDATE user SET ${fieldsToUpdate.join(', ')} WHERE user_id = ?`;
+        const query: string = `UPDATE user SET ${fieldsToUpdate.join(", ")} WHERE user_id = ?`;
 
         await queryDatabase(connection, query, ...values);
 

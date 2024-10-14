@@ -6,4 +6,5 @@ export interface OrderItem {
     price: number;
     imageURLs: string[];
     type: string;
+    thumbnail_url: string; // Voeg deze regel toe voor de thumbnail
 }

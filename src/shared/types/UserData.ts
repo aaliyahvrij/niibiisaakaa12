@@ -12,10 +12,12 @@ export type UserData = {
     dateofBirth: any;
     user_id: number;
     Username: string;
+    name?: string;
+    username: string;
     email: string;
     password: string;
     street: string;
-    birthday: Date;
+    birthday?: Date;
     housenumber: string;
     country: string;
     orders?: Order[];

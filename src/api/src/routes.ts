@@ -55,9 +55,6 @@ router.put(
     asyncHandler(async (req, res) => orderItemController.updateShoppingCart(req, res))
 );
 
-// NOTE: Everything after this point only works with a valid JWT token!
-router.use(handleTokenBasedAuthentication);
-
 //NOTE: removeOrderToCart
 router.delete(
     "/cart/remove",
