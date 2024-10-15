@@ -42,7 +42,8 @@
         "mime": "^4.0.4",
         "mysql2": "^3.11.3",
         "packages": "^0.0.8",
-        "path-scurry": "^2.0.0"
+        "path-scurry": "^2.0.0",
+        "xmldom": "^0.6.0"
     },
     "resolutions": {
         "debug": "^4.3.2"

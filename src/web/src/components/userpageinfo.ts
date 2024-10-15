@@ -201,7 +201,7 @@ body {
         <form class="form" @submit=${this._submitForm}>
             <div>
                 <label for="name">Username:</label>
-                <input type="text" id="name" .value=${this._userData.username || ""} />
+                <input type="text" id="name" .value=${this._userData.Username || ""} />
             </div>
 
             <div>

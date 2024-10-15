@@ -228,7 +228,7 @@ export class UserController {
         // Stuur de gegevens terug, zonder het wachtwoord of andere gevoelige informatie
         res.json({
             email: user.email,
-            username: user.username,  // Zorg dat username wordt teruggegeven
+            username: user.Username,  // Zorg dat username wordt teruggegeven
             street: user.street,
             housenumber: user.housenumber,
             country: user.country,

@@ -12,7 +12,7 @@ export const users: UserData[] = [
     {
         id: 1,
         email: "test@test.nl",
-        username: "test",
+        Username: "test",
         password: "$2b$10$GCObbpQrqu1kuaKex6aW8e4SnmC6w8ykffdvLStHNCFq8QECGMzBW",
         gender: undefined,
         dateofBirth: undefined,
