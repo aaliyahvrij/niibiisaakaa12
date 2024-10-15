@@ -196,7 +196,6 @@ export class UserController {
      * @param res Response object
      */
     public async getUserInfo(req: Request, res: Response): Promise<void> {
-
         try {
             // Verkrijg de gebruiker ID uit het request (wordt toegevoegd door de authenticatiemiddleware)
             const userId: number = req.user!.user_id; // req.user moet al zijn ingesteld door de middleware
