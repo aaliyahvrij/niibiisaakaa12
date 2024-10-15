@@ -8,6 +8,7 @@ import { GameItemService } from "../services/GameItemService";
 export class gamePage extends LitElement {
   @state() private games: GameItem[] = [];
   @state() private priceValue: number = 0;
+  @state() private showNoGamesMessage: boolean = false;
   @state() private countMap: Map<number, number> = new Map();
   @state() private searchQuery: string = ""; 
  private gameItemService: GameItemService = new GameItemService();
@@ -323,14 +324,20 @@ private handleSearchInput(event: Event): void {
 // This function searches for games based on any part of the name
 private searchGames(): void {
   if (this.searchQuery === "") {
-      // If the search query is empty, show all games
-      void this.fetchGames("all");
+    // If the search query is empty, fetch all games and hide the "No games found" message
+    void this.fetchGames("all");
+    this.showNoGamesMessage = false; // Ensure the message is hidden when showing all games
   } else {
-      this.games = this.games.filter(game =>
-          game.name.toLowerCase().includes(this.searchQuery) // Search for query in any part of the game name
-      );
+    // Filter the games based on the search query
+    this.games = this.games.filter(game =>
+      game.name.toLowerCase().includes(this.searchQuery)
+    );
+
+    // Show the "No games found" message if the filtered array is empty
+    this.showNoGamesMessage = this.games.length === 0;
   }
 }
+
 
 
 public render(): TemplateResult {
@@ -394,34 +401,35 @@ public render(): TemplateResult {
         </div>
       </div>
 
-      <div class="game-grid">
-      ${this.games.map((game) => {
-        const count: number = this.countMap.get(game.item_id) || 0;
-        return html`
-          <li key=${game.item_id}>
-            <img src="${game.thumbnail_url}" alt="${game.name}" />
-            <h2>${game.name}</h2>
-            <p>${this.truncateDescription(game.description, 2)}</p>
-            <button class="infoButton">More info</button>
+      <!-- Game grid and "No games found" message -->
+    <div class="game-grid">
+      ${this.showNoGamesMessage 
+        ? html`<p>No games found.</p>` 
+        : this.games.map((game) => {
+          const count: number = this.countMap.get(game.item_id) || 0;
+          return html`
+            <li key=${game.item_id}>
+              <img src="${game.thumbnail_url}" alt="${game.name}" />
+              <h2>${game.name}</h2>
+              <p>${this.truncateDescription(game.description, 2)}</p>
+              <button class="infoButton">More info</button>
 
-            <div class="price">
-              <p>€${game.price}</p>
-              ${count > 0
-                ? html`
-                  <div class="counter">
-                    <button @click="${(): void => this.decrementItem(game)}">-</button>
-                    <button class="countButton">Confirm ${count}</button>
-                    <button @click="${(): void => this.incrementItem(game)}">+</button>
-                  </div>
-                `
-                : html`<button class="add-to-cart" @click="${(): void => this.addToCart(game)}">Add to Cart</button>`}
-            </div>
-          </li>
-        `;
-      })}
+              <div class="price">
+                <p>€${game.price}</p>
+                ${count > 0
+                  ? html`
+                    <div class="counter">
+                      <button @click="${(): void => this.decrementItem(game)}">-</button>
+                      <button class="countButton">Confirm ${count}</button>
+                      <button @click="${(): void => this.incrementItem(game)}">+</button>
+                    </div>
+                  `
+                  : html`<button class="add-to-cart" @click="${(): void => this.addToCart(game)}">Add to Cart</button>`}
+              </div>
+            </li>
+          `;
+        })}
     </div>
-    `;
+  `;
 }
 }
-
-
