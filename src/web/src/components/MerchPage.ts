@@ -155,6 +155,11 @@ export class MerchPage extends LitElement {
             width: 50%;
             background-color: #ecae20;
         }
+
+        .price button:hover {
+            background-color: #c2901f;
+        }
+
         .counter {
             display: flex;
             align-items: center;
