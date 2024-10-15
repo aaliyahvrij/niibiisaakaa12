@@ -226,6 +226,7 @@ export class MerchPage extends LitElement {
         }
 
         return html`
+
             <div class="merch-item">
                 <h2>${merchItem.name}</h2>
                 <p>${merchItem.description}</p>

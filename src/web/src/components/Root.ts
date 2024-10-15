@@ -195,6 +195,14 @@ export class Root extends LitElement {
             background-color: #d4981e; /* Donkerdere kleur bij klikken */
         }
 
+        .search-bar {
+            width: 300px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
         nav .logo img {
             width: 60px; /* Aanpassen naar een betere grootte */
             height: auto;
@@ -605,6 +613,9 @@ export class Root extends LitElement {
 
                         ${this.renderLoginInNav()} ${this.renderRegisterInNav()}
                         ${this.renderCartInNav()}${this.renderMerchInNav()}${this.renderGameInNav()}
+                        ${this._currentPage === RouterPage.Game || this._currentPage === RouterPage.Merch
+                            ? html`${this.renderSearchInNav()}`
+                            : nothing}
 
                         <div class="nav-right">${this.renderLogoutInNav()}</div>
                     </nav>
@@ -1062,6 +1073,13 @@ export class Root extends LitElement {
         </div> `;
     }
 
+    private renderSearchInNav(): TemplateResult {
+        if (!this._isLoggedIn) {
+            return html``;
+        }
+        return html` <input type="text" placeholder="Search" class="search-bar" /> `;
+    }
+
     /**
      * Renders the logout button in the navigation
      */
@@ -1071,6 +1089,7 @@ export class Root extends LitElement {
         }
 
         return html`
+            <div class="cart-icon">🛒</div>
             <div @click=${this.clickLogoutButton}>
                 <button>Logout</button>
             </div>
