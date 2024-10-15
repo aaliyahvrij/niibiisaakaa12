@@ -6,6 +6,7 @@ import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 //import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { Item } from "@shared/types";
+import { MerchPage } from "./MerchPage";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
@@ -1073,11 +1074,26 @@ export class Root extends LitElement {
         </div> `;
     }
 
+    private getMerchPageInstance(): MerchPage | null {
+        const merchPageElement: MerchPage = this.shadowRoot?.querySelector("merch-page") as MerchPage;
+        return merchPageElement || null;
+    }
+
     private renderSearchInNav(): TemplateResult {
-        if (!this._isLoggedIn) {
-            return html``;
+        let handleSearchInput: any;
+
+        if (this._currentPage === RouterPage.Merch) {
+            const merchPageInstance: MerchPage | null = this.getMerchPageInstance();
+            if (merchPageInstance) {
+                handleSearchInput = merchPageInstance.handleSearchInputMerch.bind(merchPageInstance);
+            }
         }
-        return html` <input type="text" placeholder="Search" class="search-bar" /> `;
+
+        return html`
+            <div class="search-bar">
+                <input type="text" placeholder="Search..." @input="${handleSearchInput}" />
+            </div>
+        `;
     }
 
     /**

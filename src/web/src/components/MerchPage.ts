@@ -130,6 +130,9 @@ export class MerchPage extends LitElement {
     // @ts-expect-error
     private _isLoading: boolean = true;
 
+    @state()
+    private searchQuery: string = "";
+
     private countMap: Map<number, number> = new Map();
 
     private _merchItemService: MerchItemService = new MerchItemService();
@@ -190,6 +193,25 @@ export class MerchPage extends LitElement {
 
         console.log("Retrieved Merch Items:", result); // Log the retrieved items
         this._merchItems = result;
+    }
+
+    public handleSearchInputMerch(event: Event): void {
+        const target: HTMLInputElement = event.target as HTMLInputElement;
+        this.searchQuery = target.value.toLowerCase(); // Store the search query in lowercase
+        this.searchMerch(); // Call the function to search Merch
+    }
+
+    // This function searches for games based on any part of the name
+    public searchMerch(): void {
+        if (this.searchQuery === "") {
+            // If the search query is empty, fetch all games and hide the "No games found" message
+            void this.getMerchItems();
+        } else {
+            // Filter the games based on the search query
+            this._merchItems = this._merchItems.filter((merch) =>
+                merch.name.toLowerCase().includes(this.searchQuery)
+            );
+        }
     }
 
     private renderMerchItem(merchItem: MerchItem): TemplateResult {
