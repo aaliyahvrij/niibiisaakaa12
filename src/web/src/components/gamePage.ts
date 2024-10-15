@@ -9,6 +9,7 @@ export class gamePage extends LitElement {
   @state() private games: GameItem[] = [];
   @state() private priceValue: number = 0;
   @state() private countMap: Map<number, number> = new Map();
+  @state() private searchQuery: string = ""; 
  private gameItemService: GameItemService = new GameItemService();
 
     public static styles = css`
@@ -222,6 +223,7 @@ nav a {
 }
 
 
+
 `;
 
 private addToCart(game: GameItem): void {
@@ -306,6 +308,28 @@ private handlePriceChange(event: Event): void {
 // Function to filter games based on selected price
 private filterGames(): void {
   this.games = this.games.filter((game) => Number(game.price) <= this.priceValue);
+
+
+}
+
+
+// Capture user input and update the search query
+private handleSearchInput(event: Event): void {
+  const target: HTMLInputElement = event.target as HTMLInputElement;
+  this.searchQuery = target.value.toLowerCase(); // Store the search query in lowercase
+  this.searchGames(); // Call the function to search games
+}
+
+// This function searches for games based on any part of the name
+private searchGames(): void {
+  if (this.searchQuery === "") {
+      // If the search query is empty, show all games
+      void this.fetchGames("all");
+  } else {
+      this.games = this.games.filter(game =>
+          game.name.toLowerCase().includes(this.searchQuery) // Search for query in any part of the game name
+      );
+  }
 }
 
 
@@ -316,7 +340,12 @@ public render(): TemplateResult {
     <div class="logo">
       < <img src="/assets/img/logo.png" alt="Logo"/>
     </div>
-    <input type="text" placeholder="Search" class="search-bar">
+    <input
+            type="text"
+            placeholder="Search"
+            class="search-bar"
+            @input="${this.handleSearchInput}" 
+        >
     <nav>
           <a href="#">Games</a>
           <a href="#">Merchandise</a>
