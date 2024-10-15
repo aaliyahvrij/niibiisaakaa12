@@ -8,6 +8,7 @@ import { UserService } from "../services/UserService";
 @customElement("merch-page")
 export class MerchPage extends LitElement {
     public static styles = css`
+        /* General Page Layout */
         header {
             background-color: #fbfbfa;
             padding: 10px;
@@ -35,63 +36,125 @@ export class MerchPage extends LitElement {
             cursor: pointer;
         }
 
-        .merch-container {
-            display: flex;
-        }
-
+        /* Grid Layout for Merch Items */
         .merch-items {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 columns per row */
+            gap: 20px;
+            padding: 20px;
         }
 
+        /* Individual Merch Item Styling */
         .merch-item {
-            background-color: lightgrey;
-            padding: 20px;
-            margin: 10px;
-            width: 250px;
-            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            width: 100%;
+            max-width: 250px;
             text-align: center;
-            color: white;
-            align-items: stretch;
+        }
+
+        .merch-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .merch-item img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
         }
 
         .merch-item h2 {
-            font-size: 1.5em;
-            margin-bottom: 10px;
-            color: #1e1e1e;
+            font-size: 18px;
+            color: #333;
+            margin: 10px 0 5px;
+            text-align: center;
         }
 
         .merch-item p {
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            height: auto;
-            max-height: calc(1.2em * 3);
-            color: #1e1e1e;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
         }
 
+        .merch-item .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2a377b;
+            margin-top: 10px;
+        }
+
+        /* Button styling for adding to cart */
         .merch-item button {
-            margin: 20px 10px 30px;
-            width: 90%;
-            padding: 10px;
-            background-color: #303655;
+            padding: 10px 15px;
+            background-color: #2a377b;
             color: white;
             border: none;
             border-radius: 5px;
             cursor: pointer;
-            transition: background-color 0.3s ease;
+            margin-top: 10px;
+            transition: background-color 0.3s;
         }
 
-        .merch-item p:last-of-type {
-            font-size: 1.2em;
-            font-weight: bold;
-            margin-top: 15px;
+        .merch-item button:hover {
+            background-color: #1f2c5d;
         }
 
+        /* Responsive Grid Adjustments */
+        @media (max-width: 1024px) {
+            .merch-items {
+                grid-template-columns: repeat(2, 1fr); /* 2 columns on medium screens */
+            }
+        }
+
+        @media (max-width: 600px) {
+            .merch-items {
+                grid-template-columns: repeat(1, 1fr); /* 1 column on small screens */
+            }
+        }
+
+        /* Body and Main Styling */
+        html,
+        body {
+            height: 100%; /* Ensure html and body take up full viewport height */
+        }
+
+        * {
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            min-height: calc(100vh - 100px); /* Account for header and footer */
+        }
+
+        .price {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+            align-items: baseline;
+            color: #1e1e1e;
+        }
+
+        .price button {
+            width: 50%;
+            background-color: #ecae20;
+        }
         .counter {
             display: flex;
             align-items: center;
@@ -101,21 +164,7 @@ export class MerchPage extends LitElement {
         .countButton {
             display: flex;
             align-content: start;
-        }
-
-        .price {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            justify-content: flex-start;
-            align-items: baseline;
-            color: #1e1e1e;
-        }
-
-        .price button {
-            width: 50%;
-            background-color: #ecae20;
-            text-align: center;
+            justify-content: center;
         }
     `;
 
