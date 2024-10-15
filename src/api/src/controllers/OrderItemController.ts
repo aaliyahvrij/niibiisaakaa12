@@ -151,31 +151,50 @@ export class OrderItemController {
         }
     }
 
-    // public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
-    //     const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
-    //     const userId: number = req.user!.user_id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
-    //     console.log(userId);
-    //     try {
-    //         const connection: any = await getConnection(); // Gets a connection to the database.
+ /**
+     * 
+     *
+     * @param _req {Request} - The request object (not used here).
+     * @param res {Response} - The response object used to send data back.
+     * @returns {Promise<void>}
 
-    //         // Executes an SQL query to insert the new order item into the 'order_item' table.
-    //         // It links the order item with the orderitemid, using 'itemid' and the 'quantity' to insert.
-    //         await queryDatabase(
-    //             connection,
-    //             "INSERT INTO order_item (order_item_id, item_id, quantity) VALUES (?, ?, ?)",
-    //             [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
-    //         );
+     */
+ public async getCartItem(req: Request, res: Response): Promise<void> {
+    const userId: number | undefined = req.user?.user_id;
+    console.log(userId);
 
-    //         connection.release(); // Releases the database connection after the query has been executed.
-    //         res.status(200).json({ message: "Item successfully added to cart" }); // Sends a success message back to the client.
-    //     } catch (error) {
-    //         // If an error occurs during the process, it catches the error, logs it to the console,
-    //         // and sends a 500 HTTP response indicating that adding the item to the cart failed.
-    //         console.error("Error adding item to cart:", error);
-    //         res.status(500).json({ message: "Failed to add item to cart" });
-    //     }
-    // }
+    try {
+        const connection: any = await getConnection(); 
 
+
+        const cartItems:any = await queryDatabase(
+            connection,
+            `SELECT oi.*, i.name, i.thumbnail_url, i.price 
+             FROM order_item oi
+             JOIN item i ON oi.item_id = i.item_id
+             JOIN \`order\` o ON oi.order_id = o.order_id
+             WHERE o.user_id = ?`,
+            [userId] 
+        );
+
+        connection.release(); 
+
+
+        if (cartItems.length === 0) {
+            res.status(200).json({ message: "cart is empty" });
+            return;
+        }
+
+        
+        res.status(200).json(cartItems);
+    } catch (error) {
+        console.error("error fetching cart:", error);
+        res.status(500).json({ message: "error with fetching cart." });
+    }
+}
+
+
+    
     /**
      * removes an order item to the shopping cart for a user.
      *

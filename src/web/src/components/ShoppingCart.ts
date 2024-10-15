@@ -110,8 +110,10 @@ export class ShoppingCart extends LitElement {
     private vatPercentage = 21;
 
     private get totalAmount(): number {
-        const subtotal:any = this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
-        const vat:any = subtotal * (this.vatPercentage / 100);
+        const subtotal: number = Array.isArray(this.items) 
+            ? this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
+            : 0;
+        const vat: number = subtotal * (this.vatPercentage / 100);
         return subtotal + vat - this.discount;
     }
 
@@ -138,13 +140,12 @@ export class ShoppingCart extends LitElement {
     // Fetch cart items from the server
     private async fetchCartItems(): Promise<void> {
         try {
-            const fetchedItems: any = await this.fetchService.fetchCartItems(); // Gebruik de service om items op te halen
-            this.items = fetchedItems; // Wijs de opgehaalde items toe
-            this.requestUpdate(); // Update de weergave
+            const fetchedItems: any = await this.fetchService.fetchCartItems();
+            this.items = Array.isArray(fetchedItems) ? fetchedItems : []; // Maak er een lege array van als het geen array is
+            this.requestUpdate();
         } catch (error) {
             console.error("Error fetching cart items:", error);
         }
-
     }
     public render(): TemplateResult {
         return html`
@@ -174,8 +175,15 @@ export class ShoppingCart extends LitElement {
                             </tr>
                         </thead>
                         <tbody>
-                            ${this.items.map(item => html`
+                            ${Array.isArray(this.items) ? this.items.map(item => html`
                                 <tr>
+                                    <td>
+                                        <select @change="${(e: Event): void => this.handleQuantityChange(e, item.id)}">
+                                            ${[1, 2, 3, 4, 5].map(qty => html`
+                                                <option value="${qty}" ?selected="${qty === item.quantity}">${qty}x</option>
+                                            `)}
+                                        </select>
+                                    </td>
                                     <td>${item.name}</td>
                                     <td>${item.quantity}x</td>
                                     <td>€${(item.price * item.quantity).toFixed(2)}</td>
@@ -183,7 +191,7 @@ export class ShoppingCart extends LitElement {
                                         <button class="remove-btn" @click="${(): any => this.removeItem(item.id)}">Remove</button>
                                     </td>
                                 </tr>
-                            `)}
+                            `) : html`<tr><td colspan="4">No items in cart</td></tr>`}
                         </tbody>
                     </table>
                 </div>
