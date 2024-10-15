@@ -2,11 +2,11 @@ import { OrderItem, CartItem } from "@shared/types";
 import { MerchItem } from "@shared/types/MerchItem";
 import { TokenService } from "./TokenService";
 
+const tokenService: TokenService = new TokenService();
 /**
  * Handles order item related functionality
  */
 export class OrderItemService {
-    private _tokenService: TokenService = new TokenService();
     /**
      * Get all order items
      *
@@ -33,7 +33,7 @@ export class OrderItemService {
      */
     // Voorbeeld in OrderItemService
     public async getProductById(item_id: string): Promise<OrderItem[] | undefined> {
-        const authToken: string | undefined = this._tokenService.getToken();
+        const authToken: string | undefined = tokenService.getToken();
         const response: Response = await fetch(`http://localhost:3001/orderItemById/${item_id}`, {
             method: "GET",
             headers: {
@@ -162,7 +162,7 @@ export class CartService {
         return this._cart;
     }
 
-    public adjustItemCount(itemId: number, action: "increment" | "decrement" | "confirm"): void {
+    public adjustItemCount(itemId: number, action: "increment" | "decrement"): void {
         const existingItemIndex: number = this._cart.findIndex((item) => item.id === itemId);
         console.log(this._cart);
         if (action === "increment") {
@@ -180,5 +180,33 @@ export class CartService {
                 }
             }
         }
+    }
+}
+
+export async function addItemToCart(itemId: number, amount: number): Promise<Response | undefined> {
+    const authToken: string | undefined = tokenService.getToken(); // Get the stored token from your authentication service
+
+    try {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}cart/add`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${authToken}`,
+            },
+            body: JSON.stringify({
+                itemId: itemId,
+                amount: amount,
+            }),
+        });
+
+        if (!response.ok) {
+            console.error("Failed to add item to cart:", response);
+            return undefined;
+        }
+
+        return response;
+    } catch (error) {
+        console.error("Error in addItemToCart:", error);
+        return undefined;
     }
 }

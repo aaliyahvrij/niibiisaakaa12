@@ -1,7 +1,8 @@
 import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { MerchItem } from "../../../shared/types/MerchItem";
-import { CartService, MerchItemService } from "../services/OrderItemService";
+import { addItemToCart, CartService, MerchItemService } from "../services/OrderItemService";
+import { UserService } from "../services/UserService";
 //import { OrderItem } from "@shared/types";
 
 @customElement("merch-page")
@@ -124,15 +125,40 @@ export class MerchPage extends LitElement {
     @state()
     private _isLoggedIn: boolean = false;
 
+    @state()
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    private _isLoading: boolean = true;
+
     private countMap: Map<number, number> = new Map();
 
     private _merchItemService: MerchItemService = new MerchItemService();
     private cartService: CartService = new CartService();
+    public _userService: UserService = new UserService();
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
 
+        await this.getWelcome();
         await this.getMerchItems();
+    }
+
+    private async getWelcome(): Promise<void> {
+        this._isLoading = true; // Begin de loading state
+
+        try {
+            const result: any = await this._userService.getWelcome();
+            if (result) {
+                this._isLoggedIn = true;
+            } else {
+                this._isLoggedIn = false;
+            }
+        } catch (error) {
+            console.error("Error fetching welcome data:", error);
+            this._isLoggedIn = false;
+        }
+
+        this._isLoading = false; // Stop de loading state
     }
 
     public render(): TemplateResult {
@@ -171,13 +197,31 @@ export class MerchPage extends LitElement {
 
         if (this._isLoggedIn) {
             return html`
-                ${count > 0
-                    ? html` <div class="counter">
-                          <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
-                          <button class="countButton">Confirm ${count}</button>
-                          <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
-                      </div>`
-                    : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`}
+                 <div class="merch-item">
+                <h2>${merchItem.name}</h2>
+                <p>${merchItem.description}</p>
+                <button class="infoButton">More info</button>
+
+                <div class="price"
+                <p>€ ${merchItem.price}</p>
+
+                ${
+                    count > 0
+                        ? html` <div class="counter">
+                              <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
+                              <button
+                                  class="countButton"
+                                  @click="${(): void => this.confirmAddToCart(merchItem)}"
+                              >
+                                  Confirm ${count}
+                              </button>
+                              <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
+                          </div>`
+                        : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`
+                }
+                    </div>
+            </div>
+
             `;
         }
 
@@ -219,9 +263,29 @@ export class MerchPage extends LitElement {
         this.requestUpdate(); // Trigger re-render
     }
 
-    // private confirmOrder(merchItem: MerchItem): void {
-    //      const currentCount: number = this.countMap.get(merchItem.item_id) || 0;
+    private addOrderItemToCart(orderItemId: number, amount: number): void {
+        this.cartService.adjustItemCount(orderItemId, "increment"); // Ensure the local cart state is updated
 
-    //     //  this.cartService.
-    // }
+        // Call the service to add the item to the backend cart
+        addItemToCart(orderItemId, amount)
+            .then((response) => {
+                if (response) {
+                    this.countMap.set(orderItemId, 0); // Reset the count in the local map after confirmation
+                    this.requestUpdate(); // Trigger re-render if needed
+                    console.log("Item successfully added to the cart");
+                }
+            })
+            .catch((error) => {
+                console.error("Failed to add item to the cart:", error);
+            });
+    }
+
+    // Confirm the item in the cart and send the API request
+    private confirmAddToCart(merchItem: MerchItem): void {
+        const count: number = this.countMap.get(merchItem.item_id) || 0; // Get the current count
+        if (count > 0) {
+            // Only proceed if there are items to add
+            this.addOrderItemToCart(merchItem.item_id, count);
+        }
+    }
 }

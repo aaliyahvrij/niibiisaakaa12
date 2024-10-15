@@ -123,14 +123,14 @@ export class UserService {
      *
      * @returns Current number of order items in the cart when successful, otherwise `false`.
      */
-    public async addOrderItemToCart(id: number): Promise<number | undefined> {
+    public async addOrderItemToCart(user_id: number): Promise<number | undefined> {
         const token: string | undefined = this._tokenService.getToken();
 
         if (!token) {
             return undefined;
         }
 
-        const response: Response = await fetch(`${viteConfiguration.API_URL}users/cart/${id}`, {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}users/cart/${user_id}`, {
             method: "post",
             headers: { ...headers, authorization: token },
         });
