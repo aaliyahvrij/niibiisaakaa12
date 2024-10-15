@@ -70,8 +70,6 @@ router.delete(
     asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
 );
 
-router.get
-("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
@@ -85,6 +83,9 @@ router.post(
     "/cart/add",
     asyncHandler(async (req, res) => orderItemController.addItemToCart(req, res))
 );
+
+router.get
+("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));
 
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));

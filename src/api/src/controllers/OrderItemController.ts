@@ -163,37 +163,38 @@ export class OrderItemController {
     const userId: number | undefined = req.user?.user_id;
     console.log(userId);
 
+    if (!userId) {
+        res.status(400).json({ message: "User ID is missing in the token" });
+        return;
+    }
+
     try {
-        const connection: any = await getConnection(); 
+        const connection: any = await getConnection();
 
-
-        const cartItems:any = await queryDatabase(
+        const cartItems: any = await queryDatabase(
             connection,
-            `SELECT oi.*, i.name, i.thumbnail_url, i.price 
+            `SELECT oi.order_item_id, oi.order_id, oi.item_id, oi.quantity, 
+                    i.name, i.thumbnail_url, i.price
              FROM order_item oi
              JOIN item i ON oi.item_id = i.item_id
              JOIN \`order\` o ON oi.order_id = o.order_id
              WHERE o.user_id = ?`,
-            [userId] 
+            [userId]
         );
 
-        connection.release(); 
-
+        connection.release();
 
         if (cartItems.length === 0) {
-            res.status(200).json({ message: "cart is empty" });
+            res.status(200).json({ message: "Cart is empty" });
             return;
         }
 
-        
         res.status(200).json(cartItems);
     } catch (error) {
-        console.error("error fetching cart:", error);
-        res.status(500).json({ message: "error with fetching cart." });
+        console.error("Error fetching cart:", error);
+        res.status(500).json({ message: "Error fetching cart." });
     }
 }
-
-
     
     /**
      * removes an order item to the shopping cart for a user.
