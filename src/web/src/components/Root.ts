@@ -4,13 +4,21 @@ import { UserService } from "../services/UserService";
 import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
-import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+//import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+import { Item } from "@shared/types";
+import { MerchPage } from "./MerchPage";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
     Home = "orderItems",
+    HomePage = "Home-page",
     Login = "login",
-    Register = "register",
+    Register = "Create Account",
+    UserInfo = "usersinfo",
+    Merch = "merch",
+    ProductDetail = "Detail",
+    Cart = "Cart",
+    Game = "game",
 }
 
 /**
@@ -21,47 +29,449 @@ enum RouterPage {
 @customElement("webshop-root")
 export class Root extends LitElement {
     public static styles = css`
-        header {
-            background-color: #fbfbfa;
-            padding: 10px;
+        .order-item {
+            width: 150px;
+            background-color: blue float, left;
         }
 
-        main {
-            padding: 10px;
+        .item {
+            color: black;
+        }
+        .order-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Responsive grid */
+            gap: 20px;
+            padding: 20px;
         }
 
-        footer {
-            background-color: #ecae20;
-            padding: 10px;
+        /* Individual item styling */
+        .order-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .order-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .order-item img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .order-item h2 {
+            font-size: 18px;
+            color: #333;
+            margin: 10px 0 5px;
             text-align: center;
         }
 
+        .order-item p {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+
+        .order-item .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2a377b;
+            margin-top: 10px;
+        }
+
+        /* Button styling for adding to cart */
+        .order-item button {
+            padding: 10px 15px;
+            background-color: #2a377b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .order-item button:hover {
+            background-color: #1f2c5d;
+        }
+
+        .homeButton {
+            width: 150px; /* Set a fixed width */
+            height: 24px;
+            background-color: #ecae20;
+        }
+
+        html,
+        body {
+            height: 100%; /* Zorg ervoor dat html en body 100% van de viewport hoogte zijn */
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            flex-direction: column; /* Plaatst elementen in kolommen */
+            min-height: 100vh; /* Zorgt ervoor dat de body minimaal 100% van de hoogte van de viewport heeft */
+        }
+        main {
+            flex: 1; /* Laat het main-element de resterende ruimte opvullen */
+            padding: 20px; /* Ruimte binnen de main */
+            /* Voeg hier een minimum hoogte toe om extra ruimte onderin te creëren */
+            min-height: calc(100vh - 100px); /* Verminder de hoogte met de hoogte van de footer + header */
+        }
+
+        .error-messages {
+            color: red;
+            list-style-type: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+
+        .error-messages li {
+            margin-bottom: 5px;
+        }
+
+        header {
+            background-color: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            top: 0;
+        }
+
+        header img {
+            width: 100px;
+            height: auto;
+        }
         nav {
             display: flex;
+            justify-content: space-between; /* Zorgt ervoor dat nav-left en nav-right worden gescheiden */
             align-items: center;
-            gap: 10px;
+            width: 100%;
+            padding: 10px 20px; /* Voeg wat padding toe voor ruimte rondom de navbar */
+        }
+
+        .nav-left {
+            display: flex;
+            gap: 20px; /* Zorgt voor een beetje ruimte tussen de knoppen aan de linkerkant */
+            align-items: center;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-left: auto; /* Zorgt ervoor dat nav-right naar de rechterkant wordt geduwd */
+        }
+
+        nav button {
+            background-color: #f5f5f5;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        nav button:hover {
+            background-color: #ecae20; /* Gele achtergrond bij hover */
+            color: #fff;
+        }
+
+        nav button:active {
+            background-color: #d4981e; /* Donkerdere kleur bij klikken */
+        }
+
+        .search-bar {
+            width: 300px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
         }
 
         nav .logo img {
-            width: auto;
-            height: 100px;
+            width: 60px; /* Aanpassen naar een betere grootte */
+            height: auto;
             cursor: pointer;
         }
 
-        .form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .formregister {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0; /* Optioneel: Verwijder eventuele marges die centreren kunnen verstoren */
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            border: 2px solid #000;
+            border-radius: 4px;
+            background-color: #fff;
         }
 
-        .form label {
+        .loginform {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            margin: 0;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            border: 2px solid #000;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .error-message {
+            color: red;
+            margin-top: 10px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
             display: block;
+            font-size: 14px;
+            font-size: bold;
+            color: #000;
             margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="date"],
+        select {
+            display: block;
+            width: 90%;
+            padding: 8px;
+            border: 2px solid #000;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .Inlogbuttonregister {
+            width: 90%;
+            background-color: #2a377b;
+            color: white;
+            padding: 5px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-align: center;
+            display: block;
+        }
+
+        .createaccountverwijzing {
+            width: 90%;
+            background-color: #ecae20;
+            color: black;
+            padding: 5px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-align: center;
+            display: block;
+        }
+
+        #createaccountbutton {
+            width: 90%;
+            background-color: #ecae20;
+            color: black;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        #hoofdpaginabutton {
+            position: absolute; /* Plaatst de knop rechtsboven */
+            top: 20px;
+            right: 20px;
+            width: 140px; /* Vaste breedte om knop kleiner te maken */
+            background-color: #2a377b; /* Blauwe kleur */
+            color: white;
+            padding: 10px 20px; /* Pas padding aan voor mooiere ruimte */
+            text-align: center; /* Tekst gecentreerd in de knop */
+            border: none; /* Geen rand */
+            border-radius: 10px; /* Lichte afronding van hoeken */
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, padding 0.3s ease;
+            box-shadow: none; /* Geen schaduwen */
+            outline: none; /* Geen focusring */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #hoofdpaginabutton button {
+            background: none; /* Verwijder achtergrond van de interne knop */
+            border: none; /* Verwijder rand van de interne knop */
+            color: inherit; /* Kleur overnemen van de ouder */
+            font: inherit; /* Lettertype en grootte overnemen van de ouder */
+            cursor: pointer; /* Zorg ervoor dat de cursor blijft zoals verwacht */
+            padding: 0; /* Geen extra padding */
+        }
+
+        #hoofdpaginabutton:hover {
+            background-color: #1f2c5d; /* Donkerdere kleur bij hover */
+        }
+        .error-messages {
+            margin-top: 15px;
+            color: red;
+        }
+
+        .error-text {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        #hoofdpaginabutton:active {
+            background-color: #1a2447; /* Nog donkerdere kleur bij klikken */
+        }
+
+        #hoofdpaginabutton:focus {
+            outline: none; /* Verwijdert focusring */
+        }
+
+        footer {
+            background-color: darkblue;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            width: 100%; /* Zorg ervoor dat de footer de volledige breedte heeft */
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+
+        header .logo img {
+            width: 50px; /* Verklein de breedte naar 50px */
+            height: auto; /* De hoogte wordt automatisch aangepast in verhouding tot de breedte */
+            cursor: pointer;
+        }
+        .error-message {
+            color: red; /* Maak de tekst rood voor foutmeldingen */
+            margin-top: 10px; /* Voeg wat ruimte toe boven de foutmelding */
+            font-size: 14px; /* Maak de tekst iets groter voor zichtbaarheid */
+        }
+        /* Product Details CSS */
+        .product-details-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-title {
+            font-size: 28px;
+            color: #1e3a8a;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .product-banner {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .product-thumbnail {
+            max-width: 200px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .price-cart {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-top: 10px;
+        }
+
+        .product-price {
+            font-size: 24px;
+            color: #10b981;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .add-to-cart {
+            background-color: #2563eb;
+            color: white;
+            border-radius: 5px;
+            padding: 8px 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            background-color: #3b82f6;
+        }
+
+        .product-meta h2 {
+            font-size: 18px;
+            color: #374151;
+            margin-top: 15px;
+        }
+
+        .product-meta p,
+        .product-meta ul {
+            font-size: 16px;
+            color: #6b7280;
+            line-height: 1.6;
         }
     `;
 
     @state()
     private _currentPage: RouterPage = RouterPage.Home;
+
+    @state()
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    private _isLoading: boolean = true;
+
+    @state()
+    private _productDetails: Item[] = [];
 
     @state()
     private _isLoggedIn: boolean = false;
@@ -72,13 +482,25 @@ export class Root extends LitElement {
     @state()
     public _cartItemsCount: number = 0;
 
-    private _userService: UserService = new UserService();
+    @state()
+    private _loginErrorMessage: string | null = null;
+
+    @state()
+    private _errorMessages: string[] = [];
+
+    public _userService: UserService = new UserService();
     private _orderItemService: OrderItemService = new OrderItemService();
     private _tokenService: TokenService = new TokenService();
 
     private _email: string = "";
     private _password: string = "";
-    private _name: string = "";
+    private _username: string = "";
+    private _birthday: string = "";
+    private _gender: string = "";
+    private _street: string = "";
+    private _housenumber: string = "";
+    private _country: string = "";
+    private _name: unknown;
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
@@ -91,12 +513,25 @@ export class Root extends LitElement {
      * Check if the current token is valid and update the cart item total
      */
     private async getWelcome(): Promise<void> {
-        const result: UserHelloResponse | undefined = await this._userService.getWelcome();
+        //   const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
-        if (result) {
-            this._isLoggedIn = true;
-            this._cartItemsCount = result.cartItems?.length || 0;
+        //   private async getWelcome(): Promise<void> {
+        this._isLoading = true; // Begin de loading state
+
+        try {
+            const result: any = await this._userService.getWelcome();
+            if (result) {
+                this._isLoggedIn = true;
+                this._cartItemsCount = result.cartItems?.length || 0;
+            } else {
+                this._isLoggedIn = false;
+            }
+        } catch (error) {
+            console.error("Error fetching welcome data:", error);
+            this._isLoggedIn = false;
         }
+
+        this._isLoading = false; // Stop de loading state
     }
 
     /**
@@ -113,19 +548,123 @@ export class Root extends LitElement {
     }
 
     /**
+     * Renders the components
+     */
+    protected render(): TemplateResult {
+        let contentTemplate: TemplateResult;
+
+        // Controleer de huidige pagina om te bepalen of de details moeten worden weergegeven
+        if (this._currentPage === RouterPage.ProductDetail) {
+            return this.renderDetails(); // renderDetails wordt hier aangeroepen als de pagina ProductDetail is
+        }
+
+        // Gebruik de switch-statement voor andere pagina’s
+        switch (this._currentPage) {
+            case RouterPage.Login:
+                contentTemplate = this.renderLogin();
+                break;
+            case RouterPage.Register:
+                contentTemplate = this.renderRegister();
+                break;
+            case RouterPage.UserInfo:
+                contentTemplate = html`<user-page-info></user-page-info>`;
+                break;
+            case RouterPage.Merch:
+                contentTemplate = html`<merch-page></merch-page>`;
+                break;
+            case RouterPage.Game:
+                contentTemplate = html`<game-page></game-page>`;
+                break;
+            case RouterPage.Cart:
+                contentTemplate = html`<shopping-cart></shopping-cart>`;
+                break;
+            default:
+                contentTemplate = this.renderHome();
+        }
+
+        return html`
+            <body>
+                <header>
+                    <nav>
+                        <div
+                            class="logo"
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.HomePage;
+                                console.log("click");
+                            }}
+                        >
+                            <img src="/assets/img/logo.png" alt="Logo" />
+                        </div>
+
+                        <div
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.Home;
+                            }}
+                        >
+                            <button>Homepage</button>
+                        </div>
+
+                        <div
+                            @click=${(): void => {
+                                this._currentPage = RouterPage.UserInfo;
+                            }}
+                        >
+                            <button>User Profile</button>
+                        </div>
+
+                        ${this.renderLoginInNav()} ${this.renderRegisterInNav()}
+                        ${this.renderCartInNav()}${this.renderMerchInNav()}${this.renderGameInNav()}
+                        ${this._currentPage === RouterPage.Game || this._currentPage === RouterPage.Merch
+                            ? html`${this.renderSearchInNav()}`
+                            : nothing}
+
+                        <div class="nav-right">${this.renderLogoutInNav()}</div>
+                    </nav>
+                </header>
+                <main>${contentTemplate}</main>
+                <footer>Copyright &copy; Luca Stars 2024</footer>
+            </body>
+        `;
+    }
+
+    /**
+     * Get product info by id
+     */
+    private async getItemById(id: string): Promise<void> {
+        console.log("Fetching item by ID:", id);
+        // eslint-disable-next-line @typescript-eslint/typedef
+        const result = (await this._orderItemService.getProductById(id))?.map((orderItem) => ({
+            ...orderItem,
+            item_id: orderItem.id, // Zet 'id' om naar 'item_id'
+        })) as unknown as Item[];
+
+        if (!result) {
+            console.error("No details found for item ID:", id);
+            return;
+        }
+
+        console.log("Item details fetched:", result);
+        this._productDetails = result;
+    }
+
+    /**
      * Handler for the login form
      */
     private async submitLoginForm(): Promise<void> {
-        // TODO: Validation
+        this._errorMessages = [];
 
-        const result: boolean = await this._userService.login({
+        if (!this._email || !this._password) {
+            this._loginErrorMessage = "Please fill in all required fields.";
+            return;
+        }
+
+        const result: { success: boolean; message?: string } = await this._userService.login({
             email: this._email,
             password: this._password,
         });
 
-        if (result) {
-            alert("Succesfully logged in!");
-
+        if (result.success) {
+            this._loginErrorMessage = null; // Geen foutmelding meer na succesvolle inlog
             await this.getWelcome();
 
             this._currentPage = RouterPage.Home;
@@ -134,44 +673,112 @@ export class Root extends LitElement {
         }
     }
 
-    /**
-     * Handler for the register form
-     */
-    private async submitRegisterForm(): Promise<void> {
-        // TODO: Validation
+    // Methode voor wachtwoordvalidatie
+    private validatePassword(password: string): string[] {
+        const passwordErrors: string[] = []; // Voeg hier een expliciete type-aanduiding toe
 
+        // Definieer een array van regels met elk een regex en een foutmelding
+        const validationRules: { validatiePassword: RegExp; error: string }[] = [
+            { validatiePassword: /.{8,}/, error: "Password must be at least 8 characters long." },
+            { validatiePassword: /[A-Z]/, error: "Password must contain at least one uppercase letter." },
+            { validatiePassword: /[a-z]/, error: "Password must contain at least one lowercase letter." },
+            { validatiePassword: /\d/, error: "Password must contain at least one number." },
+            {
+                validatiePassword: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/,
+                error: "Password must contain at least one special character (!@#$%^&*()_+-=[]{};':\"\\|,.<>/?).",
+            },
+        ];
+
+        // Voor elke regel, controleer of het wachtwoord voldoet
+        validationRules.forEach((rule) => {
+            if (!rule.validatiePassword.test(password)) {
+                passwordErrors.push(rule.error);
+            }
+        });
+
+        return passwordErrors;
+    }
+
+    // Verwerken van het registratieformulier
+    private async submitRegisterForm(): Promise<void> {
+        // Reset foutmeldingen
+        this._errorMessages = [];
+
+        // Check voor ontbrekende velden
+        if (
+            !this._email ||
+            !this._password ||
+            !this._username ||
+            !this._gender ||
+            !this._birthday ||
+            !this._street ||
+            !this._housenumber ||
+            !this._country
+        ) {
+            this._errorMessages.push("All fields are required. Please fill in all the information.");
+        }
+
+        // Valideer e-mailadres
+        const emailRegex: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailRegex.test(this._email)) {
+            this._errorMessages.push("Please enter a valid email address.");
+        }
+
+        // Wachtwoordvalidatie
+        const passwordErrors: string[] = this.validatePassword(this._password);
+        this._errorMessages = [...this._errorMessages, ...passwordErrors];
+
+        // Als er fouten zijn, stop het proces en toon de fouten
+        if (this._errorMessages.length > 0) {
+            return;
+        }
+
+        // Ga verder met de registratie als er geen fouten zijn
         const result: boolean = await this._userService.register({
             email: this._email,
             password: this._password,
-            name: this._name,
+            username: this._username,
+            gender: this._gender,
+            birthday: this._birthday,
+            street: this._street,
+            housenumber: this._housenumber,
+            country: this._country,
         });
 
         if (result) {
-            alert("Succesfully registered!");
-
+            alert("Successfully registered!");
             this._currentPage = RouterPage.Login;
         } else {
-            alert("Failed to register!");
+            this._errorMessages.push("Failed to register.");
         }
     }
 
     /**
      * Handler for the cart button
      */
-    private async clickCartButton(): Promise<void> {
-        const result: UserHelloResponse | undefined = await this._userService.getWelcome();
+    //  private async clickCartButton(): Promise<void> {
+    //    const result: UserHelloResponse | undefined = await this._userService.getWelcome();
 
-        if (!result) {
-            return;
-        }
+    //    if (!result) {
+    //       return;
+    //   }
 
-        this._cartItemsCount = result.cartItems?.length || 0;
+    //   this._cartItemsCount = result.cartItems?.length || 0;
 
-        alert(
-            `Hallo ${result.email}!\r\n\r\nJe hebt de volgende producten in je winkelmandje:\r\n- ${
-                result.cartItems?.join("\r\n- ") || "Geen"
-            }`
-        );
+    //  alert(
+    //    `Hallo ${result.email}!\r\n\r\nJe hebt de volgende producten in je winkelmandje:\r\n- ${
+    //          result.cartItems?.join("\r\n- ") || "Geen"
+    //    }`
+    //  );
+    //}
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    private clickCartButton(): TemplateResult {
+        return html`
+            <div>
+                <button @click=${(event: Event): void => this.navigateToCart(event)}>Cart</button>
+            </div>
+        `;
     }
 
     /**
@@ -191,7 +798,7 @@ export class Root extends LitElement {
      * @param orderItem Order item to add to the cart
      */
     private async addItemToCart(orderItem: OrderItem): Promise<void> {
-        const result: number | undefined = await this._userService.addOrderItemToCart(orderItem.id);
+        const result: number | undefined = await this._userService.addOrderItemToCart(orderItem.item_id);
 
         if (!result) {
             return;
@@ -201,52 +808,29 @@ export class Root extends LitElement {
     }
 
     /**
-     * Renders the components
+     * Loads item details based on the provided ID and navigates to the details page.
+     *
+     * @param id The ID of the item to load details for
      */
-    protected render(): TemplateResult {
-        let contentTemplate: TemplateResult;
-
-        switch (this._currentPage) {
-            case RouterPage.Login:
-                contentTemplate = this.renderLogin();
-                break;
-            case RouterPage.Register:
-                contentTemplate = this.renderRegister();
-                break;
-            default:
-                contentTemplate = this.renderHome();
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    private async loadItemDetails(id: string): Promise<void> {
+        console.log("Loading item details for ID:", id);
+        if (!id || id === "undefined") {
+            console.error("Invalid product ID.");
+            return;
         }
-
-        return html`
-            <header>
-                <nav>
-                    <div
-                        class="logo"
-                        @click=${(): void => {
-                            this._currentPage = RouterPage.Home;
-                        }}
-                    >
-                        <img src="/assets/img/logo.png" alt="Logo" />
-                    </div>
-
-                    ${this.renderLoginInNav()} ${this.renderRegisterInNav()} ${this.renderCartInNav()}
-                    ${this.renderLogoutInNav()}
-                </nav>
-            </header>
-            <main>${contentTemplate}</main>
-            <footer>Copyright &copy; Luca Stars 2024</footer>
-        `;
+        window.history.pushState({}, "", `/product-detail?id=${id}`);
+        this._currentPage = RouterPage.ProductDetail;
+        await this.getItemById(id);
     }
 
     /**
      * Renders the home page, which contains a list of all order items.
      */
     private renderHome(): TemplateResult {
-        const orderItems: TemplateResult[] = this._orderItems.map((e) => this.renderOrderItem(e));
-
-        if (orderItems.length === 0) {
-            return html`<div class="order-items">Laden... Even geduld alstublieft.</div> `;
-        }
+        // Controleer of er items zijn
+        const orderItems: TemplateResult[] = this.renderOrderItems();
 
         return html`
             <h1>Welkom op de Luca Stars webshop!</h1>
@@ -264,18 +848,24 @@ export class Root extends LitElement {
      *
      * @param orderItem Order item to render
      */
-    private renderOrderItem(orderItem: OrderItem): TemplateResult {
-        return html`
-            <div class="order-item">
-                <h2>${orderItem.name}</h2>
-                <p>${orderItem.description}</p>
-                ${this._isLoggedIn
-                    ? html`<button @click=${async (): Promise<void> => await this.addItemToCart(orderItem)}>
-                          Toevoegen aan winkelmandje
-                      </button>`
-                    : nothing}
-            </div>
-        `;
+    private renderOrderItems(): TemplateResult[] {
+        return this._orderItems.map((orderItem) => {
+            return html`
+                <div class="order-item">
+                    <img src="https://via.placeholder.com/150" alt="${orderItem.name}" />
+                    <h2>${orderItem.name}</h2>
+                    <p>${orderItem.description}</p>
+                    <p class="product-price">€${orderItem.price}</p>
+                    ${this._isLoggedIn
+                        ? html`<button
+                              @click=${async (): Promise<void> => await this.addItemToCart(orderItem)}
+                          >
+                              Add to Cart
+                          </button>`
+                        : nothing}
+                </div>
+            `;
+        });
     }
 
     /**
@@ -283,16 +873,26 @@ export class Root extends LitElement {
      */
     private renderLogin(): TemplateResult {
         return html`
-            <div class="form">
+            <div class="loginform">
+                <h2>Login to Your Account</h2>
+
                 ${this.renderEmail()} ${this.renderPassword()}
 
+                <!-- Toon foutmelding hier als er een is -->
+                ${this._loginErrorMessage
+                    ? html`<p class="error-message">${this._loginErrorMessage}</p>`
+                    : nothing}
+
                 <div>
-                    <button @click="${this.submitLoginForm}" type="submit">Inloggen</button>
+                    <button class="Inlogbuttonregister" @click="${this.submitLoginForm}" type="button">
+                        Log In
+                    </button>
                 </div>
 
                 <div>
-                    Of
+                    Or
                     <button
+                        class="createaccountverwijzing"
                         @click="${(): void => {
                             this._currentPage = RouterPage.Register;
                         }}"
@@ -316,7 +916,15 @@ export class Root extends LitElement {
                     <input type="text" id="name" value=${this._name} @change=${this.onChangeName} />
                 </div>
 
-                ${this.renderEmail()} ${this.renderPassword()}
+                ${this.renderEmail()} ${this.renderPassword()} ${this.renderDateofbirth()} ${this.Gender()}
+                ${this.renderStreet()} ${this.renderHouseNumber()} ${this.renderCountry()}
+
+                <!-- Toon foutmeldingen hier -->
+                ${this._errorMessages.length > 0
+                    ? html`<ul class="error-messages">
+                          ${this._errorMessages.map((message) => html`<li>${message}</li>`)}
+                      </ul>`
+                    : nothing}
 
                 <div>
                     <button @click="${this.submitRegisterForm}" type="submit">Registreer</button>
@@ -338,6 +946,71 @@ export class Root extends LitElement {
     }
 
     /**
+     * Renders the details page
+     */
+    private renderDetails(): TemplateResult {
+        if (!this._productDetails || this._productDetails.length === 0) {
+            console.error("Product details zijn niet geladen of ontbreken.");
+            return html`<div>Productgegevens laden... Even geduld alstublieft.</div>`;
+        }
+
+        // Debugging bericht om te verifiëren dat _productDetails data heeft
+        console.log("Rendering product details:", this._productDetails);
+
+        return html`
+            <div class="product-details-container">
+                <h1 class="product-title">${this._productDetails[0]?.name ?? "Naam onbekend"}</h1>
+                <div class="product-banner">
+                    <img
+                        class="product-thumbnail"
+                        src="${this._productDetails[0]?.thumbnail_url ?? ""}"
+                        alt="Product Thumbnail"
+                    />
+                    <div class="price-cart">
+                        <p class="product-price">€${this._productDetails[0]?.price ?? "Prijs onbekend"}</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="product-meta">
+                    <div class="product-details">
+                        <h2>Description</h2>
+                        <p>${this._productDetails[0]?.description ?? "Beschrijving niet beschikbaar"}</p>
+                    </div>
+                    <div class="product-metadata">
+                        <h2>Information</h2>
+                        <ul>
+                            <li>Release Date: 26 September 2024</li>
+                            <li>Genre: Horror</li>
+                            <li>Platform: PC</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * Renders the merch page
+     */
+
+    private renderMerchInNav(): TemplateResult {
+        return html`
+            <div>
+                <button @click=${(event: Event): void => this.navigateToMerch(event)}>Merch</button>
+            </div>
+        `;
+    }
+
+    private renderGameInNav(): TemplateResult {
+        return html`
+            <div>
+                <button @click=${(event: Event): void => this.navigateToGame(event)}>Game</button>
+            </div>
+        `;
+    }
+
+    /**
      * Renders the login button in the navigation
      */
     private renderLoginInNav(): TemplateResult {
@@ -350,8 +1023,8 @@ export class Root extends LitElement {
                 this._currentPage = RouterPage.Login;
             }}
         >
-            <button>Inloggen</button>
-        </div>`;
+            <button id="login-button">Login</button>
+        </div> `;
     }
 
     /**
@@ -366,9 +1039,22 @@ export class Root extends LitElement {
             @click=${(): void => {
                 this._currentPage = RouterPage.Register;
             }}
-        >
-            <button>Registreren</button>
-        </div>`;
+        ></div>`;
+    }
+
+    private navigateToMerch(event: Event): void {
+        event.preventDefault();
+        this._currentPage = RouterPage.Merch;
+    }
+
+    private navigateToGame(event: Event): void {
+        event.preventDefault();
+        this._currentPage = RouterPage.Game;
+    }
+
+    private navigateToCart(event: Event): void {
+        event.preventDefault();
+        this._currentPage = RouterPage.Cart;
     }
 
     /**
@@ -379,9 +1065,33 @@ export class Root extends LitElement {
             return html``;
         }
 
-        return html`<div @click=${this.clickCartButton}>
-            <button>Winkelmandje (${this._cartItemsCount} producten)</button>
-        </div>`;
+        return html`<div
+            @click=${(): void => {
+                this._currentPage = RouterPage.Cart;
+            }}
+        >
+            <button id="Cart">Cart</button>
+        </div> `;
+    }
+
+    private getMerchPageInstance(): MerchPage | null {
+        const merchPageElement: MerchPage = this.shadowRoot?.querySelector("merch-page") as MerchPage;
+        return merchPageElement || null;
+    }
+
+    private renderSearchInNav(): TemplateResult {
+        const handleSearchInput: any = (event: Event) => {
+            const merchPageInstance: MerchPage | null = this.getMerchPageInstance();
+            if (merchPageInstance) {
+                merchPageInstance.handleSearchInputMerch(event);
+            }
+        };
+
+        return html`
+            <div class="search-bar">
+                <input type="text" placeholder="Search..." @input="${handleSearchInput}" />
+            </div>
+        `;
     }
 
     /**
@@ -393,6 +1103,7 @@ export class Root extends LitElement {
         }
 
         return html`
+            <div class="cart-icon">🛒</div>
             <div @click=${this.clickLogoutButton}>
                 <button>Logout</button>
             </div>
@@ -403,26 +1114,120 @@ export class Root extends LitElement {
      * Renders the e-mail input field with change-tracking
      */
     private renderEmail(): TemplateResult {
-        return html`<div>
-            <label for="email">E-mail</label>
-            <input
-                type="text"
-                name="email"
-                placeholder="test@test.nl"
-                value=${this._email}
-                @change=${this.onChangeEmail}
-            />
-        </div>`;
+        return html`
+            <div>
+                <label for="email">E-mail</label>
+                <input
+                    class="input-field"
+                    type="email"
+                    name="email"
+                    placeholder="test@test.nl"
+                    .value=${this._email}
+                    @change=${this.onChangeEmail}
+                />
+            </div>
+        `;
+    }
+
+    private Gender(): TemplateResult {
+        return html`
+            <div>
+                <label for="gender">Gender</label>
+                <select
+                    class="input-field"
+                    name="gender"
+                    .value=${this._gender}
+                    @change=${this.onChangeGender}
+                >
+                    <option value="">-- Make a choice --</option>
+                    <option value="Man">Male</option>
+                    <option value="Vrouw">Female</option>
+                    <option value="Zeg ik liever niet">Prefer not to say</option>
+                </select>
+            </div>
+        `;
+    }
+
+    private renderDateofbirth(): TemplateResult {
+        return html`
+            <div>
+                <label for="dateofbirth">Date of Birth</label>
+                <input
+                    class="input-field"
+                    type="date"
+                    name="dateofbirth"
+                    placeholder="03-06-2006"
+                    .value=${this._birthday}
+                    @change=${this.onDateofbirth}
+                />
+            </div>
+        `;
     }
 
     /**
      * Renders the password input field with change-tracking
      */
     private renderPassword(): TemplateResult {
-        return html`<div>
-            <label for="password">Wachtwoord</label>
-            <input type="password" value=${this._password} @change=${this.onChangePassword} />
-        </div>`;
+        return html`
+            <div>
+                <label for="password">Password</label>
+                <input
+                    class="input-field"
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    .value=${this._password}
+                    @change=${this.onChangePassword}
+                />
+            </div>
+        `;
+    }
+    private renderCountry(): TemplateResult {
+        return html`
+            <div>
+                <label for="country">Country</label>
+                <input
+                    class="input-field"
+                    type="text"
+                    name="Country"
+                    placeholder="Country"
+                    .value=${this._country}
+                    @change=${this.onCountry}
+                />
+            </div>
+        `;
+    }
+
+    private renderStreet(): TemplateResult {
+        return html`
+            <div>
+                <label for="street">Street</label>
+                <input
+                    class="input-field"
+                    type="text"
+                    name="Street"
+                    placeholder="Streetname"
+                    .value=${this._street}
+                    @change=${this.onStreet}
+                />
+            </div>
+        `;
+    }
+
+    private renderHouseNumber(): TemplateResult {
+        return html`
+            <div>
+                <label for="HouseNumber">House Number</label>
+                <input
+                    class="input-field"
+                    type="text"
+                    name="House Number"
+                    placeholder="House Number"
+                    .value=${this._housenumber}
+                    @change=${this.onHousenumber}
+                />
+            </div>
+        `;
     }
 
     /**
@@ -444,5 +1249,24 @@ export class Root extends LitElement {
      */
     private onChangeName(event: InputEvent): void {
         this._name = (event.target as HTMLInputElement).value;
+    }
+
+    private onChangeGender(event: InputEvent): void {
+        this._gender = (event.target as HTMLInputElement).value;
+    }
+
+    private onDateofbirth(event: InputEvent): void {
+        this._birthday = (event.target as HTMLInputElement).value;
+    }
+    private onStreet(event: InputEvent): void {
+        this._street = (event.target as HTMLInputElement).value;
+    }
+
+    private onHousenumber(event: InputEvent): void {
+        this._housenumber = (event.target as HTMLInputElement).value;
+    }
+
+    private onCountry(event: InputEvent): void {
+        this._country = (event.target as HTMLInputElement).value;
     }
 }

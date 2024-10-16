@@ -9,14 +9,18 @@ export enum AuthorizationLevel {
 }
 
 export type UserData = {
-    id: number;
+    gender: any;
+    dateofBirth: any;
+    user_id: number;
+    Username: string;
+    name?: string;
+    username: string;
     email: string;
     password: string;
-    name: string;
-
-    firstName?: string;
-    lastName?: string;
-    addresses?: Address[];
+    street: string;
+    birthday?: Date;
+    housenumber: string;
+    country: string;
     orders?: Order[];
     authorizationLevel?: AuthorizationLevel;
     cart?: CartItem[];

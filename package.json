@@ -33,10 +33,16 @@
         "typescript": "5.3.3"
     },
     "dependencies": {
+        "@types/cors": "^2.8.17",
+        "@types/express": "^4.17.21",
+        "cors": "^2.8.5",
+        "express": "^4.21.0",
         "express-async-handler": "^1.2.0",
+        "lit": "^3.2.0",
         "mime": "^4.0.4",
         "mysql2": "^3.11.3",
-        "packages": "^0.0.8"
+        "packages": "^0.0.8",
+        "path-scurry": "^2.0.0"
     },
     "resolutions": {
         "debug": "^4.3.2"
