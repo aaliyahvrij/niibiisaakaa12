@@ -4,13 +4,13 @@
  */
 import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import { removeOrderItemToCart } from "../services/OrderItemService";
-import { FetchOrderService } from "../services/OrderItemService";
-import { OrderItem } from "@shared/types";
+import { removeOrderItemToCart } from "../services/OrderItemService"; //abstraction\ abstractie
+import { FetchOrderService } from "../services/OrderItemService"; //abstraction\ abstractie
+import { OrderItem } from "@shared/types"; //abstraction\ abstractie
 
 @customElement("shopping-cart")
-export class ShoppingCart extends LitElement {
-    @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process
+export class ShoppingCart extends LitElement { //inheritance overerving takes litelement
+    @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process/ encaspulation/ inkapseling
     @property({ type: Array }) private items: OrderItem[] = []; // Ensuring that items are of type OrderItem
 
     public static styles = css`
