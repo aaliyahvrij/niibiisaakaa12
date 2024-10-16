@@ -285,7 +285,7 @@ export class ShoppingCart extends LitElement {
 
     private async removeItem(orderItemId: number): Promise<void> {
         const response:any = await removeOrderItemToCart(orderItemId); // Call the modified function
-    
+        console.log("Attempting to remove item with ID:", orderItemId);
         if (response) {
             this.items = this.items.filter(item => item.id !== orderItemId);
             this.requestUpdate();

@@ -205,25 +205,35 @@ export class OrderItemController {
      */
     public async removeOrderItemToCart(req: Request, res: Response): Promise<void> {
         const { orderItemId } = req.body;
-
+        console.log("Received request to remove item:", req.body);
+        
+        if (!orderItemId) {
+            res.status(400).json({ message: "Order item ID is required." });
+            return;
+        }
+    
         try {
-            const connection: any = await getConnection(); // Gets a connection to the database.
-
-            // Executes a correct SQL query to delete an order item from the 'order_item' table.
-            // The WHERE clause ensures only the correct row is deleted.
-            await queryDatabase(
+            const connection: any = await getConnection();
+    
+            // Execute SQL query to delete an order item
+            const result:any = await queryDatabase(
                 connection,
                 "DELETE FROM order_item WHERE order_item_id = ?",
-                [orderItemId] // Uses parameterized query to avoid SQL injection.
+                [orderItemId]
             );
-
-            connection.release(); // Releases the database connection after the query has been executed.
-            res.status(200).json({ message: "Item successfully removed from cart" }); // Sends a success message back to the client.
+    
+            connection.release();
+    
+            // Check if the deletion was successful
+            if (result.affectedRows === 0) {
+                res.status(404).json({ message: "Order item not found." });
+                return;
+            }
+    
+            res.status(200).json({ message: "Item successfully removed from cart." });
         } catch (error) {
-            // If an error occurs during the process, it catches the error, logs it to the console,
-            // and sends a 500 HTTP response indicating that removing the item from the cart failed.
             console.error("Error failed to delete item from cart:", error);
-            res.status(500).json({ message: "Failed to delete item from cart" });
+            res.status(500).json({ message: "Failed to delete item from cart." });
         }
     }
     /**

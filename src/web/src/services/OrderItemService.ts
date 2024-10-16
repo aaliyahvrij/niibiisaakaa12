@@ -71,8 +71,12 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
         return undefined;
     }
 }
-
 export async function removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
+    if (!orderItemId) {
+        console.error("Invalid order item ID");
+        return undefined;
+    }
+
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
             method: "DELETE",
