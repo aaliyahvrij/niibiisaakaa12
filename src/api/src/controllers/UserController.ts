@@ -25,10 +25,10 @@ export class UserController {
             email: formModel.email,
             password: formModel.password,
             username: formModel.username,
-            birthday: formModel.birthday,
+            Dateofbirth: formModel.Dateofbirth,
             gender: formModel.gender,
             street: formModel.street,
-            housenumber: formModel.housenumber,
+            houseNumber: formModel.houseNumber,
             country: formModel.country
         };
     
@@ -69,9 +69,9 @@ export class UserController {
                 formModel.password,  // Geen hashing, gewoon opslaan
                 formModel.username,
                 formModel.street || "",
-                formModel.housenumber || "",
+                formModel.houseNumber || "",
                 formModel.country || "",
-                formModel.birthday,
+                formModel.Dateofbirth,
                 formModel.gender || ""
             );
     
@@ -230,9 +230,9 @@ export class UserController {
             email: user.email,
             username: user.username,  // Zorg dat username wordt teruggegeven
             street: user.street,
-            housenumber: user.housenumber,
+            houseNumber: user.houseNumber,
             country: user.country,
-            birthday: user.dateofBirth,
+            Dateofbirth: user.dateofBirth,
             gender: user.gender,
             // Voeg eventueel andere velden toe
         });
@@ -255,47 +255,37 @@ public async updateUserInfo(req: Request, res: Response): Promise<void> {
 
         const connection: any = await getConnection();
 
+        // Mapping van update velden naar de kolomnamen in de database
+        const fieldMappings: { [key in keyof Partial<UserData>]: string } = {
+            name: "username",
+            email: "email",
+            password: "password",
+            street: "street",
+            houseNumber: "houseNumber",
+            country: "country",
+            dateofBirth: "dateofBirth",
+            gender: "gender"
+        };
+
         const fieldsToUpdate: string[] = [];
         const values: (string | number | Date)[] = [];
 
-        if (updateData.name) {
-            fieldsToUpdate.push("username = ?");
-            values.push(updateData.name);
-        }
-        if (updateData.email) {
-            fieldsToUpdate.push("email = ?");
-            values.push(updateData.email);
-        }
-        if (updateData.password) {
-            fieldsToUpdate.push("password = ?");
-            values.push(updateData.password);
-        }
-        if (updateData.street) {
-            fieldsToUpdate.push("street = ?");
-            values.push(updateData.street);
-        }
-        if (updateData.housenumber) {
-            fieldsToUpdate.push("houseNumber = ?");
-            values.push(updateData.housenumber);
-        }
-        if (updateData.country) {
-            fieldsToUpdate.push("country = ?");
-            values.push(updateData.country);
-        }
-        if (updateData.birthday) {
-            fieldsToUpdate.push("dateofBirth = ?");
-            values.push(updateData.birthday);
-        }
-        if (updateData.gender) {
-            fieldsToUpdate.push("gender = ?");
-            values.push(updateData.gender);
+        // Loop door updateData en voeg velden toe die een waarde hebben
+        for (const key in updateData) {
+            if (updateData[key as keyof UserData]) {
+                const columnName = fieldMappings[key as keyof UserData];
+                fieldsToUpdate.push(`${columnName} = ?`);
+                values.push(updateData[key as keyof UserData] as string | number | Date);
+            }
         }
 
+        // Controleer of er velden zijn om bij te werken
         if (fieldsToUpdate.length === 0) {
             res.status(400).json({ message: "No valid fields provided for update." });
             return;
         }
 
+        // Voeg userId toe aan het einde van de waarden voor de WHERE clausule
         values.push(userId);
 
         const query: string = `UPDATE user SET ${fieldsToUpdate.join(", ")} WHERE user_id = ?`;
@@ -308,8 +298,4 @@ public async updateUserInfo(req: Request, res: Response): Promise<void> {
         res.status(500).json({ message: "Server error updating user info." });
     }
 }
-
-
 }
-
-    

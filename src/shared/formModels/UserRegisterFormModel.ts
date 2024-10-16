@@ -3,7 +3,7 @@ export type UserRegisterFormModel = {
     password: string;
     username: string;
     gender: string;
-    birthday: string;
+    Dateofbirth: string;
     street: string;
     housenumber: string;
     country: string;

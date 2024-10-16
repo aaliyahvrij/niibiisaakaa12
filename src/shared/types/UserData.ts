@@ -18,7 +18,7 @@ export type UserData = {
     password: string;
     street: string;
     birthday?: Date;
-    housenumber: string;
+    houseNumber: string;
     country: string;
     orders?: Order[];
     authorizationLevel?: AuthorizationLevel;
