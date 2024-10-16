@@ -1,13 +1,17 @@
+/**
+ * ShoppingCart class extends LitElement to create a custom web component.
+ * It demonstrates OOP by encapsulating state (e.g., cart items) and behavior (methods for navigation).
+ */
 import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { removeOrderItemToCart } from "../services/OrderItemService";
 import { FetchOrderService } from "../services/OrderItemService";
+import { OrderItem } from "@shared/types";
 
 @customElement("shopping-cart")
 export class ShoppingCart extends LitElement {
     @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process
-    @property({ type: Array }) private items: any[] = [];
-
+    @property({ type: Array }) private items: OrderItem[] = []; // Ensuring that items are of type OrderItem
 
     public static styles = css`
     .container {

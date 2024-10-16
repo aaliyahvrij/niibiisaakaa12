@@ -99,41 +99,52 @@ export async function removeOrderItemToCart(orderItemId: number): Promise<Respon
         return undefined;
     }
 }
+/**
+ * FetchOrderService class demonstrates object-oriented programming (OOP) principles by encapsulating
+ * functionality related to fetching cart items. Encapsulation ensures that related properties and methods
+ * are grouped within this class.
+ */
 export class FetchOrderService {
-    private _tokenService: TokenService = new TokenService();
+    // Private property: An instance of TokenService to handle authentication tokens.
+    private _tokenService: TokenService = new TokenService(); 
 
     /**
      * Fetches cart items from the server.
-     * 
+     *
      * @returns {Promise<CartItem[]>} - A promise that resolves to an array of cart items.
+     *                                'CartItem[]' represents an array of objects adhering to the 'CartItem' type.
      */
-    public async fetchCartItems(): Promise<CartItem[]> { // Vervang 'CartItem' door de juiste type definitie
-        const authToken: string | undefined = this._tokenService.getToken(); // Verkrijg de token via de TokenService
+    public async fetchCartItems(): Promise<CartItem[]> { 
+        // Retrieve the token from TokenService. The type is 'string | undefined' because the token may be absent.
+        const authToken: string | undefined = this._tokenService.getToken(); 
 
         try {
+            // Make a 'GET' request to the server to fetch cart items.
             const response: Response = await fetch(`${viteConfiguration.API_URL}api/cart`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": `Bearer ${authToken}` // Gebruik de token van de TokenService
+                    "Authorization": `Bearer ${authToken}` // Use the token retrieved from TokenService.
                 }
             });
 
+            // If the response is not successful (status code not in the 200-299 range), log an error.
             if (!response.ok) {
                 console.error("Failed to fetch cart items");
-                return []; // Return an empty array if the response is not OK
+                return []; // Return an empty array if the request was not successful.
             }
 
-            const cartItems: CartItem[] = await response.json(); // Vervang 'any' door 'CartItem'
-            return cartItems; // Return the fetched cart items
+            // Parse the response data as an array of 'CartItem' objects.
+            const cartItems: CartItem[] = await response.json(); 
+            return cartItems; // Return the fetched array of cart items.
 
         } catch (error) {
+            // Log any errors encountered during the fetch request.
             console.error("Error fetching cart items:", error);
-            return []; // Return an empty array if an error occurs
+            return []; // Return an empty array if an error occurred.
         }
     }
 }
-
 
 /**
  * Handles merch item related functionality
