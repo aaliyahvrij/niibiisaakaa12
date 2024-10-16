@@ -273,7 +273,7 @@ public async updateUserInfo(req: Request, res: Response): Promise<void> {
         // Loop door updateData en voeg velden toe die een waarde hebben
         for (const key in updateData) {
             if (updateData[key as keyof UserData]) {
-                const columnName = fieldMappings[key as keyof UserData];
+                const columnName: string | undefined = fieldMappings[key as keyof UserData];
                 fieldsToUpdate.push(`${columnName} = ?`);
                 values.push(updateData[key as keyof UserData] as string | number | Date);
             }
