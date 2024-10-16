@@ -18,10 +18,21 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
-router.get("/greet/:firstName/:lastName", (req, res) => {
-    const { firstName, lastName } = req.params;
-    res.json({ message: `Hello, ${firstName} ${lastName}!` });
+// NOTE: productController
+router.get("/GetAllGames", (res, req, next) => {
+    productController.GetAllGames(res, req).catch(next);
 });
+
+
+router.get("/gameitems",  asyncHandler(async  (req, res,) => orderItemController.getAllGameItems(req, res)));  // Get all game items)
+
+
+router.post("/users/register", (req, res) => userController.register(req, res));
+router.post("/users/login", (req, res) => userController.login(req, res));
+
+
+// NOTE: Everything after this point only works with a valid JWT token!
+router.use(handleTokenBasedAuthentication);
 
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
 router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
@@ -33,16 +44,11 @@ router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
 router.get("/orderItemById/:id", orderItemController.getProductById);
 
 
-router.post("/users/register", (req, res) => userController.register(req, res));
-router.post("/users/login", (req, res) => userController.login(req, res));
+
 
 
 router.get("/orderItems", orderItemController.getAll);
 
-// NOTE: productController
-router.get("/GetAllGames", (res, req, next) => {
-    productController.GetAllGames(res, req).catch(next);
-});
 
 
 
@@ -59,7 +65,6 @@ router.get(
 );
 
 
-router.get("/gameitems",  asyncHandler(async  (req, res,) => orderItemController.getAllGameItems(req, res)));  // Get all game items)
 router.put("/cart/:userId/item", asyncHandler(async (req, res) => orderItemController.updateShoppingCart(req, res)));
 
 
@@ -69,10 +74,6 @@ router.delete(
     asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
 );
 
-
-
-// NOTE: Everything after this point only works with a valid JWT token!
-router.use(handleTokenBasedAuthentication);
 
 router.post("/cart/add", (req, res, next) => {
     orderItemController.addOrderItemToCart(req, res).catch(next);
