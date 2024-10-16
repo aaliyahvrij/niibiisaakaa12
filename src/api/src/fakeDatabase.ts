@@ -15,11 +15,11 @@ export const users: UserData[] = [
         username: "test",
         password: "$2b$10$GCObbpQrqu1kuaKex6aW8e4SnmC6w8ykffdvLStHNCFq8QECGMzBW",
         gender: undefined,
-        dateofBirth: undefined,
+        Dateofbirth: undefined,
         user_id: 0,
         street: "",
         birthday: undefined,
-        housenumber: "",
+        houseNumber: "",
         country: ""
     },
 ];
