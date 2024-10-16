@@ -27,6 +27,8 @@ In this document i will put my personal planning and expectations that come with
 
 #### Monday 14 oktober
 
+Making of the userstory's, and planning for the expsert, making sure code comments. 
+
 #### Tuesday 15 oktober 
 
 #### Wednesday 16 oktober 
