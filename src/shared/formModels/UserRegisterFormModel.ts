@@ -5,7 +5,7 @@ export type UserRegisterFormModel = {
     gender: string;
     Dateofbirth: string;
     street: string;
-    housenumber: string;
+    houseNumber: string;
     country: string;
 
     

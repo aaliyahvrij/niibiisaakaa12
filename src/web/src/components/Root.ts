@@ -808,7 +808,7 @@ email: this._email,
 password: this._password,
 username: this._username,
 gender: this._gender,
-DateofBirth: this._Dateofbirth,
+Dateofbirth: this._Dateofbirth,
 street: this._street,
 housenumber: this._housenumber,
 country: this._country,
@@ -1223,7 +1223,7 @@ this._errorMessages.push("Failed to register.");
                     type="date"
                     name="dateofbirth"
                     placeholder="03-06-2006"
-                    .value=${this._Dateofbirtg}
+                    .value=${this._Dateofbirth}
                     @change=${this.onDateofbirth}
                 />
             </div>

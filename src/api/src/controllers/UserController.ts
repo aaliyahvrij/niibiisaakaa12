@@ -232,7 +232,7 @@ export class UserController {
             street: user.street,
             houseNumber: user.houseNumber,
             country: user.country,
-            Dateofbirth: user.dateofBirth,
+            Dateofbirth: user.Dateofbirth,
             gender: user.gender,
             // Voeg eventueel andere velden toe
         });
@@ -263,7 +263,7 @@ public async updateUserInfo(req: Request, res: Response): Promise<void> {
             street: "street",
             houseNumber: "houseNumber",
             country: "country",
-            dateofBirth: "dateofBirth",
+            Dateofbirth: "dateofBirth",
             gender: "gender"
         };
 

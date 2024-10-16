@@ -196,11 +196,15 @@ export class UserPageInfo extends LitElement {
     }
   }
 
-  // Handles input changes and updates respective property with input's value
   private _handleInputChange(e: Event): void {
     const target: HTMLInputElement | HTMLSelectElement = e.target as HTMLInputElement | HTMLSelectElement;
-    this[target.id as keyof this] = target.value; // Updates component property matching the input's ID
+    
+    if (target.id in this) {
+      (this as any)[target.id] = target.value; // Type assertion to `any` to avoid type error
+    }
   }
+  
+  
 
   // Renders the component's HTML template, including loading, form, and messages
   protected render(): TemplateResult {
