@@ -275,8 +275,8 @@ export class ShoppingCart extends LitElement {
     }
 
     private handleQuantityChange(event: Event, itemId: number): void {
-        const selectElement:any = event.target as HTMLSelectElement;
-        const newQuantity:any = parseInt(selectElement.value, 10);
+        const selectElement: any = event.target as HTMLSelectElement;
+        const newQuantity: number = parseInt(selectElement.value, 10);
         this.items = this.items.map(item => 
             item.id === itemId ? { ...item, quantity: newQuantity } : item
         );
@@ -284,7 +284,7 @@ export class ShoppingCart extends LitElement {
     }
 
     private async removeItem(orderItemId: number): Promise<void> {
-        const response:any = await removeOrderItemToCart(orderItemId); // Call the modified function
+        const response: any = await removeOrderItemToCart(orderItemId); // Call the modified function
         console.log("Attempting to remove item with ID:", orderItemId);
         if (response) {
             this.items = this.items.filter(item => item.id !== orderItemId);
