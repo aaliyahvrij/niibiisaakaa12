@@ -574,7 +574,7 @@ footer {
     private _email: string = "";
     private _password: string = "";
     private _username: string = "";
-    private _birthday: string = "";
+    private _Dateofbirth: string = "";
     private _gender: string = "";
     private _street: string = "";
     private _housenumber: string = "";
@@ -781,7 +781,7 @@ footer {
 this._errorMessages = [];
 
 // Check voor ontbrekende velden
-if (!this._email || !this._password || !this._username || !this._gender || !this._birthday || !this._street || !this._housenumber || !this._country) {
+if (!this._email || !this._password || !this._username || !this._gender || !this._Dateofbirth || !this._street || !this._housenumber || !this._country) {
 this._errorMessages.push("All fields are required. Please fill in all the information.");
 }
 
@@ -808,7 +808,7 @@ email: this._email,
 password: this._password,
 username: this._username,
 gender: this._gender,
-birthday: this._birthday,
+DateofBirth: this._Dateofbirth,
 street: this._street,
 housenumber: this._housenumber,
 country: this._country,
@@ -1223,7 +1223,7 @@ this._errorMessages.push("Failed to register.");
                     type="date"
                     name="dateofbirth"
                     placeholder="03-06-2006"
-                    .value=${this._birthday}
+                    .value=${this._Dateofbirtg}
                     @change=${this.onDateofbirth}
                 />
             </div>
@@ -1347,7 +1347,7 @@ this._errorMessages.push("Failed to register.");
     }
 
     private onDateofbirth(event: InputEvent): void {
-        this._birthday = (event.target as HTMLInputElement).value;
+        this._Dateofbirth = (event.target as HTMLInputElement).value;
     }
     private onStreet(event: InputEvent): void {
         this._street = (event.target as HTMLInputElement).value;
