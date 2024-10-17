@@ -4,7 +4,7 @@
  */
 import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import { removeOrderItemToCart } from "../services/OrderItemService"; //abstraction\ abstractie
+import { removeOrderItemFunction } from "../services/OrderItemService"; //abstraction\ abstractie
 import { FetchOrderService } from "../services/OrderItemService"; //abstraction\ abstractie
 import { OrderItem } from "@shared/types"; //abstraction\ abstractie
 
@@ -104,17 +104,17 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
         margin-bottom: 30px;
     }
 `;
-   // private items = [
+    // private items = [
     //    { id: 1, name: "Game [Zelda: BOTW]", quantity: 1, price: 60.00 },
-      //  { id: 2, name: "Merch [Cup]", quantity: 2, price: 40.00 }
-  //  ];
+    //  { id: 2, name: "Merch [Cup]", quantity: 2, price: 40.00 }
+    //  ];
 
     private shipmentCost = 0.00;
     private discount = 0.00;
     private vatPercentage = 21;
 
     private get totalAmount(): number {
-        const subtotal: number = Array.isArray(this.items) 
+        const subtotal: number = Array.isArray(this.items)
             ? this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
             : 0;
         const vat: number = subtotal * (this.vatPercentage / 100);
@@ -129,7 +129,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
     private previousStep(): void {
         if (this.currentStep > 1) this.currentStep--;
     }
-      
+
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
         try {
@@ -138,10 +138,10 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
             console.error("Error fetching cart items:", error);
         }
     }
-  
+
     private fetchService: FetchOrderService = new FetchOrderService();
 
-   
+
     private async fetchCartItems(): Promise<void> {
         try {
             const fetchedItems: any = await this.fetchService.fetchCartItems();
@@ -165,6 +165,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
 
     // Step 1: Order Overview
     private renderOrderOverview(): TemplateResult {
+        console.log("Items in cart:", this.items);
         return html`
             <div class="order-overview">
                 <h1>Shopping Cart</h1>
@@ -191,9 +192,9 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                                     <td>${item.name}</td>
                                     <td>${item.quantity}x</td>
                                     <td>€${(item.price * item.quantity).toFixed(2)}</td>
-                                    <td>
-                                        <button class="remove-btn" @click="${(): any => this.removeItem(item.id)}">Remove</button>
-                                    </td>
+                                  <td>
+   <button @click=${():any => this.removeItem(item.order_item_id)}>Remove</button>
+</td>
                                 </tr>
                             `) : html`<tr><td colspan="4">No items in cart</td></tr>`}
                         </tbody>
@@ -272,7 +273,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                 <p>We will send you a confirmation of your order via email.</p>
                 <div class="buttons">
                     <button @click="${this.previousStep}">Order Overview</button>
-                    <button @click="${():any => console.log("Continue shopping")}">Continue Shopping</button>
+                    <button @click="${(): any => console.log("Continue shopping")}">Continue Shopping</button>
                 </div>
             </div>
         `;
@@ -281,17 +282,24 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
     private handleQuantityChange(event: Event, itemId: number): void {
         const selectElement: any = event.target as HTMLSelectElement;
         const newQuantity: number = parseInt(selectElement.value, 10);
-        this.items = this.items.map(item => 
+        this.items = this.items.map(item =>
             item.id === itemId ? { ...item, quantity: newQuantity } : item
         );
         this.requestUpdate();
     }
 
+    private RemoveService: removeOrderItemFunction = new removeOrderItemFunction();
+
     private async removeItem(orderItemId: number): Promise<void> {
-        const response: any = await removeOrderItemToCart(orderItemId); // Call the modified function
-        console.log("Attempting to remove item with ID:", orderItemId);
+        console.log("Attempting to remove item with ID:", orderItemId); // Log the ID being removed
+        const response: any = await this.RemoveService.removeOrderItemToCart(orderItemId); // Ensure the ID is passed correctly
+    
         if (response) {
-            this.items = this.items.filter(item => item.id !== orderItemId);
+            console.log("Response from server:", response); // Log the server response
+            this.items = this.items.filter(item => {
+                console.log("Filtering item:", item.order_item_id); // Log each item's ID
+                return item.order_item_id !== orderItemId; // Filter out the item to remove
+            });
             this.requestUpdate();
         } else {
             console.error("Error removing item from cart.");

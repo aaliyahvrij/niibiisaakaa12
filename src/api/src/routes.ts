@@ -79,6 +79,12 @@ router.use(handleTokenBasedAuthentication);
 //     asyncHandler(async (req, res) => orderItemController.addOrderItemToCart(req, res))
 // );
 
+//NOTE: removeOrderToCart
+router.delete(
+    "/cart/remove",
+    asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
+);
+
 router.post(
     "/cart/add",
     asyncHandler(async (req, res) => orderItemController.addItemToCart(req, res))

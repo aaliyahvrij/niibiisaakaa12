@@ -71,32 +71,44 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
         return undefined;
     }
 }
-export async function removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
-    if (!orderItemId) {
-        console.error("Invalid order item ID");
-        return undefined;
-    }
 
-    try {
-        const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                orderItemId: orderItemId, // Send the orderItemId in the request body
-            }),
-        });
+export class removeOrderItemFunction {
+    private _tokenService: TokenService = new TokenService(); 
+   
+    public async removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
+        const authToken: string | undefined = this._tokenService.getToken(); 
+        
+          // Log the token and the order item ID
+    console.log("Authorization token:", authToken);
+    console.log("Sending order item ID:", orderItemId);
 
-        if (!response.ok) {
-            console.error("Failed to remove order item from cart:", response);
+        if (!orderItemId) {
+            console.error("Invalid order item ID");
             return undefined;
         }
-
-        return response;
-    } catch (error) {
-        console.error("Error in removeOrderItemToCart:", error);
-        return undefined;
+    
+        try {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                },
+                body: JSON.stringify({
+                    orderItemId: orderItemId, // Send the orderItemId in the request body
+                }),
+            });
+    
+            if (!response.ok) {
+                console.error("Failed to remove order item from cart:", response);
+                return undefined;
+            }
+    
+            return response;
+        } catch (error) {
+            console.error("Error in removeOrderItemToCart:", error);
+            return undefined;
+        }
     }
 }
 /**
