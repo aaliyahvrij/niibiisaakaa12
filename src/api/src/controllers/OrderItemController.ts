@@ -273,25 +273,26 @@ export class OrderItemController {
             const connection: any = await getConnection();
 
             // 1. Check if an order already exists for this user
-            const orderQuery: string = "SELECT * FROM `order` WHERE user_id = ?";
-            const [order] = await queryDatabase(connection, orderQuery, [userId]);
+            const cartQuery: string = "SELECT * FROM `cart` WHERE user_id = ?";
+            const [cart] = await queryDatabase(connection, cartQuery, [userId]);
 
-            let orderId: number;
+            let cartId: number;
 
-            if (!order) {
+            if (!cart) {
                 // 2. If no order exists, create a new one
-                const createOrderQuery: string = "INSERT INTO `order` (user_id) VALUES (?)";
-                const result: ResultSetHeader = await queryDatabase(connection, createOrderQuery, [userId]);
-                orderId = result.insertId;
+                const createCartQuery: string = "INSERT INTO `cart` (user_id) VALUES (?)";
+                const result: ResultSetHeader = await queryDatabase(connection, createCartQuery, [userId]);
+                cartId = result.insertId;
             } else {
-                orderId = order.order_id;
+                cartId = cart.cart_id;
+                console.log(cartId);
             }
 
             // 3. Insert or update the order item
             const insertOrderItemQuery: string = `
-            INSERT INTO order_item (order_id, item_id, quantity)
+            INSERT INTO order_item (cart_id, item_id, quantity)
             VALUES (?)`;
-            await queryDatabase(connection, insertOrderItemQuery, [orderId, itemId, amount]);
+            await queryDatabase(connection, insertOrderItemQuery, [cartId, itemId, amount]);
 
             res.status(200).json({ message: "Item added to cart" });
         } catch (error) {
