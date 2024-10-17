@@ -126,7 +126,7 @@ export class FetchOrderService {
      * @returns {Promise<CartItem[]>} - A promise that resolves to an array of cart items.
      *                                'CartItem[]' represents an array of objects adhering to the 'CartItem' type.
      */
-    public async fetchCartItems(): Promise<CartItem[]> { 
+    public async fetchOrderItems(): Promise<CartItem[]> { 
         // Retrieve the token from TokenService. The type is 'string | undefined' because the token may be absent.
         const authToken: string | undefined = this._tokenService.getToken(); 
 
