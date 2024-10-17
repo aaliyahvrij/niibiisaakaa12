@@ -355,7 +355,7 @@ public render(): TemplateResult {
             <img src="${game.thumbnail_url}" alt="${game.name}" />
             <h2>${game.name}</h2>
             <p>${this.truncateDescription(game.description, 2)}</p>
-            <button class="infoButton">More info</button>
+            <detail-button .productId="${game.item_id}"></detail-button>
 
             <div class="price">
               <p>€${game.price}</p>

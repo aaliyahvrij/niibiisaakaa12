@@ -6,7 +6,6 @@ import { OrderItem } from "@shared/types/OrderItem";
 import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 //import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
-import { Item } from "@shared/types";
 
 
 /** Enumeration to keep track of all the different pages */
@@ -484,11 +483,6 @@ footer {
     // @ts-expect-error
     private _isLoading: boolean = true;
 
-
-
-    @state()
-    private _productDetails: Item[] = [];
-
     @state()
     private _isLoggedIn: boolean = false;
 
@@ -503,6 +497,9 @@ footer {
 
     @state()
     private _errorMessages: string[] = [];
+
+    @state()
+    private _selectedProductId: string | null = null;
 
     public _userService: UserService = new UserService();
     private _orderItemService: OrderItemService = new OrderItemService();
@@ -523,6 +520,7 @@ footer {
 
         await this.getWelcome();
         await this.getOrderItems();
+        this.addEventListener("change-page", this._handlePageChange as EventListener);
     }
 
     /**
@@ -563,16 +561,16 @@ footer {
         this._orderItems = result;
     }
 
+    private _handlePageChange = (event: CustomEvent<{ page: string; productId: string }>): void => {
+        this._currentPage = RouterPage[event.detail.page as keyof typeof RouterPage];
+        this._selectedProductId = event.detail.productId;
+    };
+
     /**
      * Renders the components
      */
     protected render(): TemplateResult {
         let contentTemplate: TemplateResult;
-    
-        // Controleer de huidige pagina om te bepalen of de details moeten worden weergegeven
-        if (this._currentPage === RouterPage.ProductDetail) {
-            return this.renderDetails(); // renderDetails wordt hier aangeroepen als de pagina ProductDetail is
-        }
     
         // Gebruik de switch-statement voor andere pagina’s
         switch (this._currentPage) {
@@ -593,6 +591,9 @@ footer {
                 break;
             case RouterPage.Cart:
                 contentTemplate = html`<shopping-cart></shopping-cart>`;
+                break;
+            case RouterPage.ProductDetail:
+                contentTemplate = html`<product-details .productId="${this._selectedProductId}"></product-details>`;
                 break;
             default:
                 contentTemplate = this.renderHome();
@@ -638,27 +639,6 @@ footer {
 </body>
 
         `;
-    }
-    
-
-    /**
-     * Get product info by id
-     */
-    private async getItemById(id: string): Promise<void> {
-        console.log("Fetching item by ID:", id);
-        // eslint-disable-next-line @typescript-eslint/typedef
-        const result = (await this._orderItemService.getProductById(id))?.map((orderItem) => ({
-            ...orderItem,
-            item_id: orderItem.id, // Zet 'id' om naar 'item_id'
-        })) as unknown as Item[];
-    
-        if (!result) {
-            console.error("No details found for item ID:", id);
-            return;
-        }
-    
-        console.log("Item details fetched:", result);
-        this._productDetails = result;
     }
     
 
@@ -821,24 +801,6 @@ footer {
 
         this._cartItemsCount = result;
     }
-
-    /**
-     * Loads item details based on the provided ID and navigates to the details page.
-     *
-     * @param id The ID of the item to load details for
-     */
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
-    private async loadItemDetails(id: string): Promise<void> {
-        console.log("Loading item details for ID:", id);
-        if (!id || id === "undefined") {
-            console.error("Invalid product ID.");
-            return;
-        }
-        window.history.pushState({}, "", `/product-detail?id=${id}`);
-        this._currentPage = RouterPage.ProductDetail;
-        await this.getItemById(id); 
-    }
     
     
 
@@ -881,6 +843,7 @@ footer {
                               Add to Cart
                           </button>`
                         : nothing}
+                    <detail-button .productId="${orderItem.item_id}"></detail-button>
                 </div>
             `;
         });
@@ -969,51 +932,6 @@ footer {
         `;
     }
 
-    /**
-     * Renders the details page
-     */
-    private renderDetails(): TemplateResult {
-        if (!this._productDetails || this._productDetails.length === 0) {
-            console.error("Product details zijn niet geladen of ontbreken.");
-            return html`<div>Productgegevens laden... Even geduld alstublieft.</div>`;
-        }
-    
-        // Debugging bericht om te verifiëren dat _productDetails data heeft
-        console.log("Rendering product details:", this._productDetails);
-    
-        return html`
-            <div class="product-details-container">
-                <h1 class="product-title">${this._productDetails[0]?.name ?? "Naam onbekend"}</h1>
-                <div class="product-banner">
-                    <img
-                        class="product-thumbnail"
-                        src="${this._productDetails[0]?.thumbnail_url ?? ""}"
-                        alt="Product Thumbnail"
-                    />
-                    <div class="price-cart">
-                        <p class="product-price">€${this._productDetails[0]?.price ?? "Prijs onbekend"}</p>
-                        <button class="add-to-cart">Add to Cart</button>
-                    </div>
-                </div>
-    
-                <div class="product-meta">
-                    <div class="product-details">
-                        <h2>Description</h2>
-                        <p>${this._productDetails[0]?.description ?? "Beschrijving niet beschikbaar"}</p>
-                    </div>
-                    <div class="product-metadata">
-                        <h2>Information</h2>
-                        <ul>
-                            <li>Release Date: 26 September 2024</li>
-                            <li>Genre: Horror</li>
-                            <li>Platform: PC</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-    
     /**
      * Renders the merch page
      */
