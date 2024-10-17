@@ -253,16 +253,16 @@ export class MerchPage extends LitElement {
         const target: HTMLInputElement = event.target as HTMLInputElement;
         this.searchQuery = target.value.toLowerCase();
         console.log("search", this.searchQuery); // Debugging
-    
+
         this.searchMerch();
     }
-    
+
     public searchMerch(): void {
         console.log("searhing merch...", this.searchQuery); // Debugging
         if (this.searchQuery === "") {
             void this.getMerchItems();
         } else {
-            this._merchItems = this._merchItems.filter(merch =>
+            this._merchItems = this._merchItems.filter((merch) =>
                 merch.name.toLowerCase().includes(this.searchQuery)
             );
             console.log("found merch", this._merchItems); // Debugging
@@ -360,7 +360,7 @@ export class MerchPage extends LitElement {
 
     // Confirm the item in the cart and send the API request
     private confirmAddToCart(merchItem: MerchItem): void {
-        const count: number = this.countMap.get(merchItem.item_id) || 0; // Get the current count
+        const count: number = this.countMap.get(merchItem.item_id) || 0;
         if (count > 0) {
             // Only proceed if there are items to add
             this.addOrderItemToCart(merchItem.item_id, count);
