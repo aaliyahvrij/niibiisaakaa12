@@ -10,7 +10,6 @@ export class ProductController {
     * @param res Response object 
     * @returns {promise<void>}
     */
-
     public async GetAllGames (_ : Request, res: Response): Promise<void> {
 
         let connection: any = null;

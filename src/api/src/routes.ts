@@ -4,15 +4,13 @@ import { handleTokenBasedAuthentication } from "./middlewares/authenticationMidd
 import { UserController } from "./controllers/UserController";
 import { OrderItemController } from "./controllers/OrderItemController";
 import asyncHandler from "express-async-handler";
-
-import { ProductController } from "./controllers/ProductController";
 //import { ProductController } from "./controllers/ProductController";
+
 export const router: Router = Router();
 
 const userController: UserController = new UserController();
 const orderItemController: OrderItemController = new OrderItemController();
-
-const productController: ProductController = new ProductController();
+//const productController: ProductController = new ProductController();
 
 router.get("/", (_, res) => {
     res.send("API is up and running!");
@@ -44,10 +42,13 @@ router.post("/users/login", (req, res) => userController.login(req, res));
 router.get("/orderItems", orderItemController.getAll);
 
 // NOTE: productController
-router.get("/GetAllGames", (res, req, next) => {
-    productController.GetAllGames(res, req).catch(next);
-});
+router.get("/GetAllGames", asyncHandler((req, res) => 
+    orderItemController.GetAllGames(req, res))
+);
 
+router.get("/GetGameById/:gameId1/:gameId2/:gameId3/:gameId4", asyncHandler((req, res) => 
+    orderItemController.GetGameById(req, res))
+);
 
 
 //NOTE: orderItemConroller
