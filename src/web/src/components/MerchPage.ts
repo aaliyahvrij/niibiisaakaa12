@@ -1,12 +1,14 @@
 import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { MerchItem } from "../../../shared/types/MerchItem";
-import { CartService, MerchItemService } from "../services/OrderItemService";
+import { addItemToCart, CartService, MerchItemService } from "../services/OrderItemService";
+import { UserService } from "../services/UserService";
 //import { OrderItem } from "@shared/types";
 
 @customElement("merch-page")
 export class MerchPage extends LitElement {
     public static styles = css`
+        /* General Page Layout */
         header {
             background-color: #fbfbfa;
             padding: 10px;
@@ -34,61 +36,128 @@ export class MerchPage extends LitElement {
             cursor: pointer;
         }
 
-        .merch-container {
-            display: flex;
-        }
-
+        /* Grid Layout for Merch Items */
         .merch-items {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 columns per row */
+            gap: 20px;
+            padding: 20px;
         }
 
+        /* Individual Merch Item Styling */
         .merch-item {
-            background-color: lightgrey;
-            padding: 20px;
-            margin: 10px;
-            width: 250px;
-            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            width: 100%;
+            max-width: 250px;
             text-align: center;
-            color: white;
-            align-items: stretch;
+        }
+
+        .merch-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .merch-item img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
         }
 
         .merch-item h2 {
-            font-size: 1.5em;
-            margin-bottom: 10px;
-            color: #1e1e1e;
+            font-size: 18px;
+            color: #333;
+            margin: 10px 0 5px;
+            text-align: center;
         }
 
         .merch-item p {
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            height: auto;
-            max-height: calc(1.2em * 3);
-            color: #1e1e1e;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
         }
 
+        .merch-item .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2a377b;
+            margin-top: 10px;
+        }
+
+        /* Button styling for adding to cart */
         .merch-item button {
-            margin: 20px 10px 30px;
-            width: 90%;
-            padding: 10px;
-            background-color: #303655;
+            padding: 10px 15px;
+            background-color: #2a377b;
             color: white;
             border: none;
             border-radius: 5px;
             cursor: pointer;
-            transition: background-color 0.3s ease;
+            margin-top: 10px;
+            transition: background-color 0.3s;
         }
 
-        .merch-item p:last-of-type {
-            font-size: 1.2em;
-            font-weight: bold;
-            margin-top: 15px;
+        .merch-item button:hover {
+            background-color: #1f2c5d;
+        }
+
+        /* Responsive Grid Adjustments */
+        @media (max-width: 1024px) {
+            .merch-items {
+                grid-template-columns: repeat(2, 1fr); /* 2 columns on medium screens */
+            }
+        }
+
+        @media (max-width: 600px) {
+            .merch-items {
+                grid-template-columns: repeat(1, 1fr); /* 1 column on small screens */
+            }
+        }
+
+        /* Body and Main Styling */
+        html,
+        body {
+            height: 100%; /* Ensure html and body take up full viewport height */
+        }
+
+        * {
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            min-height: calc(100vh - 100px); /* Account for header and footer */
+        }
+
+        .price {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: space-evenly;
+            align-items: baseline;
+            color: #1e1e1e;
+        }
+
+        .price button {
+            width: 50%;
+            background-color: #ecae20;
+        }
+
+        .price button:hover {
+            background-color: #c2901f;
         }
 
         .counter {
@@ -100,36 +169,53 @@ export class MerchPage extends LitElement {
         .countButton {
             display: flex;
             align-content: start;
-        }
-
-        .price {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            justify-content: flex-start;
-            align-items: baseline;
-            color: #1e1e1e;
-        }
-
-        .price button {
-            width: 50%;
-            background-color: #ecae20;
-            text-align: center;
+            justify-content: center;
         }
     `;
 
     @state()
     private _merchItems: MerchItem[] = [];
 
+    @state()
+    private _isLoggedIn: boolean = false;
+
+    @state()
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    private _isLoading: boolean = true;
+
+    @state()
+    private searchQuery: string = "";
+
     private countMap: Map<number, number> = new Map();
 
     private _merchItemService: MerchItemService = new MerchItemService();
     private cartService: CartService = new CartService();
+    public _userService: UserService = new UserService();
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
 
+        await this.getWelcome();
         await this.getMerchItems();
+    }
+
+    private async getWelcome(): Promise<void> {
+        this._isLoading = true; // Begin de loading state
+
+        try {
+            const result: any = await this._userService.getWelcome();
+            if (result) {
+                this._isLoggedIn = true;
+            } else {
+                this._isLoggedIn = false;
+            }
+        } catch (error) {
+            console.error("Error fetching welcome data:", error);
+            this._isLoggedIn = false;
+        }
+
+        this._isLoading = false; // Stop de loading state
     }
 
     public render(): TemplateResult {
@@ -163,11 +249,32 @@ export class MerchPage extends LitElement {
         this._merchItems = result;
     }
 
+    public handleSearchInputMerch(event: Event): void {
+        const target: HTMLInputElement = event.target as HTMLInputElement;
+        this.searchQuery = target.value.toLowerCase();
+        console.log("search", this.searchQuery); // Debugging
+
+        this.searchMerch();
+    }
+
+    public searchMerch(): void {
+        console.log("searhing merch...", this.searchQuery); // Debugging
+        if (this.searchQuery === "") {
+            void this.getMerchItems();
+        } else {
+            this._merchItems = this._merchItems.filter((merch) =>
+                merch.name.toLowerCase().includes(this.searchQuery)
+            );
+            console.log("found merch", this._merchItems); // Debugging
+        }
+    }
+
     private renderMerchItem(merchItem: MerchItem): TemplateResult {
         const count: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
 
-        return html`
-            <div class="merch-item">
+        if (this._isLoggedIn) {
+            return html`
+                 <div class="merch-item">
                 <h2>${merchItem.name}</h2>
                 <p>${merchItem.description}</p>
                 <button class="infoButton">More info</button>
@@ -179,11 +286,31 @@ export class MerchPage extends LitElement {
                     count > 0
                         ? html` <div class="counter">
                               <button @click="${(): void => this.decrementItem(merchItem)}">-</button>
-                              <button class="countButton">Confirm ${count}</button>
+                              <button
+                                  class="countButton"
+                                  @click="${(): void => this.confirmAddToCart(merchItem)}"
+                              >
+                                  Confirm ${count}
+                              </button>
                               <button @click="${(): void => this.incrementItem(merchItem)}">+</button>
                           </div>`
                         : html`<button @click="${(): void => this.addToCart(merchItem)}">Add to Cart</button>`
                 }
+                    </div>
+            </div>
+
+            `;
+        }
+
+        return html`
+
+            <div class="merch-item">
+                <h2>${merchItem.name}</h2>
+                <p>${merchItem.description}</p>
+                <button class="infoButton">More info</button>
+
+                <div class="price"
+                <p>€ ${merchItem.price}</p>                
                     </div>
             </div>
         `;
@@ -203,7 +330,7 @@ export class MerchPage extends LitElement {
     }
 
     private decrementItem(merchItem: MerchItem): void {
-        const currentCount: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
+        const currentCount: number = this.countMap.get(merchItem.item_id) || 0;
         if (currentCount > 0) {
             this.countMap.set(merchItem.item_id, currentCount - 1); // Decrement the count
             this.cartService.adjustItemCount(merchItem.item_id, "decrement");
@@ -212,5 +339,31 @@ export class MerchPage extends LitElement {
             this.countMap.delete(merchItem.item_id); // Remove item if amount is 0
         }
         this.requestUpdate(); // Trigger re-render
+    }
+
+    private addOrderItemToCart(orderItemId: number, amount: number): void {
+        this.cartService.adjustItemCount(orderItemId, "increment"); // Ensure the local cart state is updated
+
+        // Call the service to add the item to the backend cart
+        addItemToCart(orderItemId, amount)
+            .then((response) => {
+                if (response) {
+                    this.countMap.set(orderItemId, 0); // Reset the count in the local map after confirmation
+                    this.requestUpdate(); // Trigger re-render if needed
+                    console.log("Item successfully added to the cart");
+                }
+            })
+            .catch((error) => {
+                console.error("Failed to add item to the cart:", error);
+            });
+    }
+
+    // Confirm the item in the cart and send the API request
+    private confirmAddToCart(merchItem: MerchItem): void {
+        const count: number = this.countMap.get(merchItem.item_id) || 0;
+        if (count > 0) {
+            // Only proceed if there are items to add
+            this.addOrderItemToCart(merchItem.item_id, count);
+        }
     }
 }

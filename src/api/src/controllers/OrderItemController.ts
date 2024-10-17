@@ -151,30 +151,30 @@ export class OrderItemController {
         }
     }
 
-    public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
-        const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
-        const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
+    // public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
+    //     const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
+    //     const userId: number = req.user!.user_id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
+    //     console.log(userId);
+    //     try {
+    //         const connection: any = await getConnection(); // Gets a connection to the database.
 
-        try {
-            const connection: any = await getConnection(); // Gets a connection to the database.
+    //         // Executes an SQL query to insert the new order item into the 'order_item' table.
+    //         // It links the order item with the orderitemid, using 'itemid' and the 'quantity' to insert.
+    //         await queryDatabase(
+    //             connection,
+    //             "INSERT INTO order_item (order_item_id, item_id, quantity) VALUES (?, ?, ?)",
+    //             [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
+    //         );
 
-            // Executes an SQL query to insert the new order item into the 'order_item' table.
-            // It links the order item with the orderitemid, using 'itemid' and the 'quantity' to insert.
-            await queryDatabase(
-                connection,
-                "INSERT INTO order_item (order_item_id, item_id, quantity) VALUES (?, ?, ?)",
-                [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
-            );
-
-            connection.release(); // Releases the database connection after the query has been executed.
-            res.status(200).json({ message: "Item successfully added to cart" }); // Sends a success message back to the client.
-        } catch (error) {
-            // If an error occurs during the process, it catches the error, logs it to the console,
-            // and sends a 500 HTTP response indicating that adding the item to the cart failed.
-            console.error("Error adding item to cart:", error);
-            res.status(500).json({ message: "Failed to add item to cart" });
-        }
-    }
+    //         connection.release(); // Releases the database connection after the query has been executed.
+    //         res.status(200).json({ message: "Item successfully added to cart" }); // Sends a success message back to the client.
+    //     } catch (error) {
+    //         // If an error occurs during the process, it catches the error, logs it to the console,
+    //         // and sends a 500 HTTP response indicating that adding the item to the cart failed.
+    //         console.error("Error adding item to cart:", error);
+    //         res.status(500).json({ message: "Failed to add item to cart" });
+    //     }
+    // }
 
     /**
      * removes an order item to the shopping cart for a user.
@@ -257,6 +257,46 @@ export class OrderItemController {
         } catch (error) {
             console.error("Error retrieving item data:", error);
             res.status(500).json({ message: "Server error retrieving data." });
+        }
+    }
+
+    public async addItemToCart(req: Request, res: Response): Promise<void> {
+        const userId: number = req.user!.user_id;
+        const { itemId, amount } = req.body;
+
+        if (!userId || !itemId || !amount) {
+            res.status(400).json({ message: "Missing parameters" });
+            return;
+        }
+
+        try {
+            const connection: any = await getConnection();
+
+            // 1. Check if an order already exists for this user
+            const orderQuery: string = "SELECT * FROM `order` WHERE user_id = ?";
+            const [order] = await queryDatabase(connection, orderQuery, [userId]);
+
+            let orderId: number;
+
+            if (!order) {
+                // 2. If no order exists, create a new one
+                const createOrderQuery: string = "INSERT INTO `order` (user_id) VALUES (?)";
+                const result: ResultSetHeader = await queryDatabase(connection, createOrderQuery, [userId]);
+                orderId = result.insertId;
+            } else {
+                orderId = order.order_id;
+            }
+
+            // 3. Insert or update the order item
+            const insertOrderItemQuery: string = `
+            INSERT INTO order_item (order_id, item_id, quantity)
+            VALUES (?)`;
+            await queryDatabase(connection, insertOrderItemQuery, [orderId, itemId, amount]);
+
+            res.status(200).json({ message: "Item added to cart" });
+        } catch (error) {
+            console.error("Error adding item to cart:", error);
+            res.status(500).json({ message: "Error adding item to cart" });
         }
     }
 }
