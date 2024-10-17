@@ -167,7 +167,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
     private renderOrderOverview(): TemplateResult {
         return html`
             <div class="order-overview">
-                <h1>Order Review</h1>
+                <h1>Shopping Cart</h1>
                 <div class="order-items">
                     <table>
                         <thead>
