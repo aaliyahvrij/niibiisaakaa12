@@ -33,12 +33,8 @@ export class OrderItemService {
      */
    // Voorbeeld in OrderItemService
 public async getProductById(item_id: string): Promise<OrderItem[] | undefined> {
-    const authToken: string | undefined = this._tokenService.getToken();
-    const response: Response = await fetch(`http://localhost:3001/orderItemById/${item_id}`, {
+    const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById/${item_id}`, {
         method: "GET",
-        headers: {
-            Authorization: `Bearer ${authToken}`,
-        },
     });
     if (response.ok) {
         return await response.json();

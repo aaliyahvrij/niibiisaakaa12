@@ -122,13 +122,10 @@ export class ProductDetail extends LitElement {
             line-height: 1.6;
             color: #333;
         }
-
-        /* Voeg hier de hoofdpagina CSS toe als dat nodig is */
-        @import "path/to/your/main.css"; /* Zorg ervoor dat je het juiste pad opgeeft */
     `;
 
     @state()
-    private _product: OrderItem[] | null = null;
+    private _product: OrderItem | null = null;
 
     @property({ type: String })
     private productId: string | null = null;
@@ -137,7 +134,6 @@ export class ProductDetail extends LitElement {
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
-        console.log(this.productId);
         if (this.productId) {
             await this.getItemById();
         }
@@ -152,7 +148,7 @@ export class ProductDetail extends LitElement {
             return;
         }
 
-        this._product = result;
+        this._product = result[0];
     }  
 
     protected render(): TemplateResult {
@@ -162,15 +158,15 @@ export class ProductDetail extends LitElement {
     
         return html`
             <div class="product-details-container">
-                <h1 class="product-title">${this._product[0]?.name ?? "Naam onbekend"}</h1>
+                <h1 class="product-title">${this._product.name}</h1>
                 <div class="product-banner">
                     <img
                         class="product-thumbnail"
-                        src="${this._product[0]?.thumbnail_url ?? ""}"
+                        src="${this._product.thumbnail_url}"
                         alt="Product Thumbnail"
                     />
                     <div class="price-cart">
-                        <p class="product-price">€${this._product[0]?.price ?? "Prijs onbekend"}</p>
+                        <p class="product-price">€${this._product.price}</p>
                         <button class="add-to-cart">Add to Cart</button>
                     </div>
                 </div>
@@ -178,7 +174,7 @@ export class ProductDetail extends LitElement {
                 <div class="product-meta">
                     <div class="product-details">
                         <h2>Description</h2>
-                        <p>${this._product[0]?.description ?? "Beschrijving niet beschikbaar"}</p>
+                        <p>${this._product.description}</p>
                     </div>
                     <div class="product-metadata">
                         <h2>Information</h2>

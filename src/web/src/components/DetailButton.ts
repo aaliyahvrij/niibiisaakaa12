@@ -17,9 +17,6 @@ export class DetailButton extends LitElement {
         .detailButton:hover {
             background-color: #505364;  
         }
-
-        /* Voeg hier de hoofdpagina CSS toe als dat nodig is */
-        @import "path/to/your/main.css"; /* Zorg ervoor dat je het juiste pad opgeeft */
     `;
 
     @state()
