@@ -1,6 +1,6 @@
 import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { MerchItem } from "../../../shared/types/MerchItem";
+import { MerchItem } from "@shared/types/MerchItem";
 import { addItemToCart, CartService, MerchItemService } from "../services/OrderItemService";
 import { UserService } from "../services/UserService";
 //import { OrderItem } from "@shared/types";

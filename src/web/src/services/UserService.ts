@@ -2,6 +2,7 @@ import { UserLoginFormModel } from "@shared/formModels/UserLoginFormModel";
 import { UserRegisterFormModel } from "@shared/formModels/UserRegisterFormModel";
 import { TokenService } from "./TokenService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
+import { UserData } from "@shared/types/UserData";
 
 const headers: { "Content-Type": string } = {
     "Content-Type": "application/json",
@@ -30,15 +31,14 @@ export class UserService {
         const json: any = await response.json(); // Lees de response body één keer
 
         if (!response.ok) {
-            console.error(response);
-
-            return false;
+            console.error("Login failed:", json.message);
+            return { success: false, message: json.message };
         }
 
         if (json.token) {
+            console.log("Storing token:", json.token); // Log de token
             this._tokenService.setToken(json.token);
-
-            return true;
+            return { success: true };
         }
 
         return { success: false, message: "Unknown error occurred" };
