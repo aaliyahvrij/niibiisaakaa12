@@ -45,17 +45,18 @@ export class HomePage extends LitElement {
         transform: translateY(-5px);
     }
 
-     `;
+    `;
 
 
     @state()
     public games: GameItem[] = [];
     public gamesId: GameItem[] = [];
     public idGame: number = 0; 
-    public GameId1 : number = 0;
-    public GameId2 : number = 0;
-    public GameId3 : number = 0;
-    public GameId4 : number = 0;
+    public rightNumberId1: any = [];
+    public rightNumberId2: any = [];
+    public rightNumberId3: any = [];
+    public rightNumberId4: any = [];
+
     public game1: GameItem | undefined;
     public game2: GameItem | undefined ;
     public game3: GameItem | undefined ;
@@ -113,7 +114,12 @@ export class HomePage extends LitElement {
             return;
         }
 
+
+
         this.gamesId = result;
+
+        const rightNumberId: any = this.gamesId.at(33);
+        console.log (rightNumberId);
 
     }
 
@@ -129,6 +135,11 @@ export class HomePage extends LitElement {
     public async renders4UniqueIds(): Promise<void> {
         await this.handlingData();
         const generatedIds: number[] = [];  // Array to store the unique game IDs
+
+        let GameId1 : number = 0;
+        let GameId2 : number = 0;
+        let GameId3 : number = 0;
+        let GameId4 : number = 0;
     
         // Helper function to make sure all the id's are unique 
         const  generateUniqueId: any = async (): Promise<number> => {
@@ -143,20 +154,26 @@ export class HomePage extends LitElement {
         };
     
         // Generate unique IDs and assign them
-        this.GameId1 = await generateUniqueId();
-        generatedIds.push(this.GameId1);  // Store the unique ID in the array
+        GameId1 = await generateUniqueId();
+        generatedIds.push(GameId1);  // Store the unique ID in the array
     
-        this.GameId2 = await generateUniqueId();
-        generatedIds.push(this.GameId2);
+        GameId2 = await generateUniqueId();
+        generatedIds.push(GameId2);
     
-        this.GameId3 = await generateUniqueId();
-        generatedIds.push(this.GameId3);
+        GameId3 = await generateUniqueId();
+        generatedIds.push(GameId3);
     
-        this.GameId4 = await generateUniqueId();
-        generatedIds.push(this.GameId4);
+        GameId4 = await generateUniqueId();
+        generatedIds.push(GameId4);
     
         // Log the unique game IDs
-        console.log(this.GameId1, this.GameId2, this.GameId3, this.GameId4, "differant ids");
+        console.log(GameId1, GameId2, GameId3, GameId4, "differant places for the numbers");
+
+        this.rightNumberId1 = this.gamesId.at(GameId1);
+        this.rightNumberId2 = this.gamesId.at(GameId2);
+        this.rightNumberId3 = this.gamesId.at(GameId3);
+        this.rightNumberId4 = this.gamesId.at(GameId4);
+        console.log (this.rightNumberId1.item_id, this.rightNumberId2.item_id, this.rightNumberId3.item_id, this.rightNumberId4.item_id, "these are the real id's");
     }
     
 
@@ -164,10 +181,11 @@ export class HomePage extends LitElement {
     public async fetchData4Games(): Promise<GameItem[] | undefined> {
         await this.renders4UniqueIds();
 
-        const gameId1: any = this.GameId1;  
-        const gameId2: any = this.GameId2;  
-        const gameId3: any = this.GameId3;  
-        const gameId4: any = this.GameId4; 
+        const gameId1: any = this.rightNumberId1.item_id;  
+        const gameId2: any = this.rightNumberId2.item_id;  
+        const gameId3: any = this.rightNumberId3.item_id;  
+        const gameId4: any = this.rightNumberId4.item_id; 
+
 
         //fetch makes it a get request 
         const response: Response = await fetch(`http://localhost:3001/GetGameById/${gameId1}$/${gameId2}$/${gameId3}$/${gameId4}$`); // this is an temporary solution to the problem i am having with fetching Data from the database, it is to be changed before being deployed the website!!
@@ -203,11 +221,6 @@ export class HomePage extends LitElement {
         this.game3 = result[2];
         this.game4 = result[3];
     
-        //console.log("Game 1:", this.game1);
-        //console.log("Game 2:", this.game2);
-        //console.log("Game 3:", this.game3);
-        //console.log("Game 4:", this.game4);
-
         console.log( "handling 4");
         console.log(result);
     }
