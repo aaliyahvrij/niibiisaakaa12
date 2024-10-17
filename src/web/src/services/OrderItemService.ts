@@ -132,7 +132,7 @@ export class FetchOrderService {
 
         try {
             // Make a 'GET' request to the server to fetch cart items.
-            const response: Response = await fetch(`${viteConfiguration.API_URL}api/cart`, {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}api/order`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",

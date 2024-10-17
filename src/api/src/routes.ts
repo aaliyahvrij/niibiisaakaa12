@@ -91,7 +91,7 @@ router.post(
 );
 
 router.get
-("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));
+("/api/order", asyncHandler(async (req,res,) => orderItemController.getOrderItem(req, res,)));
 
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));
