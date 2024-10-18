@@ -126,13 +126,13 @@ export class FetchOrderService {
      * @returns {Promise<CartItem[]>} - A promise that resolves to an array of cart items.
      *                                'CartItem[]' represents an array of objects adhering to the 'CartItem' type.
      */
-    public async fetchOrderItems(): Promise<CartItem[]> { 
+    public async fetchCartItems(): Promise<CartItem[]> { 
         // Retrieve the token from TokenService. The type is 'string | undefined' because the token may be absent.
         const authToken: string | undefined = this._tokenService.getToken(); 
 
         try {
             // Make a 'GET' request to the server to fetch cart items.
-            const response: Response = await fetch(`${viteConfiguration.API_URL}api/order`, {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}api/cart`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
@@ -237,3 +237,4 @@ export async function addItemToCart(itemId: number, amount: number): Promise<Res
         return undefined;
     }
 }
+

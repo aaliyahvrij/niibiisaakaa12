@@ -144,7 +144,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
 
     private async fetchCartItems(): Promise<void> {
         try {
-            const fetchedItems: any = await this.fetchService.fetchOrderItems();
+            const fetchedItems: any = await this.fetchService.fetchCartItems();
             this.items = Array.isArray(fetchedItems) ? fetchedItems : [];
             this.requestUpdate();
         } catch (error) {

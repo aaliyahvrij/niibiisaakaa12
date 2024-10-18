@@ -90,8 +90,6 @@ router.post(
     asyncHandler(async (req, res) => orderItemController.addItemToCart(req, res))
 );
 
-router.get
-("/api/order", asyncHandler(async (req,res,) => orderItemController.getOrderItem(req, res,)));
 
 router.get
 ("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));

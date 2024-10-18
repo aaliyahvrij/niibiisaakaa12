@@ -158,60 +158,6 @@ export class OrderItemController {
      * @param res {Response} - The response object used to send the cart data back to the client.
      * @returns {Promise<void>}
      */
-    public async getOrderItem(req: Request, res: Response): Promise<void> {
-        // Retrieve the user ID from the request's user object.
-        // The '?' safely checks if 'user' exists before accessing 'user_id', making the type 'number | undefined'.
-        const userId: number | undefined = req.user?.user_id;
-        console.log(userId); // Output the user ID to the console for debugging purposes.
-
-        // If the user ID is not present, respond with a 400 (Bad Request) and an error message.
-        if (!userId) {
-            res.status(400).json({ message: "User ID is missing in the token" });
-            return; // Exit the function early if the user ID is missing.
-        }
-
-        try {
-            // Establish a connection to the database.
-            // The 'any' type is used here because the connection's type is not strictly defined.
-            const connection: any = await getConnection();
-
-            // Execute a SQL query to fetch the order items for the specified user.
-            // The result is cast as a 'string' since we expect a JSON string of cart items.
-            const cartItems: string = await queryDatabase(
-                connection,
-                `SELECT oi.order_item_id, oi.order_id, oi.item_id, oi.quantity, 
-                    i.name, i.thumbnail_url, i.price
-             FROM order_item oi
-             JOIN item i ON oi.item_id = i.item_id
-             JOIN \`order\` o ON oi.order_id = o.order_id
-             WHERE o.user_id = ?`, // SQL query filtered using the user ID.
-                [userId] // The user ID is passed as a parameter to avoid SQL injection.
-            );
-
-            connection.release(); // Release the database connection after the query execution.
-
-            // If no items are returned, send a 200 status with a message indicating the cart is empty.
-            if (cartItems.length === 0) {
-                res.status(200).json({ message: "Cart is empty" });
-                return; // End function execution if there are no items in the cart.
-            }
-
-            // Send the fetched cart items as a JSON response.
-            res.status(200).json(cartItems);
-        } catch (error) {
-            // Log the error details for debugging.
-            console.error("Error fetching cart:", error);
-            // Respond with a 500 (Internal Server Error) if any exception occurs.
-            res.status(500).json({ message: "Error fetching cart." });
-        }
-    }
-    /**
-     * Fetches the cart items for a user based on their user ID.
-     *
-     * @param req {Request} - The request object containing user details (extracted from the token).
-     * @param res {Response} - The response object used to send the cart data back to the client.
-     * @returns {Promise<void>}
-     */
     public async getCartItem(req: Request, res: Response): Promise<void> {
         // Retrieve the user ID from the request's user object.
         // The '?' safely checks if 'user' exists before accessing 'user_id', making the type 'number | undefined'.
@@ -233,12 +179,13 @@ export class OrderItemController {
             // The result is cast as a 'string' since we expect a JSON string of cart items.
             const cartItems: string = await queryDatabase(
                 connection,
-                `SELECT oi.order_item_id, oi.order_id, oi.item_id, oi.quantity, 
-                    i.name, i.thumbnail_url, i.price
-             FROM order_item oi
-             JOIN item i ON oi.item_id = i.item_id
-             JOIN \`order\` o ON oi.order_id = o.order_id
-             WHERE o.user_id = ?`, // SQL query filtered using the user ID.
+                `
+    SELECT oi.order_item_id, oi.cart_id, oi.item_id, oi.quantity,
+           i.name, i.thumbnail_url, i.price
+    FROM order_item oi
+    JOIN item i ON oi.item_id = i.item_id
+    JOIN cart c ON oi.cart_id = c.cart_id
+    WHERE c.user_id = ?`,
                 [userId] // The user ID is passed as a parameter to avoid SQL injection.
             );
 
@@ -260,8 +207,6 @@ export class OrderItemController {
         }
     }
 
-
-
     /**
      * removes an order item to the shopping cart for a user.
      *
@@ -272,31 +217,31 @@ export class OrderItemController {
     public async removeOrderItemToCart(req: Request, res: Response): Promise<void> {
         // Log de hele request body
         console.log("Received request body:", req.body);
-    
+
         const { orderItemId } = req.body; // Destructureer orderItemId van request body
         console.log("Order item ID:", orderItemId);
-    
+
         if (!orderItemId) {
             res.status(400).json({ message: "Order item ID is required." });
             return;
         }
-    
+
         try {
             const connection: any = await getConnection();
-    
+
             // Verwijder het order item zonder userId
             const deleteResult: any = await queryDatabase(
                 connection,
                 "DELETE FROM order_item WHERE order_item_id = ?",
                 [orderItemId]
             );
-    
+
             // Controleer of de verwijdering succesvol was
             if (deleteResult.affectedRows === 0) {
                 res.status(404).json({ message: "Order item not found." });
                 return;
             }
-    
+
             res.status(200).json({ message: "Item successfully removed from cart." });
         } catch (error) {
             console.error("Error failed to delete item from cart:", error);
