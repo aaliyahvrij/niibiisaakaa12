@@ -1,7 +1,13 @@
 export type UserRegisterFormModel = {
     email: string;
     password: string;
-    name: string;
-};
+    username: string;
+    gender: string;
+    birthday: string;
+    street: string;
+    housenumber: string;
+    country: string;
 
+    
+};
 

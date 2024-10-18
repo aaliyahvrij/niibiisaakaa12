@@ -4,6 +4,7 @@ import { OrderItem } from "@shared/types";
 import { getConnection, queryDatabase } from "../services/databaseService";
 import { ResultSetHeader } from "mysql2";
 import { Connection } from "mysql2/promise";
+import { GameItem } from "@shared/types/GameItem";
 
 export class OrderItemController {
     /**
@@ -138,7 +139,7 @@ export class OrderItemController {
             // Group the results by item ID
             query += " GROUP BY i.item_id";
 
-            const gameItems: any = await queryDatabase(connection, query);
+            const gameItems: GameItem = await queryDatabase(connection, query);
 
             res.status(200).json(gameItems);
         } catch (error) {
