@@ -120,10 +120,13 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
         const vat: number = subtotal * (this.vatPercentage / 100);
         return subtotal + vat - this.discount;
     }
+    
+    private get totalOrderPrice(): number {
+        return this.items.reduce((acc, order) => acc + (order.price * order.quantity), 0);
+    }
 
-    // Step Navigation
     private nextStep(): void {
-        if (this.currentStep < 4) this.currentStep++;
+        if (this.currentStep < 5) this.currentStep++;
     }
 
     private previousStep(): void {
@@ -133,14 +136,14 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
         try {
-            await this.fetchCartItems(); // Await the fetch call
+            await this.fetchCartItems();
+    
         } catch (error) {
-            console.error("Error fetching cart items:", error);
+            console.error("Error during initialization:", error);
         }
     }
 
     private fetchService: FetchOrderService = new FetchOrderService();
-
 
     private async fetchCartItems(): Promise<void> {
         try {
@@ -154,21 +157,20 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
     public render(): TemplateResult {
         return html`
             <div class="container">
-                <!-- Render the step based on currentStep -->
-                ${this.currentStep === 1 ? this.renderOrderOverview() : ""}
+                ${this.currentStep === 1 ? this.renderShoppingCart() : ""}
                 ${this.currentStep === 2 ? this.renderShippingInfo() : ""}
                 ${this.currentStep === 3 ? this.renderPaymentDetails() : ""}
-                ${this.currentStep === 4 ? this.renderEndOrder() : ""}
+                ${this.currentStep === 4 ? this.renderOrderHistory() : ""}
+                ${this.currentStep === 5 ? this.renderEndOrder() : ""}
             </div>
         `;
     }
 
-    // Step 1: Order Overview
-    private renderOrderOverview(): TemplateResult {
-        console.log("Items in cart:", this.items);
+    private renderShoppingCart(): TemplateResult {
         return html`
             <div class="order-overview">
-                <h1>Shopping Cart</h1>
+                <h1>Your Shopping Cart</h1>
+                <p>Review the items in your cart before proceeding to checkout.</p>
                 <div class="order-items">
                     <table>
                         <thead>
@@ -182,21 +184,20 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                         <tbody>
                             ${Array.isArray(this.items) ? this.items.map(item => html`
                                 <tr>
+                                    <td>${item.name}</td>
                                     <td>
                                         <select @change="${(e: Event): void => this.handleQuantityChange(e, item.id)}">
                                             ${[1, 2, 3, 4, 5].map(qty => html`
-                                                <option value="${qty}" ?selected="${qty === item.quantity}">${qty}x</option>
+                                                <option value="${qty}" ?selected="${qty === item.quantity}">${qty}</option>
                                             `)}
                                         </select>
                                     </td>
-                                    <td>${item.name}</td>
-                                    <td>${item.quantity}x</td>
                                     <td>€${(item.price * item.quantity).toFixed(2)}</td>
-                                  <td>
-   <button @click=${():any => this.removeItem(item.order_item_id)}>Remove</button>
-</td>
+                                    <td>
+                                        <button @click="${(): any => this.removeItem(item.order_item_id)}">Remove</button>
+                                    </td>
                                 </tr>
-                            `) : html`<tr><td colspan="4">No items in cart</td></tr>`}
+                            `) : html`<tr><td colspan="4">No items in your cart.</td></tr>`}
                         </tbody>
                     </table>
                 </div>
@@ -207,13 +208,12 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                     <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
                 </div>
                 <div class="buttons">
-                    <button @click="${this.nextStep}">Next Step</button>
+                    <button @click="${this.nextStep}">Proceed to Shipping</button>
                 </div>
             </div>
         `;
     }
 
-    // Step 2: Shipping Information
     private renderShippingInfo(): TemplateResult {
         return html`
             <div class="step">
@@ -231,14 +231,13 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                     <input type="text" />
                 </form>
                 <div class="buttons">
-                    <button @click="${this.previousStep}">Previous Step</button>
-                    <button @click="${this.nextStep}">Next Step</button>
+                    <button @click="${this.previousStep}">Back to Cart</button>
+                    <button @click="${this.nextStep}">Proceed to Payment</button>
                 </div>
             </div>
         `;
     }
 
-    // Step 3: Payment Details
     private renderPaymentDetails(): TemplateResult {
         return html`
             <div class="step">
@@ -258,21 +257,58 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                     <input type="text" />
                 </form>
                 <div class="buttons">
-                    <button @click="${this.previousStep}">Previous Step</button>
-                    <button @click="${this.nextStep}">Confirm Order</button>
+                    <button @click="${this.previousStep}">Back to Shipping</button>
+                    <button @click="${this.nextStep}">Review Order</button>
                 </div>
             </div>
         `;
     }
 
-    // Step 4: End Order
+    private renderOrderHistory(): TemplateResult {
+        return html`
+            <div class="step">
+                <h1>Your Orders</h1>
+                <div class="order-items">
+                    <table>
+                        <thead>
+                            <tr>
+                              
+                                <th>Item</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Array.isArray(this.items) && this.items.length > 0 ? this.items.map(order => html`
+                                <tr>
+                                   
+                                    <td>${order.name}</td>
+                                    <td>${order.quantity}</td>
+                                    <td>€${(order.price * order.quantity).toFixed(2)}</td>
+                                </tr>
+                            `) : html`<tr><td colspan="4">No past orders found.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="order-summary">
+                    <p><strong>Total Order Price: €${this.totalOrderPrice.toFixed(2)}</strong></p>
+                </div>
+                <div class="buttons">
+                    <button @click="${this.previousStep}">Back to Payment</button>
+                    <button @click="${this.nextStep}">Finish Order</button>
+                </div>
+            </div>
+        `;
+    }
+
+
     private renderEndOrder(): TemplateResult {
         return html`
             <div class="step">
                 <h1>Thank You for Your Purchase!</h1>
                 <p>We will send you a confirmation of your order via email.</p>
                 <div class="buttons">
-                    <button @click="${this.previousStep}">Order Overview</button>
+                    <button @click="${this.previousStep}">Back to Orders</button>
                     <button @click="${(): any => console.log("Continue shopping")}">Continue Shopping</button>
                 </div>
             </div>
@@ -280,7 +316,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
     }
 
     private handleQuantityChange(event: Event, itemId: number): void {
-        const selectElement: any = event.target as HTMLSelectElement;
+        const selectElement: HTMLSelectElement = event.target as HTMLSelectElement;
         const newQuantity: number = parseInt(selectElement.value, 10);
         this.items = this.items.map(item =>
             item.id === itemId ? { ...item, quantity: newQuantity } : item
@@ -294,15 +330,15 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
         console.log("Attempting to remove item with ID:", orderItemId); // Log the ID being removed
         const response: any = await this.RemoveService.removeOrderItemToCart(orderItemId); // Ensure the ID is passed correctly
     
-        if (response) {
+            if (response) {
             console.log("Response from server:", response); // Log the server response
             this.items = this.items.filter(item => {
                 console.log("Filtering item:", item.order_item_id); // Log each item's ID
                 return item.order_item_id !== orderItemId; // Filter out the item to remove
             });
-            this.requestUpdate();
-        } else {
-            console.error("Error removing item from cart.");
+                this.requestUpdate();
+            } else {
+                console.error("Error removing item from cart.");
         }
     }
 }
