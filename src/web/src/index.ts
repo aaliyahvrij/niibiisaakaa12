@@ -6,3 +6,4 @@ export * from "./components/ShoppingCart";
 export * from "./components/userpageinfo";
 export * from "./components/ProductDetails";
 export * from "./components/DetailButton";
+export * from "./components/Rating";

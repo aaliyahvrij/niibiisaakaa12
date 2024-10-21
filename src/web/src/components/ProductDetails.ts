@@ -159,6 +159,7 @@ export class ProductDetail extends LitElement {
         return html`
             <div class="product-details-container">
                 <h1 class="product-title">${this._product.name}</h1>
+                <rating-element></rating-element>
                 <div class="product-banner">
                     <img
                         class="product-thumbnail"
