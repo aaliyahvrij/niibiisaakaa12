@@ -47,6 +47,9 @@ export class OrderItemService {
         return undefined;
     }
 }
+
+
+ 
 export async function addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/add`, {
@@ -154,6 +157,30 @@ export class FetchOrderService {
             // Log any errors encountered during the fetch request.
             console.error("Error fetching cart items:", error);
             return []; // Return an empty array if an error occurred.
+        }
+    }
+    
+    
+    public async fetchShippingInfo(): Promise<any> {
+        const authToken: string | undefined = this._tokenService.getToken(); 
+        try {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}api/shipping`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch shipping info");
+            }
+
+            const shippingData: string = await response.json();
+            return shippingData;
+        } catch (error) {
+            console.error("Error fetching shipping info:", error);
+            throw error;
         }
     }
 }

@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from "express";
 import { orderItems } from "../fakeDatabase";
-import { OrderItem } from "@shared/types";
+import { CartItem, OrderItem } from "@shared/types";
 import { getConnection, queryDatabase } from "../services/databaseService";
 import { ResultSetHeader } from "mysql2";
 import { Connection } from "mysql2/promise";
-
+import { Address } from "@shared/types";
 export class OrderItemController {
     /**
      * Fetches all products from the database to display both the game and merch page.
@@ -177,7 +177,7 @@ export class OrderItemController {
 
             // Execute a SQL query to fetch the order items for the specified user.
             // The result is cast as a 'string' since we expect a JSON string of cart items.
-            const cartItems: string = await queryDatabase(
+            const cartItems: CartItem [] = await queryDatabase(
                 connection,
                 `
     SELECT oi.order_item_id, oi.cart_id, oi.item_id, oi.quantity,
@@ -247,7 +247,42 @@ export class OrderItemController {
             console.error("Error failed to delete item from cart:", error);
             res.status(500).json({ message: "Failed to delete item from cart." });
         }
+    }/**
+ * Fetches the shipping address for a user based on their user ID.
+ *
+ * @param req {Request} - The request object containing user details (extracted from the token).
+ * @param res {Response} - The response object used to send the shipping address back to the client.
+ * @returns {Promise<void>}
+ */
+public async getShippingAddress(req: Request, res: Response): Promise<void> {
+    const userId: number | undefined = req.user?.user_id;
+    
+    if (!userId) {
+        res.status(400).json({ message: "User ID is missing in the token" });
+        return;
     }
+
+    try {
+        const connection: any = await getConnection();
+        const address: Address[] = await queryDatabase(
+            connection,
+            "SELECT Street AS street, HouseNumber AS house_number, Country AS country FROM user WHERE user_id = ?",
+            [userId]
+        );
+
+        connection.release();
+
+        if (!address.length) {
+            res.status(200).json({ message: "Shipping address not found" });
+            return;
+        }
+
+        res.status(200).json(address[0]);
+    } catch (error) {
+        console.error("Error fetching shipping address:", error);
+        res.status(500).json({ message: "Error fetching shipping address." });
+    }
+}
     /**
      * Update the quantity of an item in the shopping cart (PUT request)
      *

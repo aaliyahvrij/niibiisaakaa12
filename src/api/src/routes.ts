@@ -89,6 +89,8 @@ router.post(
     "/cart/add",
     asyncHandler(async (req, res) => orderItemController.addItemToCart(req, res))
 );
+router.get
+("/api/shipping", asyncHandler(async (req,res,) => orderItemController.getShippingAddress(req, res,)));
 
 
 router.get

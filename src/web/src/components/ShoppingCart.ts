@@ -12,7 +12,7 @@ import { OrderItem } from "@shared/types"; //abstraction\ abstractie
 export class ShoppingCart extends LitElement { //inheritance overerving takes litelement
     @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process/ encaspulation/ inkapseling
     @property({ type: Array }) private items: OrderItem[] = []; // Ensuring that items are of type OrderItem
-
+    @property({ type: Object }) private shippingInfo: any = {};
     public static styles = css`
     .container {
         padding: 20px;
@@ -109,7 +109,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
     //  { id: 2, name: "Merch [Cup]", quantity: 2, price: 40.00 }
     //  ];
 
-    private shipmentCost = 0.00;
+    private shipmentCost = 5.00;
     private discount = 0.00;
     private vatPercentage = 21;
 
@@ -118,7 +118,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
             ? this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)
             : 0;
         const vat: number = subtotal * (this.vatPercentage / 100);
-        return subtotal + vat - this.discount;
+        return subtotal + vat + this.shipmentCost - this.discount;
     }
     
     private get totalOrderPrice(): number {
@@ -137,12 +137,36 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
         super.connectedCallback();
         try {
             await this.fetchCartItems();
-    
+            await this.fetchShippingInfo();
         } catch (error) {
             console.error("Error during initialization:", error);
         }
     }
 
+
+    private async fetchShippingInfo(): Promise<void> {
+        try {
+            const shippingData: any = await this.fetchService.fetchShippingInfo();
+            
+            this.shippingInfo = {
+                street: shippingData.Street || "",
+                house_number: shippingData.HouseNumber || "",
+                country: shippingData.Country || ""
+            };
+            
+            // Check if the data contains the expected properties
+            if (shippingData && shippingData.street && shippingData.house_number && shippingData.country) {
+                this.shippingInfo = shippingData; 
+                this.requestUpdate();
+            } else {
+                console.error("Invalid shipping data format:", shippingData);
+                throw new Error("Invalid shipping data received.");
+            }
+    
+        } catch (error) {
+            console.error("Error fetching shipping address:", error);
+        }
+    }
     private fetchService: FetchOrderService = new FetchOrderService();
 
     private async fetchCartItems(): Promise<void> {
@@ -202,11 +226,12 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                     </table>
                 </div>
                 <div class="order-summary">
-                    <p>Shipment costs: €${this.shipmentCost.toFixed(2)}</p>
-                    <p>Discount: €${this.discount.toFixed(2)}</p>
-                    <p>VAT (${this.vatPercentage}%): €${(this.totalAmount * (this.vatPercentage / 100)).toFixed(2)}</p>
-                    <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
-                </div>
+                <p>Subtotal: €${this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2)}</p>
+                <p>Shipment costs: €${this.shipmentCost.toFixed(2)}</p>
+                <p>Discount: €${this.discount.toFixed(2)}</p>
+                <p>VAT (${this.vatPercentage}%): €${((this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)) * (this.vatPercentage / 100)).toFixed(2)}</p>
+                <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
+            </div>
                 <div class="buttons">
                     <button @click="${this.nextStep}">Proceed to Shipping</button>
                 </div>
@@ -214,29 +239,26 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
         `;
     }
 
-    private renderShippingInfo(): TemplateResult {
-        return html`
-            <div class="step">
-                <h1>Shipping Information</h1>
-                <form>
-                    <label>Email</label>
-                    <input type="email" />
-                    <label>Name</label>
-                    <input type="text" />
-                    <label>Country</label>
-                    <input type="text" />
-                    <label>City</label>
-                    <input type="text" />
-                    <label>Address</label>
-                    <input type="text" />
-                </form>
-                <div class="buttons">
-                    <button @click="${this.previousStep}">Back to Cart</button>
-                    <button @click="${this.nextStep}">Proceed to Payment</button>
-                </div>
+// Render the shipping information form
+private renderShippingInfo(): TemplateResult {
+    return html`
+        <div class="step">
+            <h1>Shipping Information</h1>
+            <form>
+                <label>Street</label>
+                <input type="text" .value="${this.shippingInfo.street || ""}" />
+                <label>House Number</label>
+                <input type="text" .value="${this.shippingInfo.house_number || ""}" />
+                <label>Country</label>
+                <input type="text" .value="${this.shippingInfo.country || ""}" />
+            </form>
+            <div class="buttons">
+                <button @click="${this.previousStep}">Previous Step</button>
+                <button @click="${this.nextStep}">Next Step</button>
             </div>
-        `;
-    }
+        </div>
+    `;
+}
 
     private renderPaymentDetails(): TemplateResult {
         return html`
