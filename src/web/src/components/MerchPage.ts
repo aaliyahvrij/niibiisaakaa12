@@ -171,6 +171,60 @@ export class MerchPage extends LitElement {
             align-content: start;
             justify-content: center;
         }
+
+        /* Filter section styling */
+        .filterSection {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            background-color: #303655;
+            padding: 10px;
+            margin-top: 10px;
+            color: white;
+        }
+
+        .filterSection label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .filterSection select {
+            padding: 5px;
+            margin-right: 15px;
+            border: none;
+            border-radius: 4px;
+            background-color: #303655;
+            color: white;
+            font-size: 16px;
+        }
+
+        /* Filter button styling */
+        .filterSection button {
+            background-color: #303655;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .filterSection button:hover {
+            background-color: #505364;
+        }
+
+        .price-slider {
+            display: flex;
+            align-items: center;
+        }
+
+        .price-slider input[type="range"] {
+            margin: 0 10px;
+        }
+
+        .price-value {
+            margin-left: 10px;
+            font-weight: bold;
+        }
     `;
 
     @state()
@@ -185,19 +239,22 @@ export class MerchPage extends LitElement {
     private _isLoading: boolean = true;
 
     @state()
-    private searchQuery: string = "";
+    private _searchQuery: string = "";
 
-    private countMap: Map<number, number> = new Map();
+    @state()
+    private _priceValue: number = 50;
+
+    private _countMap: Map<number, number> = new Map();
 
     private _merchItemService: MerchItemService = new MerchItemService();
-    private cartService: CartService = new CartService();
+    private _cartService: CartService = new CartService();
     public _userService: UserService = new UserService();
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
 
         await this.getWelcome();
-        await this.getMerchItems();
+        await this.getMerchItems("all");
     }
 
     private async getWelcome(): Promise<void> {
@@ -222,13 +279,50 @@ export class MerchPage extends LitElement {
         console.log("Rendering MerchPage component");
 
         const merchItems: TemplateResult[] = this._merchItems.map((e) => this.renderMerchItem(e));
-        // console.log(merchItems);
+        console.log(merchItems);
 
         if (merchItems.length === 0) {
             return html`<div class="order-items">Laden... Even geduld alstublieft.</div> `;
         }
 
         return html`
+            <div class="filterSection">
+                <span>Filter:</span>
+                <!-- Category dropdown -->
+                <label for="category">category</label>
+                <select id="category" name="category" @change="${this.handleCategoryChange}">
+                    <option value="all">All Categories</option>
+                    <option value="hoodie">Hoodie</option>
+                    <option value="t-shirt">T-Shirt</option>
+                    <option value="mug">Mug</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <!-- Rating dropdown met sterren -->
+                <label for="rating">Rating</label>
+                <select id="rating" name="rating">
+                    <option value="1">☆☆☆☆☆</option>
+                    <option value="2">★☆☆☆☆</option>
+                    <option value="3">★★☆☆☆</option>
+                    <option value="4">★★★☆☆</option>
+                    <option value="5">★★★★☆</option>
+                    <option value="6">★★★★★</option>
+                </select>
+
+                <div class="price-slider">
+                    <label for="price">Price:</label>
+                    <input
+                        type="range"
+                        id="price"
+                        name="price"
+                        min="0"
+                        max="100"
+                        value="${this._priceValue}"
+                        @input="${this.handlePriceChange}"
+                    />
+                    <span class="price-value">€${this._priceValue}</span>
+                </div>
+            </div>
             <div class="merch-container">
                 <div class="merch-items">${merchItems}</div>
             </div>
@@ -238,39 +332,52 @@ export class MerchPage extends LitElement {
     /**
      * Get all available merch items
      */
-    private async getMerchItems(): Promise<void> {
-        const result: MerchItem[] | undefined = await this._merchItemService.getAllMerch();
-
-        if (!result) {
-            return;
+    private async getMerchItems(category: string): Promise<void> {
+        try {
+            const merch: MerchItem[] = await this._merchItemService.getMerchByCategory(category);
+            this._merchItems = merch; // Zet de opgehaalde games
+        } catch (error) {
+            console.error("Error fetching games:", error);
+            this._merchItems = [];
         }
-
-        console.log("Retrieved Merch Items:", result); // Log the retrieved items
-        this._merchItems = result;
     }
 
-    public handleSearchInputMerch(event: Event): void {
+    public handleSearchInputMerch(event: Event, category: string): void {
         const target: HTMLInputElement = event.target as HTMLInputElement;
-        this.searchQuery = target.value.toLowerCase();
-        console.log("search", this.searchQuery); // Debugging
+        this._searchQuery = target.value.toLowerCase();
+        console.log("search", this._searchQuery); // Debugging
 
-        this.searchMerch();
+        this.searchMerch(category);
     }
 
-    public searchMerch(): void {
-        console.log("searhing merch...", this.searchQuery); // Debugging
-        if (this.searchQuery === "") {
-            void this.getMerchItems();
+    public searchMerch(category: string): void {
+        console.log("searhing merch...", this._searchQuery); // Debugging
+        if (this._searchQuery === "") {
+            void this.getMerchItems(category);
         } else {
             this._merchItems = this._merchItems.filter((merch) =>
-                merch.name.toLowerCase().includes(this.searchQuery)
+                merch.name.toLowerCase().includes(this._searchQuery)
             );
             console.log("found merch", this._merchItems); // Debugging
         }
     }
 
+    // Function to handle the change event on the price slider
+    private handlePriceChange(event: Event): void {
+        const target: HTMLInputElement = event.target as HTMLInputElement;
+        this._priceValue = Number(target.value);
+    }
+
+    // This function runs when the user picks a genre from the dropdown.
+    private handleCategoryChange(event: Event): void {
+        const target: HTMLSelectElement = event.target as HTMLSelectElement;
+        const selectedCategory: string = target.value;
+        console.log(`Selected category: ${selectedCategory}`);
+        void this.getMerchItems(selectedCategory); // Call the function to get the games
+    }
+
     private renderMerchItem(merchItem: MerchItem): TemplateResult {
-        const count: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
+        const count: number = this._countMap.get(merchItem.item_id) || 0; // Access item_id here
 
         if (this._isLoggedIn) {
             return html`
@@ -317,38 +424,38 @@ export class MerchPage extends LitElement {
     }
 
     private addToCart(merchItem: MerchItem): void {
-        this.countMap.set(merchItem.item_id, 1); // Set count for this item to 1
-        this.cartService.adjustItemCount(merchItem.item_id, "increment");
+        this._countMap.set(merchItem.item_id, 1); // Set count for this item to 1
+        this._cartService.adjustItemCount(merchItem.item_id, "increment");
         this.requestUpdate(); // Trigger re-render
     }
 
     private incrementItem(merchItem: MerchItem): void {
-        const currentCount: number = this.countMap.get(merchItem.item_id) || 0; // Access item_id here
-        this.countMap.set(merchItem.item_id, currentCount + 1); // Increment the count for this item
-        this.cartService.adjustItemCount(merchItem.item_id, "increment");
+        const currentCount: number = this._countMap.get(merchItem.item_id) || 0; // Access item_id here
+        this._countMap.set(merchItem.item_id, currentCount + 1); // Increment the count for this item
+        this._cartService.adjustItemCount(merchItem.item_id, "increment");
         this.requestUpdate(); // Trigger re-render
     }
 
     private decrementItem(merchItem: MerchItem): void {
-        const currentCount: number = this.countMap.get(merchItem.item_id) || 0;
+        const currentCount: number = this._countMap.get(merchItem.item_id) || 0;
         if (currentCount > 0) {
-            this.countMap.set(merchItem.item_id, currentCount - 1); // Decrement the count
-            this.cartService.adjustItemCount(merchItem.item_id, "decrement");
+            this._countMap.set(merchItem.item_id, currentCount - 1); // Decrement the count
+            this._cartService.adjustItemCount(merchItem.item_id, "decrement");
         }
         if (currentCount - 1 === 0) {
-            this.countMap.delete(merchItem.item_id); // Remove item if amount is 0
+            this._countMap.delete(merchItem.item_id); // Remove item if amount is 0
         }
         this.requestUpdate(); // Trigger re-render
     }
 
     private addOrderItemToCart(orderItemId: number, amount: number): void {
-        this.cartService.adjustItemCount(orderItemId, "increment"); // Ensure the local cart state is updated
+        this._cartService.adjustItemCount(orderItemId, "increment"); // Ensure the local cart state is updated
 
         // Call the service to add the item to the backend cart
         addItemToCart(orderItemId, amount)
             .then((response) => {
                 if (response) {
-                    this.countMap.set(orderItemId, 0); // Reset the count in the local map after confirmation
+                    this._countMap.set(orderItemId, 0); // Reset the count in the local map after confirmation
                     this.requestUpdate(); // Trigger re-render if needed
                     console.log("Item successfully added to the cart");
                 }
@@ -360,7 +467,7 @@ export class MerchPage extends LitElement {
 
     // Confirm the item in the cart and send the API request
     private confirmAddToCart(merchItem: MerchItem): void {
-        const count: number = this.countMap.get(merchItem.item_id) || 0;
+        const count: number = this._countMap.get(merchItem.item_id) || 0;
         if (count > 0) {
             // Only proceed if there are items to add
             this.addOrderItemToCart(merchItem.item_id, count);
