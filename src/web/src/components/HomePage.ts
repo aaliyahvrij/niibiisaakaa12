@@ -1,6 +1,6 @@
 import { GameItem } from "@shared/types/GameItem";
 import { css, html, LitElement, TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { customElement, property} from "lit/decorators.js";
 
 /***
  * This is the page that handles the front-end and basic functions for the homepage 
@@ -12,7 +12,59 @@ export class HomePage extends LitElement {
 
     public static styles = css` 
 
-        
+        .homepage-image {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100vh;
+            padding: 0;
+        }
+
+            main:has(.homepage-image) {
+                padding: 0;
+                align-items: center;
+            }
+
+            img.mainImage {
+                width: 100%;
+                height: 70vh;
+                object-fit: cover;
+                filter: brightness(50%);
+                position: relative;
+                background-color: #E6E6E6;
+            }
+
+            .imageContainer {
+                position: relative;
+                text-align: center;
+                color: #ECAE20;         
+            }
+
+            .mainImageName {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 50px;
+                color: white;
+            }
+
+            img.arrows {
+                position: absolute;
+                top: 50%;
+                transform: translate(0%, -50%);
+            }
+
+            .nextArrow {
+                right: 0.5%;
+            }
+
+            .previousArrow {
+                left: 0.5%;
+            }
+
+
 
    /* Individual item styling */
     .Game-item {
@@ -48,14 +100,21 @@ export class HomePage extends LitElement {
     `;
 
 
-    @state()
+    
+
+    @property()
     public games: GameItem[] = [];
+
+    @property()
+    public mainGame: GameItem| undefined;
+
     public gamesId: GameItem[] = [];
     public idGame: number = 0; 
     public rightNumberId1: any = [];
     public rightNumberId2: any = [];
     public rightNumberId3: any = [];
     public rightNumberId4: any = [];
+    private _timer: number | null = null;
 
     public game1: GameItem | undefined;
     public game2: GameItem | undefined ;
@@ -68,14 +127,23 @@ export class HomePage extends LitElement {
 
         const GameItems: TemplateResult[] = this.games.map((e) => this.renderGameData(e));
     
-        console.log("this works at least");
+        //console.log("this works at least");
 
         if (GameItems.length === 0) {
             return html`<div class="order-items">Laden... Even geduld alstublieft...</div> `;
             
         }
 
+     
+    
         return html`
+            <div>
+                <img class="mainImage" src="${this.mainGame?.thumbnail_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSepsgK7vOX3x5P5Qzc6LMwgh0Vo0wpVj4MseSwUGztug&s"}">
+                <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => {this.leftArrow();}}">
+                <div class="mainImageName">${this.mainGame?.name}</div>
+                <img class="arrows nextArrow" src="/assets/img/nextArrow.png" @click="${(): void => {this.rightarrow();}}">
+                <button class="button MoreInfoButton">More information</button>
+            </div>
             <div class="game-container">
                 <div class="game-items">${GameItems}</div>
             </div>
@@ -86,6 +154,8 @@ export class HomePage extends LitElement {
         super.connectedCallback();
 
         await this.handlingData4games();
+        this.mainImageSelector();
+        this.timerSelectedColor();
     }
 
 
@@ -178,6 +248,7 @@ export class HomePage extends LitElement {
     
 
 
+
     public async fetchData4Games(): Promise<GameItem[] | undefined> {
         await this.renders4UniqueIds();
 
@@ -227,20 +298,78 @@ export class HomePage extends LitElement {
 
 
 
+    private mainImageSelector(): any{
+        
+        this.mainGame = this.games[0];
+    
+        
+       
+    }
+
+
+    public rightarrow(): any {
+
+        if (this.mainGame === this.games[0]) {
+            this.mainGame = this.games[1];
+        }
+        else if (this.mainGame === this.games[1]){
+            this.mainGame = this.games[2];
+        }
+        else if (this.mainGame === this.games[2]){
+            this.mainGame = this.games[3];
+        }
+        else if (this.mainGame = this.games[3]){
+            this.mainGame = this.games[0];}
+
+    }
+
+    public leftArrow(): any {
+
+        
+
+        if (this.mainGame === this.games[0]) {
+            this.mainGame = this.games[3];
+        }
+        else if (this.mainGame === this.games[1]){
+            this.mainGame = this.games[0];
+        }
+        else if (this.mainGame === this.games[2]){
+            this.mainGame = this.games[1];
+        }
+        else if (this.mainGame === this.games[3]){
+            this.mainGame = this.games[2];}
+
+       
+    }
+
+
+
+
+    private timerSelectedColor(): void {
+        this._timer = window.setTimeout(() => {
+        this.rightarrow();
+
+        this.timerSelectedColor();
+        }, 5000);
+    }
+
+    private timerOff(): void {
+        if (this._timer !== null) {
+            clearTimeout(this._timer);
+            this._timer = null;
+        }
+    } 
+
     private  renderGameData( games: GameItem): TemplateResult {
     
         if (! games.thumbnail_url) {
             console.log("image is not found");
             games.thumbnail_url = "/assets/img/logo.png";
         }
-
-        console.log("got everything out of the database");
-
         return html`
             <div class="Game-item">
                 <h4>${games.name}</h4>
                 <img class = "FourGamesImage" src="${games.thumbnail_url}" alt="Logo" />
-                <button class="infoButton">More info</button>
             </div>
         `;
     }
