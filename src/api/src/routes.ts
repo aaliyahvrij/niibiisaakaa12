@@ -59,10 +59,8 @@ router.get(
     "/gameitems",
     asyncHandler(async (req, res) => orderItemController.getAllGameItems(req, res))
 ); // Get all game items)
-router.put(
-    "/cart/:userId/item",
-    asyncHandler(async (req, res) => orderItemController.updateShoppingCart(req, res))
-);
+
+
 
 //NOTE: removeOrderToCart
 router.delete(
@@ -92,7 +90,10 @@ router.post(
 router.get
 ("/api/shipping", asyncHandler(async (req,res,) => orderItemController.getShippingAddress(req, res,)));
 
-
+router.put(
+    "/cart/:userId/item",
+    asyncHandler(async (req, res) => orderItemController.updateCartItemQuantity(req, res))
+);
 router.get
 ("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));
 

@@ -13,6 +13,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
     @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process/ encaspulation/ inkapseling
     @property({ type: Array }) private items: OrderItem[] = []; // Ensuring that items are of type OrderItem
     @property({ type: Object }) private shippingInfo: any = {};
+
     public static styles = css`
     .container {
         padding: 20px;
@@ -173,6 +174,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
         try {
             const fetchedItems: any = await this.fetchService.fetchCartItems();
             this.items = Array.isArray(fetchedItems) ? fetchedItems : [];
+            console.log("Fetched cart items:", this.items); 
             this.requestUpdate();
         } catch (error) {
             console.error("Error fetching cart items:", error);
@@ -209,13 +211,13 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                             ${Array.isArray(this.items) ? this.items.map(item => html`
                                 <tr>
                                     <td>${item.name}</td>
-                                    <td>
-                                        <select @change="${(e: Event): void => this.handleQuantityChange(e, item.id)}">
-                                            ${[1, 2, 3, 4, 5].map(qty => html`
-                                                <option value="${qty}" ?selected="${qty === item.quantity}">${qty}</option>
-                                            `)}
-                                        </select>
-                                    </td>
+                                 <td>
+    <select @change="${(e: Event): void => this.handleQuantityChange(e, item.order_item_id)}">
+        ${[1, 2, 3, 4, 5].map(qty => html`
+            <option value="${qty}" ?selected="${qty === item.quantity}">${qty}</option>
+        `)}
+    </select>
+</td>
                                     <td>€${(item.price * item.quantity).toFixed(2)}</td>
                                     <td>
                                         <button @click="${(): any => this.removeItem(item.order_item_id)}">Remove</button>
@@ -340,12 +342,27 @@ private renderShippingInfo(): TemplateResult {
     private handleQuantityChange(event: Event, itemId: number): void {
         const selectElement: HTMLSelectElement = event.target as HTMLSelectElement;
         const newQuantity: number = parseInt(selectElement.value, 10);
+    
+        console.log("Changing quantity for item:", { itemId, newQuantity }); // Should log the correct itemId
+    
+        // Ensure we use order_item_id to match your fetched items
         this.items = this.items.map(item =>
-            item.id === itemId ? { ...item, quantity: newQuantity } : item
+            item.order_item_id === itemId ? { ...item, quantity: newQuantity } : item
         );
+    
+        // Call updateCartItemQuantity through the FetchOrderService instance
+        this.fetchService.updateCartItemQuantity(itemId, newQuantity)
+            .then(() => {
+                console.log("Item quantity updated successfully.");
+            })
+            .catch(error => {
+                console.error("Error updating item quantity:", error);
+            });
+        
+        // Request an update to reflect the changes in the UI
         this.requestUpdate();
     }
-
+    
     private RemoveService: removeOrderItemFunction = new removeOrderItemFunction();
 
     private async removeItem(orderItemId: number): Promise<void> {
