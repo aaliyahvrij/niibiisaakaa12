@@ -48,6 +48,12 @@ export class OrderItemController {
 
         // Get the genre from the query; if none, use "all" as default
         const categoryFilter: string = (req.query.category as string) || "all";
+        const priceValue: number = parseInt(req.query.priceValue as string, 10) || 100;
+
+        if (!priceValue) {
+            res.status(400).json({ message: "Missing parameters" });
+            return;
+        }
 
         try {
             connection = await getConnection();
@@ -58,7 +64,7 @@ export class OrderItemController {
                 FROM item i
                 LEFT JOIN item_has_merch_category ihmc ON i.item_id = ihmc.item_item_id
                 LEFT JOIN merch_category mc ON ihmc.merch_category_category_id = mc.category_id
-                WHERE i.type = 'merch'
+                WHERE i.type = 'merch' AND i.price <= ?
             `;
 
             // If a specific genre is selected, add it to the query
@@ -69,7 +75,7 @@ export class OrderItemController {
             // Group the results by item ID
             query += " GROUP BY i.item_id";
 
-            const merchItems: any = await queryDatabase(connection, query);
+            const merchItems: any = await queryDatabase(connection, query, priceValue);
 
             res.status(200).json(merchItems);
         } catch (error) {

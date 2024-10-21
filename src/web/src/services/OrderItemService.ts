@@ -119,16 +119,16 @@ export class MerchItemService {
         return (await response.json()) as MerchItem[];
     }
 
-    public async getMerchByCategory(category: string): Promise<MerchItem[]> {
+    public async getMerchByCategoryAndPrice(category: string, priceValue: number): Promise<MerchItem[]> {
         const response: Response = await fetch(
-            `${viteConfiguration.API_URL}merchItems?category=${category}`,
+            `${viteConfiguration.API_URL}merchItems?category=${category}&priceValue=${priceValue}`,
             {
                 method: "get",
             }
         );
 
         if (!response.ok) {
-            console.error("Failed to fetch games:", response.statusText);
+            console.error("Failed to fetch merch items:", response.statusText);
             return [];
         }
 

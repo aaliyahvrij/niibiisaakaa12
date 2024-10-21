@@ -487,7 +487,6 @@ export class Root extends LitElement {
 
     @state()
     private _errorMessages: string[] = [];
-    
 
     public _userService: UserService = new UserService();
     private _orderItemService: OrderItemService = new OrderItemService();
@@ -1046,7 +1045,6 @@ export class Root extends LitElement {
     private navigateToMerch(event: Event): void {
         event.preventDefault();
         this._currentPage = RouterPage.Merch;
-        
     }
 
     private navigateToGame(event: Event): void {
@@ -1075,21 +1073,20 @@ export class Root extends LitElement {
             <button id="Cart">Cart</button>
         </div> `;
     }
-    
- private getMerchPageInstance(): MerchPage | null {
+
+    private getMerchPageInstance(): MerchPage | null {
         const merchPageElement: MerchPage = this.shadowRoot?.querySelector("merch-page") as MerchPage;
         return merchPageElement || null;
     }
-    
 
     private renderSearchInNav(): TemplateResult {
-        const handleSearchInput: any = (event: Event) => {
+        const handleSearchInput: any = (event: Event, category: string) => {
             const merchPageInstance: MerchPage | null = this.getMerchPageInstance();
             if (merchPageInstance) {
-                merchPageInstance.handleSearchInputMerch(event);
+                merchPageInstance.handleSearchInputMerch(event, category);
             }
         };
-    
+
         return html`
             <div class="search-bar">
                 <input type="text" placeholder="Search..." @input="${handleSearchInput}" />

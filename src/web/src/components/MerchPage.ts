@@ -242,7 +242,7 @@ export class MerchPage extends LitElement {
     private _searchQuery: string = "";
 
     @state()
-    private _priceValue: number = 50;
+    private _priceValue: number = 100;
 
     private _countMap: Map<number, number> = new Map();
 
@@ -279,10 +279,50 @@ export class MerchPage extends LitElement {
         console.log("Rendering MerchPage component");
 
         const merchItems: TemplateResult[] = this._merchItems.map((e) => this.renderMerchItem(e));
+
         console.log(merchItems);
 
         if (merchItems.length === 0) {
-            return html`<div class="order-items">Laden... Even geduld alstublieft.</div> `;
+            return html`<div class="filterSection">
+                    <span>Filter:</span>
+                    <!-- Category dropdown -->
+                    <label for="category">category</label>
+                    <select id="category" name="category" @change="${this.handleCategoryChange}">
+                        <option value="all">All Categories</option>
+                        <option value="hoodie">Hoodie</option>
+                        <option value="t-shirt">T-Shirt</option>
+                        <option value="mug">Mug</option>
+                        <option value="other">Other</option>
+                    </select>
+
+                    <!-- Rating dropdown met sterren -->
+                    <label for="rating">Rating</label>
+                    <select id="rating" name="rating">
+                        <option value="1">☆☆☆☆☆</option>
+                        <option value="2">★☆☆☆☆</option>
+                        <option value="3">★★☆☆☆</option>
+                        <option value="4">★★★☆☆</option>
+                        <option value="5">★★★★☆</option>
+                        <option value="6">★★★★★</option>
+                    </select>
+
+                    <div class="price-slider">
+                        <label for="price">Price:</label>
+                        <input
+                            type="range"
+                            id="price"
+                            name="price"
+                            min="0"
+                            max="100"
+                            value="${this._priceValue}"
+                            @input="${this.handlePriceChange}"
+                        />
+                        <span class="price-value">€${this._priceValue}</span>
+                    </div>
+                </div>
+                <div class="merch-container">
+                    <div class="merch-items">No items found!</div>
+                </div>`;
         }
 
         return html`
@@ -301,12 +341,12 @@ export class MerchPage extends LitElement {
                 <!-- Rating dropdown met sterren -->
                 <label for="rating">Rating</label>
                 <select id="rating" name="rating">
-                    <option value="1">☆☆☆☆☆</option>
-                    <option value="2">★☆☆☆☆</option>
-                    <option value="3">★★☆☆☆</option>
-                    <option value="4">★★★☆☆</option>
-                    <option value="5">★★★★☆</option>
-                    <option value="6">★★★★★</option>
+                    <option value="0">☆☆☆☆☆</option>
+                    <option value="1">★☆☆☆☆</option>
+                    <option value="2">★★☆☆☆</option>
+                    <option value="3">★★★☆☆</option>
+                    <option value="4">★★★★☆</option>
+                    <option value="5">★★★★★</option>
                 </select>
 
                 <div class="price-slider">
@@ -334,12 +374,24 @@ export class MerchPage extends LitElement {
      */
     private async getMerchItems(category: string): Promise<void> {
         try {
-            const merch: MerchItem[] = await this._merchItemService.getMerchByCategory(category);
+            const merch: MerchItem[] = await this._merchItemService.getMerchByCategoryAndPrice(
+                category,
+                this._priceValue
+            );
             this._merchItems = merch; // Zet de opgehaalde games
         } catch (error) {
             console.error("Error fetching games:", error);
             this._merchItems = [];
         }
+    }
+
+    private handlePriceChange(event: Event): void {
+        const target: HTMLInputElement = event.target as HTMLInputElement;
+        this._priceValue = parseInt(target.value, 10);
+        const selectedCategory: string = (this.shadowRoot?.getElementById("category") as HTMLSelectElement)
+            .value;
+        console.log(`Selected max price: ${this._priceValue}`);
+        void this.getMerchItems(selectedCategory); // Call the function to filter the items
     }
 
     public handleSearchInputMerch(event: Event, category: string): void {
@@ -348,6 +400,10 @@ export class MerchPage extends LitElement {
         console.log("search", this._searchQuery); // Debugging
 
         this.searchMerch(category);
+
+        if (this._searchQuery === "") {
+            this.requestUpdate();
+        }
     }
 
     public searchMerch(category: string): void {
@@ -360,12 +416,6 @@ export class MerchPage extends LitElement {
             );
             console.log("found merch", this._merchItems); // Debugging
         }
-    }
-
-    // Function to handle the change event on the price slider
-    private handlePriceChange(event: Event): void {
-        const target: HTMLInputElement = event.target as HTMLInputElement;
-        this._priceValue = Number(target.value);
     }
 
     // This function runs when the user picks a genre from the dropdown.
