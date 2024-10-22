@@ -4,6 +4,8 @@ import { CartItem, OrderItem } from "@shared/types";
 import { getConnection, queryDatabase } from "../services/databaseService";
 import { ResultSetHeader } from "mysql2";
 import { Connection } from "mysql2/promise";
+import { Cart } from "@shared/types/Cart";
+import { MerchItem } from "@shared/types/MerchItem";
 import { Address } from "@shared/types";
 export class OrderItemController {
     /**
@@ -42,20 +44,44 @@ export class OrderItemController {
 
      */
 
-    public async getMerchItems(_: Request, res: Response): Promise<void> {
+    public async getMerchItems(req: Request, res: Response): Promise<void> {
         let connection: any = null;
+
+        // Get the genre from the query; if none, use "all" as default
+        const categoryFilter: string = (req.query.category as string) || "all";
+        const priceValue: number = parseInt(req.query.priceValue as string, 10) || 100;
+
+        if (!priceValue) {
+            res.status(400).json({ message: "Missing parameters" });
+            return;
+        }
 
         try {
             connection = await getConnection();
 
-            const query: string = "SELECT * FROM item WHERE type = 'merch' ";
+            // SQL query to fetch game items
+            let query: string = `
+                SELECT i.item_id, i.name, i.thumbnail_url, i.description, i.price, GROUP_CONCAT(mc.category_name) AS categories
+                FROM item i
+                LEFT JOIN item_has_merch_category ihmc ON i.item_id = ihmc.item_item_id
+                LEFT JOIN merch_category mc ON ihmc.merch_category_category_id = mc.category_id
+                WHERE i.type = 'merch' AND i.price <= ?
+            `;
 
-            const merchItems: ResultSetHeader = await queryDatabase(connection, query);
+            // If a specific genre is selected, add it to the query
+            if (categoryFilter !== "all") {
+                query += ` AND mc.category_name = ${connection.escape(categoryFilter)}`; // Use the selected genre
+            }
 
-            res.status(200).json(merchItems); // "ok" status
+            // Group the results by item ID
+            query += " GROUP BY i.item_id";
+
+            const merchItems: MerchItem = await queryDatabase(connection, query, priceValue);
+
+            res.status(200).json(merchItems);
         } catch (error) {
             console.error("Error fetching merch items:", error);
-            res.status(500).json({ message: "An error occurred while fetching merchItems" }); // "internal server error" status code
+            res.status(500).json({ message: "An error occurred while fetching merch items" }); // "internal server error" status code
         } finally {
             if (connection) {
                 await connection.release();
@@ -359,25 +385,27 @@ public async getShippingAddress(req: Request, res: Response): Promise<void> {
             const connection: any = await getConnection();
 
             // 1. Check if an order already exists for this user
-            const orderQuery: string = "SELECT * FROM `order` WHERE user_id = ?";
-            const [order] = await queryDatabase(connection, orderQuery, [userId]);
+            const cartQuery: string = "SELECT * FROM `cart` WHERE user_id = ?";
+            const cart: Cart = await queryDatabase(connection, cartQuery, userId);
 
-            let orderId: number;
+            let cartId: number;
 
-            if (!order) {
+            if (!cart.cart_id) {
                 // 2. If no order exists, create a new one
-                const createOrderQuery: string = "INSERT INTO `order` (user_id) VALUES (?)";
-                const result: ResultSetHeader = await queryDatabase(connection, createOrderQuery, [userId]);
-                orderId = result.insertId;
+                const createCartQuery: string = "INSERT INTO `cart` (user_id) VALUES (?)";
+                const result: ResultSetHeader = await queryDatabase(connection, createCartQuery, userId);
+
+                cartId = result.insertId;
             } else {
-                orderId = order.order_id;
+                cartId = cart.cart_id;
+                console.log(cartId);
             }
 
             // 3. Insert or update the order item
             const insertOrderItemQuery: string = `
-            INSERT INTO order_item (order_id, item_id, quantity)
-            VALUES (?)`;
-            await queryDatabase(connection, insertOrderItemQuery, [orderId, itemId, amount]);
+            INSERT INTO order_item (cart_id, item_id, quantity)
+            VALUES (?, ?, ?)`;
+            await queryDatabase(connection, insertOrderItemQuery, cartId, itemId, amount);
 
             res.status(200).json({ message: "Item added to cart" });
         } catch (error) {

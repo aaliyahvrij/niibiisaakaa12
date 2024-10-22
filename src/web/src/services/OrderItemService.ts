@@ -220,7 +220,7 @@ export class MerchItemService {
      * @returns A list of all merch items when successful, otherwise `undefined`.
      */
     public async getAllMerch(): Promise<MerchItem[] | undefined> {
-        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItems/merchItems`, {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}merchItems`, {
             method: "get",
         });
 
@@ -228,6 +228,22 @@ export class MerchItemService {
             console.error(response);
 
             return undefined;
+        }
+
+        return (await response.json()) as MerchItem[];
+    }
+
+    public async getMerchByCategoryAndPrice(category: string, priceValue: number): Promise<MerchItem[]> {
+        const response: Response = await fetch(
+            `${viteConfiguration.API_URL}merchItems?category=${category}&priceValue=${priceValue}`,
+            {
+                method: "get",
+            }
+        );
+
+        if (!response.ok) {
+            console.error("Failed to fetch merch items:", response.statusText);
+            return [];
         }
 
         return (await response.json()) as MerchItem[];

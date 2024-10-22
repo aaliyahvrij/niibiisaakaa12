@@ -6,6 +6,7 @@ import { TokenService } from "../services/TokenService";
 import { OrderItemService } from "../services/OrderItemService";
 //import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { Item } from "@shared/types";
+import { MerchPage } from "./MerchPage";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
@@ -193,6 +194,14 @@ export class Root extends LitElement {
 
         nav button:active {
             background-color: #d4981e; /* Donkerdere kleur bij klikken */
+        }
+
+        .search-bar {
+            width: 300px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
         }
 
         nav .logo img {
@@ -605,6 +614,9 @@ export class Root extends LitElement {
 
                         ${this.renderLoginInNav()} ${this.renderRegisterInNav()}
                         ${this.renderCartInNav()}${this.renderMerchInNav()}${this.renderGameInNav()}
+                        ${this._currentPage === RouterPage.Game || this._currentPage === RouterPage.Merch
+                            ? html`${this.renderSearchInNav()}`
+                            : nothing}
 
                         <div class="nav-right">${this.renderLogoutInNav()}</div>
                     </nav>
@@ -1062,6 +1074,26 @@ export class Root extends LitElement {
         </div> `;
     }
 
+    private getMerchPageInstance(): MerchPage | null {
+        const merchPageElement: MerchPage = this.shadowRoot?.querySelector("merch-page") as MerchPage;
+        return merchPageElement || null;
+    }
+
+    private renderSearchInNav(): TemplateResult {
+        const handleSearchInput: any = (event: Event, category: string) => {
+            const merchPageInstance: MerchPage | null = this.getMerchPageInstance();
+            if (merchPageInstance) {
+                merchPageInstance.handleSearchInputMerch(event, category);
+            }
+        };
+
+        return html`
+            <div class="search-bar">
+                <input type="text" placeholder="Search..." @input="${handleSearchInput}" />
+            </div>
+        `;
+    }
+
     /**
      * Renders the logout button in the navigation
      */
@@ -1071,6 +1103,7 @@ export class Root extends LitElement {
         }
 
         return html`
+            <div class="cart-icon">🛒</div>
             <div @click=${this.clickLogoutButton}>
                 <button>Logout</button>
             </div>

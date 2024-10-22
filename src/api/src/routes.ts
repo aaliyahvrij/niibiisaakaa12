@@ -51,7 +51,7 @@ router.get(
 );
 
 router.get(
-    "/orderItems/merchItems",
+    "/merchItems",
     asyncHandler(async (req, res) => orderItemController.getMerchItems(req, res))
 );
 
