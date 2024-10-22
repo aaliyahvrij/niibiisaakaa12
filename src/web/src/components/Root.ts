@@ -461,97 +461,76 @@ export class Root extends LitElement {
             color: #6b7280;
             line-height: 1.6;
         }
-        .filterContainer {
-    display: flex;
-    justify-content: center; /* Centers the filter section */
-    width: 100%;
-    margin-top: 15px;
-}
 
-/* Section that wraps individual filters */
+    /* Filter section styling */
 .filterSection {
     display: flex;
-    justify-content: space-between;
-    align-items: center; /* Ensures items align vertically */
+    justify-content: flex-start; /* Filters starten links */
+    align-items: center;
     background-color: #303655;
-    padding: 10px;
+    padding: 10px; /* Compact padding */
+    margin-top: 10px;
     color: white;
-    border-radius: 8px;
-    width: 90%; /* Adjusts the width of the entire filter section */
-    max-width: 1100px; /* Limits the width to prevent it from being too wide */
-    margin-bottom: 20px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); /* Slight shadow for neatness */
+    
 }
 
-/* Style for individual filter labels */
 .filterSection label {
-    font-size: 14px;
-    color: #E3E4E8;
-    margin-right: 8px;
-    white-space: nowrap; /* Prevent text wrapping */
-}
-
-/* Dropdowns and inputs styling */
-.filterSection select, 
-.filterSection input {
-    padding: 6px;
-    border-radius: 4px;
-    border: none;
-    font-size: 14px;
-    background-color: #fff;
-    color: #303655;
-    margin-right: 10px; /* Adds some space between dropdowns/inputs */
-    width: 100px; /* Reduces the width of dropdowns to make them compact */
-}
-
-/* Specific adjustments for rating dropdown */
-.filterSection select.rating {
-    width: 80px; /* Makes the rating dropdown narrower */
-}
-
-/* Price range slider */
-.filterSection input[type="range"] {
-    width: 100px; /* Adjusts slider width */
     margin-right: 10px;
-}
-
-/* Styling the filter buttons */
-.filterSection button {
-    background-color: #303655; /* Match background */
-    color: white;
-    padding: 5px 12px;
-    border: 1px solid #ECAE20;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 14px;
     font-weight: bold;
-    transition: background-color 0.3s ease;
-    margin-left: 10px; /* Adds space between button and other elements */
-    white-space: nowrap; /* Prevents text wrapping */
+    color: white;
 }
 
-/* Button hover effect */
-.filterSection button:hover {
-    background-color: #ECAE20; /* Highlight button on hover */
+.filterSection select {
+    padding: 5px; /* Compact padding */
+    margin-right: 15px; /* Genoeg ruimte tussen elementen */
+    border: none;
+    border-radius: 4px;
+    background-color: #303655;
+    color: white;
+    font-size: 16px;
+    color: white;
+    width: 100px; /* Reduces the width of dropdowns to make them compact */
+
+    
 }
 
-/* Prevents overly wide dropdowns, and ensures alignment */
-.filterSection select,
-.filterSection input {
-    max-width: 120px; /* Limits maximum width */
-}
-
-/* Slider and inputs line up neatly */
-.filterSection .price-slider {
+/* Adjusting the star rating */
+.filterSection .rating {
     display: flex;
     align-items: center;
-    gap: 10px;
+    margin-right: 15px;
 }
 
-.filterSection .price-slider span {
-    color: white;
-    font-size: 14px;
+/* Price slider styling */
+.price-slider {
+    display: flex;
+    align-items: center;
 }
+
+.price-slider input[type="range"] {
+    margin: 0 5px; /* Compact margin */
+    
+}
+
+.price-value {
+    margin-left: 10px;
+    font-weight: bold;
+}
+
+/* Filter button styling */
+.filterSection button {
+    background-color: #303655;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.filterSection button:hover {
+    background-color: #505364;
+}
+
     `;
 
     @state()
@@ -581,7 +560,7 @@ export class Root extends LitElement {
     private _errorMessages: string[] = [];
 
     @state() 
-    private _priceValue: number = 0;
+    private _priceValue: number = 100;
 
     public _userService: UserService = new UserService();
     private _orderItemService: OrderItemService = new OrderItemService();
@@ -1212,19 +1191,20 @@ export class Root extends LitElement {
             console.error("Game page not found!");
         }
     }
-// this the handleprice function from gamepage (the eventlistener)
-    private handlePriceChange(event: Event):void {
-         // Get the game-page instance from the shadow DOM
-        const gamePage: gamePage| null = this.getGamePageInstance();
-        // If a gamePage is found (not null), call the handlePriceChange function on that gamePage
-        if(gamePage !== null ){
-            gamePage.handlePriceChange(event);
-        } else{
-            console.error("cant show game price");
+    
+
+    private handlePriceChange(event: Event): void {
+        const gamePage: gamePage | null = this.getGamePageInstance();
+        if (gamePage !== null) {
+          gamePage.handlePriceChange(event);  // Forward the event to gamePage's handler
+        } else {
+          console.error("Cannot find game-page instance to handle price change.");
         }
-
-    }
-
+      
+        // Update the _priceValue locally as well for displaying the updated price in roots
+        const target: HTMLInputElement = event.target as HTMLInputElement;
+        this._priceValue = Number(target.value);
+      }
 
 
 
@@ -1407,23 +1387,11 @@ export class Root extends LitElement {
                     </div>
                 </div>
             `;
-        } else if (this._currentPage === RouterPage.Merch) {
-            return html`
-            <div class="filterSection">
-                <div class="filterSection">
-                    <span>Filter for Merchandise:</span>
-                    <label for="merchType">Type</label>
-                    <select id="merchType" name="merchType" @change="">
-                     <option value="all">All</option>
-                     <option value="tshirt">T-shirts</option>
-                     <option value="hoodie">Hoodies</option>
-                     <option value="mug">Mugs</option>
-                    </select>
-            <label for="price">Price:</label>
-        </div>
-        </div>
-            `;
+        
+            
         } 
+         // Return an empty html template if _currentPage is not RouterPage.Game
+         return html``;
     }
     
 

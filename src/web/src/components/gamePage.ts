@@ -17,12 +17,20 @@ export class gamePage extends LitElement {
   @state()
   private searchQuery: string = "";
 
-  @state() 
-  private _priceValue: number = 0;
+  @state()
+  private _priceValue: number = 100;
+
+  @state()
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    private _isLoading: boolean = true;
+
+
 
   @state() 
   private countMap: Map<number, number> = new Map();
 
+ private _selectedGenre: string = "all"; // Default genre value
  private cartService: CartService = new CartService();
  private gameItemService: GameItemService = new GameItemService();
  public _userService: UserService = new UserService();
@@ -45,6 +53,7 @@ main {
 }
 }
 
+
  @media (max-width: 600px) {
  .game-items {
   grid-template-columns: repeat(1, 1fr); /* 1 column on small screens */
@@ -58,6 +67,13 @@ nav a {
   color: #303655;
   font-weight: bold;
 }
+
+nav {
+ display: flex;
+align-items: center;
+ gap: 10px;
+}
+
 
 
 /* Filter section styling */
@@ -86,7 +102,7 @@ nav a {
   font-size: 16px;
 }
 
-/* Filter button styling */
+Filter button styling
 .filterSection button {
   background-color: #303655;
   color: white;
@@ -100,7 +116,7 @@ nav a {
   background-color: #505364;
 } */
 
-.price-slider {
+/* .price-slider {
   display: flex;
   align-items: center;
 }
@@ -112,17 +128,17 @@ nav a {
 .price-value {
   margin-left: 10px;
   font-weight: bold;
-}
+} */
 
- /* Grid Layout for Merch Items */
-.game-items {
+ /* Grid Layout for game Items */
+ .game-items {
   display: grid;
   grid-template-columns: repeat(4, 1fr); /* 4 columns per row */
   gap: 20px;
   padding: 20px;
 }
 
- /* Individual Merch Item Styling */
+/* Individual game Item Styling */
 .game-item {
   display: flex;
   flex-direction: column;
@@ -134,6 +150,8 @@ nav a {
   width: 100%;
   max-width: 250px;
   text-align: center;
+  height: 100%; /* Ensure all items have the same height */
+  justify-content: space-between; /* Space out items */
 }
 
 .game-item:hover {
@@ -145,7 +163,7 @@ nav a {
   height: 150px;
   object-fit: cover;
   border-radius: 8px;
-  margin-bottom: 10px;
+  margin: 0 auto 10px auto; /* Center the image */
 }
 
 .game-item h2 {
@@ -156,33 +174,36 @@ nav a {
 }
 
 .game-item p {
- font-size: 14px;
- color: #666;
- text-align: center;
+  font-size: 14px;
+  color: #666;
+  text-align: left;
+  margin-bottom: auto; /* Allow the description to take up remaining space */
+  max-height: 50px; /* Limit height for long descriptions */
+  overflow: hidden; /* Hide overflowing text */
+  text-overflow: ellipsis; /* Show ... for long descriptions */
 }
 
 .game-item .product-price {
- font-size: 16px;
- font-weight: bold;
- color: #303655;
- margin-top: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #303655;
+  margin-top: 10px;
 }
 
 .game-item button {
- padding: 10px 15px;
- background-color: #303655;
- color: white;
- border: none;
- border-radius: 5px;
- cursor: pointer;
- margin-top: 10px;
- transition: background-color 0.3s;
+  padding: 10px 15px;
+  background-color: #303655;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background-color 0.3s;
 }
 
 .game-item button:hover {
-  background-color: #303655     
+  background-color: #2a2f52;
 }
-
   /* Body and Main Styling */
 html,
  body {
@@ -252,6 +273,24 @@ main {
 }
 
 `;
+
+private async getWelcome(): Promise<void> {
+  this._isLoading = true; // Begin de loading state
+
+  try {
+      const result: any = await this._userService.getWelcome();
+      if (result) {
+          this._isLoggedIn = true;
+      } else {
+          this._isLoggedIn = false;
+      }
+  } catch (error) {
+      console.error("Error fetching welcome data:", error);
+      this._isLoggedIn = false;
+  }
+
+  this._isLoading = false; // Stop de loading state
+}
 
 private addToCart(gameItem: GameItem): void {
   this.countMap.set(gameItem.item_id, 1); // Set count for this item to 1
@@ -325,48 +364,41 @@ private truncateDescription(description: string | undefined, maxSentences: numbe
 // This function runs when the user picks a genre from the dropdown.
 public handleGenreChange(event: Event): void {
   const target: HTMLSelectElement = event.target as HTMLSelectElement;
-  const selectedGenre: string = target.value;
-  console.log(`Selected genre: ${selectedGenre}`);
-  void this.fetchGames(selectedGenre); // Call the function to get the games
+  this._selectedGenre = target.value; // Update the selected genre
+  console.log(`Selected genre: ${this._selectedGenre}`);
+  void this.fetchGames(this._selectedGenre, this._priceValue); // Fetch games based on both selected genre and price
 }
 
 // It fetches all games or a default genre when the component loads
 public async connectedCallback(): Promise<void> {
   super.connectedCallback();
-  await this.fetchGames("all"); // Get all games or a default genre
+  await this.getWelcome();
+  await this.fetchGames("all", this._priceValue); // Get all games or a default genre and price
   
 }
 
 
-// This function gets games based on the selected genre from the service.
-private async fetchGames(genre: string): Promise<void> {
+// This function gets games based on the selected genre and price from the service.
+private async fetchGames(genre: string, priceValue: number): Promise<void> {
   try {
-      const games: GameItem[] = await this.gameItemService.getGamesByGenre(genre);
-      this._gameItems = games; // Zet de opgehaalde games
+      const games: GameItem[] = await this.gameItemService.getGamesByGenreAndPrice(genre, priceValue);
+      this._gameItems = games; // Set the fetched games
   } catch (error) {
       console.error("Error fetching games:", error);
-      this._gameItems = []; 
+      this._gameItems = [];
   }
 }
 
 
 
-
-// Function to handle the change event on the price slider
+// Update handlePriceChange to include both price and genre
 public handlePriceChange(event: Event): void {
   const target: HTMLInputElement = event.target as HTMLInputElement;
-  this._priceValue = Number(target.value);
-
-  // Call the filtering function to update the displayed games
-  this.filterGames();
+  this._priceValue = parseInt(target.value, 10);  // Update the selected price
+  console.log(`Selected price: ${this._priceValue}`);
+  void this.fetchGames(this._selectedGenre, this._priceValue); // Fetch games based on both price and genre
 }
 
-// Function to filter games based on selected price
-private filterGames(): void {
-  this._gameItems = this._gameItems.filter((game) => Number(game.price) <= this._priceValue);
-
-
-}
 
 
 // Capture user input and update the search query
@@ -380,7 +412,7 @@ public handleSearchInput(event: Event): void {
 private searchGames(): void {
   if (this.searchQuery === "") {
     // If the search query is empty, fetch all games and hide the "No games found" message
-    void this.fetchGames("all");
+    void this.fetchGames("all", this._priceValue);
   } else {
     // Filter the games based on the search query
     this._gameItems = this._gameItems.filter(game =>
@@ -395,7 +427,9 @@ public renderGameItem(gameItem: GameItem): TemplateResult {
   const count: number = this.countMap.get(gameItem.item_id) || 0;
 
   if (this._isLoggedIn) {
+
     return html`
+    
          <div class="game-item">
          <img src= "${gameItem.thumbnail_url}" alt="${gameItem.name}" />
         <h2>${gameItem.name}</h2>
@@ -449,7 +483,7 @@ public render(): TemplateResult {
   const gameItems: TemplateResult[] = this._gameItems.map((e) => this.renderGameItem(e));
 
   if (gameItems.length === 0) {
-      return html`<div class="order-items">Laden... Even geduld alstublieft.</div> `;
+      return html`<div class="order-items">No  games Found</div> `;
   }
 
   return html`

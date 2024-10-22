@@ -116,8 +116,15 @@ export class OrderItemController {
     public async getAllGameItems(req: Request, res: Response): Promise<void> {
         let connection: any = null;
 
-        // Get the genre from the query; if none, use "all" as default
+ // 'genreFilter' is a string that stores the genre. If no genre is provided in the query string, it defaults to "all".
         const genreFilter: string = (req.query.genre as string) || "all";
+        const priceValue: number = parseInt(req.query.priceValue as string, 10) || 100;
+
+        if (!priceValue) {
+            res.status(400).json({ message: "Missing parameters" });
+            return;
+        }
+
 
         try {
             connection = await getConnection();
@@ -131,14 +138,22 @@ export class OrderItemController {
                 WHERE i.type = 'game'
             `;
 
-            // If a specific genre is selected, add it to the query
+           // If the user has specified a genre in the query string (i.e., genreFilter is not 'all'), we add a filter to the SQL query
             if (genreFilter !== "all") {
+                // Escape the genre value to prevent SQL injection
                 query += ` AND gg.genre_name = ${connection.escape(genreFilter)}`; // Use the selected genre
             }
 
-            // Group the results by item ID
+            // Add the price filter to the query
+if (priceValue) {
+    query += ` AND i.price <= ${connection.escape(priceValue)}`; // Filter by price
+}
+
+         // We group the results by item_id to make sure items with multiple genres are grouped together.
             query += " GROUP BY i.item_id";
 
+         // Run the query on the database. 
+         // 'gameItems' is expected to be an array or object that holds the fetched game items.
             const gameItems: GameItem = await queryDatabase(connection, query);
 
             res.status(200).json(gameItems);
