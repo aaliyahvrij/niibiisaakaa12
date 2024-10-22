@@ -413,5 +413,49 @@ public async getShippingAddress(req: Request, res: Response): Promise<void> {
             res.status(500).json({ message: "Error adding item to cart" });
         }
     }
+
+// Function to handle purchase and delete the old cart
+public async handlePurchaseAndDeleteOldCart(req: Request, res: Response): Promise<void> {
+    const userId: number | undefined = req.user?.user_id; // Extract user ID from the token
+
+    if (!userId) {
+        res.status(400).json({ message: "User ID is missing" });
+        return;
+    }
+
+    try {
+        const connection: any = await getConnection();
+
+
+        // Step 2: Move existing order items to cart_has_order_item
+        const moveOrderItemsQuery:any= `
+            INSERT INTO cart_has_order_item (cart_id, order_item_order_item_id)
+            SELECT ?, order_item_id 
+            FROM order_item 
+            WHERE cart_id = (SELECT cart_id FROM cart WHERE user_id = ? LIMIT 1)
+        `;
+        await queryDatabase(connection, moveOrderItemsQuery, [userId]);
+
+        // Step 3: Delete the old cart and associated order items
+        const deleteOldCartQuery:any= `
+            DELETE FROM cart WHERE user_id = ? AND cart_id != ?
+        `;
+        await queryDatabase(connection, deleteOldCartQuery, [userId]);
+
+        const deleteOldOrderItemsQuery: any = `
+            DELETE FROM order_item WHERE cart_id = (SELECT cart_id FROM cart WHERE user_id = ?)
+        `;
+        await queryDatabase(connection, deleteOldOrderItemsQuery, [userId]);
+
+        // Release the connection
+        connection.release();
+
+        // Send a success response
+        res.status(200).json({ message: "Purchase successful, old cart removed" });
+    } catch (error) {
+        console.error("Error during purchase:", error);
+        res.status(500).json({ message: "An error occurred while processing the purchase" });
+    }
+}
 }
 
