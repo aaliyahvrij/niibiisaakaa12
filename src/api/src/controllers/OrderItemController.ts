@@ -275,26 +275,37 @@ export class OrderItemController {
 
             // 1. Check if an order already exists for this user
             const cartQuery: string = "SELECT * FROM `cart` WHERE user_id = ?";
-            const cart: Cart = await queryDatabase(connection, cartQuery, userId);
+            const cart: Cart[] = await queryDatabase(connection, cartQuery, userId);
 
             let cartId: number;
+            console.log("Check cart exists:", !!cart);
+            console.log("Retrieved cart:", cart);
 
-            if (!cart.cart_id) {
+            if (cart.length === 0) {
                 // 2. If no order exists, create a new one
                 const createCartQuery: string = "INSERT INTO `cart` (user_id) VALUES (?)";
                 const result: ResultSetHeader = await queryDatabase(connection, createCartQuery, userId);
 
+                if (!result.insertId) {
+                    throw new Error("Cart creation failed");
+                }
+
                 cartId = result.insertId;
             } else {
-                cartId = cart.cart_id;
-                console.log(cartId);
+                cartId = cart[0]?.cart_id;
+                console.log("Cart ID(before if else):", cartId);
+                if (!cartId) {
+                    console.log("CART ID:", cartId);
+                    throw new Error("Retrieved cart but cart_id is null");
+                }
             }
 
+            console.log("cartID(after if else):", cartId);
             // 3. Insert or update the order item
-            const insertOrderItemQuery: string = `
-            INSERT INTO order_item (cart_id, item_id, quantity)
+            const insertCartItemQuery: string = `
+            INSERT INTO cart_items (cart_id, item_id, quantity)
             VALUES (?, ?, ?)`;
-            await queryDatabase(connection, insertOrderItemQuery, cartId, itemId, amount);
+            await queryDatabase(connection, insertCartItemQuery, cartId, itemId, amount);
 
             res.status(200).json({ message: "Item added to cart" });
         } catch (error) {
