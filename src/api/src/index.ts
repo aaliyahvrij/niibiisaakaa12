@@ -10,7 +10,6 @@ config({ path: ".env.local", override: true });
 
 app.use(cors());
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));  // Voor URL-encoded data (bijv. formulieren).
 app.use("/", router);
 
 const port: number = (process.env.PORT || 8080) as number;
@@ -20,3 +19,4 @@ app.listen(port, () => {
 });
 
 export default app;
+

@@ -7,6 +7,7 @@ import { OrderItemService } from "../services/OrderItemService";
 //import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { Item } from "@shared/types";
 import { MerchPage } from "./MerchPage";
+import { gamePage } from "./gamePage";
 
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
@@ -84,14 +85,14 @@ export class Root extends LitElement {
         .order-item .product-price {
             font-size: 16px;
             font-weight: bold;
-            color: #2a377b;
+            color: #303655;
             margin-top: 10px;
         }
 
         /* Button styling for adding to cart */
         .order-item button {
             padding: 10px 15px;
-            background-color: #2a377b;
+            background-color: #303655;
             color: white;
             border: none;
             border-radius: 5px;
@@ -101,7 +102,7 @@ export class Root extends LitElement {
         }
 
         .order-item button:hover {
-            background-color: #1f2c5d;
+            background-color: #303655
         }
 
         .homeButton {
@@ -277,7 +278,7 @@ export class Root extends LitElement {
 
         .Inlogbuttonregister {
             width: 90%;
-            background-color: #2a377b;
+            background-color: #303655;
             color: white;
             padding: 5px;
             border: none;
@@ -319,7 +320,7 @@ export class Root extends LitElement {
             top: 20px;
             right: 20px;
             width: 140px; /* Vaste breedte om knop kleiner te maken */
-            background-color: #2a377b; /* Blauwe kleur */
+            background-color: #303655; /* Blauwe kleur */
             color: white;
             padding: 10px 20px; /* Pas padding aan voor mooiere ruimte */
             text-align: center; /* Tekst gecentreerd in de knop */
@@ -345,7 +346,7 @@ export class Root extends LitElement {
         }
 
         #hoofdpaginabutton:hover {
-            background-color: #1f2c5d; /* Donkerdere kleur bij hover */
+            background-color: #303655; /* Donkerdere kleur bij hover */
         }
         .error-messages {
             margin-top: 15px;
@@ -358,7 +359,7 @@ export class Root extends LitElement {
         }
 
         #hoofdpaginabutton:active {
-            background-color: #1a2447; /* Nog donkerdere kleur bij klikken */
+            background-color: #303655 /* Nog donkerdere kleur bij klikken */
         }
 
         #hoofdpaginabutton:focus {
@@ -402,7 +403,7 @@ export class Root extends LitElement {
 
         .product-title {
             font-size: 28px;
-            color: #1e3a8a;
+            color: #303655;
             font-weight: bold;
             margin-bottom: 20px;
         }
@@ -435,7 +436,7 @@ export class Root extends LitElement {
         }
 
         .add-to-cart {
-            background-color: #2563eb;
+            background-color: #303655;
             color: white;
             border-radius: 5px;
             padding: 8px 12px;
@@ -445,7 +446,7 @@ export class Root extends LitElement {
         }
 
         .add-to-cart:hover {
-            background-color: #3b82f6;
+            background-color: #303655;
         }
 
         .product-meta h2 {
@@ -460,6 +461,76 @@ export class Root extends LitElement {
             color: #6b7280;
             line-height: 1.6;
         }
+
+    /* Filter section styling */
+.filterSection {
+    display: flex;
+    justify-content: flex-start; /* Filters starten links */
+    align-items: center;
+    background-color: #303655;
+    padding: 10px; /* Compact padding */
+    margin-top: 10px;
+    color: white;
+    
+}
+
+.filterSection label {
+    margin-right: 10px;
+    font-weight: bold;
+    color: white;
+}
+
+.filterSection select {
+    padding: 5px; /* Compact padding */
+    margin-right: 15px; /* Genoeg ruimte tussen elementen */
+    border: none;
+    border-radius: 4px;
+    background-color: #303655;
+    color: white;
+    font-size: 16px;
+    color: white;
+    width: 100px; /* Reduces the width of dropdowns to make them compact */
+
+    
+}
+
+/* Adjusting the star rating */
+.filterSection .rating {
+    display: flex;
+    align-items: center;
+    margin-right: 15px;
+}
+
+/* Price slider styling */
+.price-slider {
+    display: flex;
+    align-items: center;
+}
+
+.price-slider input[type="range"] {
+    margin: 0 5px; /* Compact margin */
+    
+}
+
+.price-value {
+    margin-left: 10px;
+    font-weight: bold;
+}
+
+/* Filter button styling */
+.filterSection button {
+    background-color: #303655;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.filterSection button:hover {
+    background-color: #505364;
+}
+
     `;
 
     @state()
@@ -488,6 +559,9 @@ export class Root extends LitElement {
     @state()
     private _errorMessages: string[] = [];
 
+    @state() 
+    private _priceValue: number = 100;
+
     public _userService: UserService = new UserService();
     private _orderItemService: OrderItemService = new OrderItemService();
     private _tokenService: TokenService = new TokenService();
@@ -501,6 +575,7 @@ export class Root extends LitElement {
     private _housenumber: string = "";
     private _country: string = "";
     private _name: unknown;
+   
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
@@ -617,10 +692,10 @@ export class Root extends LitElement {
                         ${this._currentPage === RouterPage.Game || this._currentPage === RouterPage.Merch
                             ? html`${this.renderSearchInNav()}`
                             : nothing}
-
                         <div class="nav-right">${this.renderLogoutInNav()}</div>
                     </nav>
                 </header>
+                <div class="filterContainer">${this.renderFilter()}</div>
                 <main>${contentTemplate}</main>
                 <footer>Copyright &copy; Luca Stars 2024</footer>
             </body>
@@ -1082,10 +1157,15 @@ export class Root extends LitElement {
     private renderSearchInNav(): TemplateResult {
         const handleSearchInput: any = (event: Event, category: string) => {
             const merchPageInstance: MerchPage | null = this.getMerchPageInstance();
+            const gamePageInstance: gamePage | null = this.getGamePageInstance();
+
             if (merchPageInstance) {
-                merchPageInstance.handleSearchInputMerch(event, category);
+                merchPageInstance.handleSearchInputMerch(event);
+            } else if (gamePageInstance) {
+                gamePageInstance.handleSearchInput(event);
             }
         };
+
 
         return html`
             <div class="search-bar">
@@ -1093,6 +1173,41 @@ export class Root extends LitElement {
             </div>
         `;
     }
+
+    
+    private getGamePageInstance(): gamePage | null {
+        const gamePageElement: gamePage = this.shadowRoot?.querySelector("game-page") as gamePage;
+        return gamePageElement || null;
+    }
+
+//this de handlegenre function from gamepage (the eventlistener)
+    private handleGenreChange(event: Event): void {
+         // Get the gamePage instance using the function above the shadow Dom
+        const gamePage: gamePage | null = this.getGamePageInstance();
+         // If a gamePage is found (not null), call the handleGenreChange function on that gamePage
+        if (gamePage !== null) {
+            gamePage.handleGenreChange(event); // Pass the event to the game-page method
+        } else {
+            //if the game is not found it wil give error 
+            console.error("Game page not found!");
+        }
+    }
+    
+
+    private handlePriceChange(event: Event): void {
+        const gamePage: gamePage | null = this.getGamePageInstance();
+        if (gamePage !== null) {
+          gamePage.handlePriceChange(event);  // Forward the event to gamePage's handler
+        } else {
+          console.error("Cannot find game-page instance to handle price change.");
+        }
+      
+        // Update the _priceValue locally as well for displaying the updated price in roots
+        const target: HTMLInputElement = event.target as HTMLInputElement;
+        this._priceValue = Number(target.value);
+      }
+
+
 
     /**
      * Renders the logout button in the navigation
@@ -1229,6 +1344,57 @@ export class Root extends LitElement {
             </div>
         `;
     }
+    
+
+    private renderFilter(): TemplateResult {
+        if (this._currentPage === RouterPage.Game) {
+            return html`
+                <div class="filterSection">
+                    <span>Filter:</span>
+                    <label for="genre">Genre</label>
+                    <select id="genre" name="genre" @change="${this.handleGenreChange}">
+                        <option value="all">All Genres</option>
+                        <option value="adventure">Adventure</option>
+                        <option value="puzzle">Puzzle</option>
+                        <option value="fantasy">Fantasy</option>
+                        <option value="action">Action</option>
+                        <option value="rpg">RPG</option>
+                        <option value="mystery">Mystery</option>
+                        <option value="horror">Horror</option>
+                    </select>
+    
+                    <label for="rating">Rating</label>
+                    <select id="rating" name="rating">
+                        <option value="1">☆☆☆☆☆</option>
+                        <option value="2">★☆☆☆☆</option>
+                        <option value="3">★★☆☆☆</option>
+                        <option value="4">★★★☆☆</option>
+                        <option value="5">★★★★☆</option>
+                        <option value="6">★★★★★</option>
+                    </select>
+    
+                    <div class="price-slider">
+                        <label for="price">Price:</label>
+                        <input
+                            type="range"
+                            id="price"
+                            name="price"
+                            min="0"
+                            max="100"
+                            value="${this._priceValue}"
+                            @input="${this.handlePriceChange}"
+                        />
+                        <span class="price-value">€${this._priceValue}</span>
+                    </div>
+                </div>
+            `;
+        
+            
+        } 
+         // Return an empty html template if _currentPage is not RouterPage.Game
+         return html``;
+    }
+    
 
     /**
      * Handles changes to the e-mail input field

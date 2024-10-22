@@ -12,3 +12,4 @@ export type CartItem = {
     thumbnail_url: string; 
     quantity: number;
 };
+

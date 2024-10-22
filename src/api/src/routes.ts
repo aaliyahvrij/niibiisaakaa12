@@ -55,12 +55,20 @@ router.get(
     asyncHandler(async (req, res) => orderItemController.getMerchItems(req, res))
 );
 
+// This route will respond with all game items when requested
 router.get(
-    "/gameitems",
+    "/gameitems",  // Endpoint to fetch game items
+
+     // Call the 'getAllGameItems' method from the 'orderItemController' 
+    // to fetch all game items from the backend
     asyncHandler(async (req, res) => orderItemController.getAllGameItems(req, res))
 ); // Get all game items)
 
 
+router.put(
+    "/cart/:userId/item",
+    asyncHandler(async (req, res) => orderItemController.updateShoppingCart(req, res))
+);
 
 //NOTE: removeOrderToCart
 router.delete(

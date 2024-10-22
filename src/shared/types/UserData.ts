@@ -1,3 +1,4 @@
+import { Address } from "./Address";
 import { CartItem } from "./CartItem";
 import { Order } from "./Order";
 
