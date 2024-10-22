@@ -12,7 +12,14 @@ export class HomePage extends LitElement {
 
     public static styles = css` 
 
+        .mainGame {
+        width: 100%;
+        margin-down: 20px;
+        padding-bottom: 30px;
+        background-color: lightgrey;
+        }
         .homepage-image {
+
             position: relative;
             display: flex;
             flex-direction: column;
@@ -21,48 +28,56 @@ export class HomePage extends LitElement {
             padding: 0;
         }
 
-            main:has(.homepage-image) {
-                padding: 0;
+        main:has(.homepage-image) {
+                padding: 20px;
                 align-items: center;
-            }
+        }
 
-            img.mainImage {
+        img.mainImage {
+                margin-top: 20px;
                 width: 100%;
                 height: 70vh;
                 object-fit: cover;
                 filter: brightness(50%);
                 position: relative;
                 background-color: #E6E6E6;
-            }
+        }
 
-            .imageContainer {
+        .imageContainer {
                 position: relative;
                 text-align: center;
                 color: #ECAE20;         
-            }
+        }
 
-            .mainImageName {
+        .mainImageName {
                 position: absolute;
                 top: 50%;
                 left: 50%;
                 transform: translate(-50%, -50%);
                 font-size: 50px;
                 color: white;
-            }
+        }
 
-            img.arrows {
+        img.arrows {
                 position: absolute;
                 top: 50%;
                 transform: translate(0%, -50%);
-            }
+        }
 
-            .nextArrow {
+        .nextArrow {
                 right: 0.5%;
-            }
+        }
 
-            .previousArrow {
-                left: 0.5%;
-            }
+        .previousArrow {
+            left: 0.5%;
+        }
+
+    .MoreInfoButton {
+        color:white;
+        background-color: rgba(48, 54, 85, 1);
+        border: none;
+        
+    }
 
 
 
@@ -70,20 +85,27 @@ export class HomePage extends LitElement {
     .Game-item {
         float: left;
         width: 20%;
-        padding: 5px;
+        margin-top: 20px;
+        padding-left: 1%;
+        margin-left: 2%;
+        padding-right: 2%;
+        margin-bottom: 20px
         flex-direction: column;
         display: flex;
         background-color: #f9f9f9;
-        border-radius: 10px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         transition: transform 0.3s ease;
 }
 
     .game-container {
-        content: "";
-        clear: both;
-        display: table;
-}
+        margin-top: 20px
+        padding-left: 20%
+        width: 100%
+        float: center
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+
+
 
     .FourGamesImage {
         width: 150px;
@@ -93,8 +115,10 @@ export class HomePage extends LitElement {
         margin-bottom: 10px;
     }
 
-    .order-item:hover {
+    .Game-item:hover {
         transform: translateY(-5px);
+        background-color: yellow
+
     }
 
     `;
@@ -137,7 +161,7 @@ export class HomePage extends LitElement {
      
     
         return html`
-            <div>
+            <div class="mainGame">
                 <img class="mainImage" src="${this.mainGame?.thumbnail_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSepsgK7vOX3x5P5Qzc6LMwgh0Vo0wpVj4MseSwUGztug&s"}">
                 <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => {this.leftArrow(); this.timerOff();}}">
                 <div class="mainImageName">${this.mainGame?.name}</div>
@@ -146,6 +170,10 @@ export class HomePage extends LitElement {
             </div>
             <div class="game-container">
                 <div class="game-items">${GameItems}</div>
+            </div>
+
+            <div>
+            <h1>"merchandise"</h1>
             </div>
         `;
     }
@@ -299,11 +327,7 @@ export class HomePage extends LitElement {
 
 
     private mainImageSelector(): any{
-        
         this.mainGame = this.games[0];
-    
-        
-       
     }
 
 
@@ -319,13 +343,12 @@ export class HomePage extends LitElement {
             this.mainGame = this.games[3];
         }
         else if (this.mainGame = this.games[3]){
-            this.mainGame = this.games[0];}
+            this.mainGame = this.games[0];
+        }
 
     }
 
     public leftArrow(): any {
-
-        
 
         if (this.mainGame === this.games[0]) {
             this.mainGame = this.games[3];
@@ -337,13 +360,10 @@ export class HomePage extends LitElement {
             this.mainGame = this.games[1];
         }
         else if (this.mainGame === this.games[3]){
-            this.mainGame = this.games[2];}
-
-       
+            this.mainGame = this.games[2];
+        }
+  
     }
-
-
-
 
     private timerSelectedColor(): void {
         this._timer = window.setTimeout(() => {
@@ -367,8 +387,11 @@ export class HomePage extends LitElement {
             games.thumbnail_url = "/assets/img/logo.png";
         }
         return html`
-            <div class="Game-item">
-                <h4>${games.name}</h4>
+            <div class="Game-item" @click=${(): void => {
+                    this.mainGame = games;
+                    this.timerOff();
+                }}>${games.name}
+                <h4 </h4>
                 <img class = "FourGamesImage" src="${games.thumbnail_url}" alt="Logo" />
             </div>
         `;
