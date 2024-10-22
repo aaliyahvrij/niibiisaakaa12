@@ -2,6 +2,7 @@ import { GameItem } from "@shared/types/GameItem";
 import { css, html, LitElement, TemplateResult } from "lit";
 import { customElement, property} from "lit/decorators.js";
 
+
 /***
  * This is the page that handles the front-end and basic functions for the homepage 
 */
@@ -12,11 +13,15 @@ export class HomePage extends LitElement {
 
     public static styles = css` 
 
+    .gg {
+            background-color: yellow;
+        }
+
         .mainGame {
         width: 100%;
         margin-down: 20px;
         padding-bottom: 30px;
-        background-color: lightgrey;
+  
         }
         .homepage-image {
 
@@ -74,7 +79,7 @@ export class HomePage extends LitElement {
 
     .MoreInfoButton {
         color:white;
-        background-color: rgba(48, 54, 85, 1);
+        
         border: none;
         
     }
@@ -121,6 +126,8 @@ export class HomePage extends LitElement {
 
     }
 
+
+
     `;
 
 
@@ -157,16 +164,14 @@ export class HomePage extends LitElement {
             return html`<div class="order-items">Laden... Even geduld alstublieft...</div> `;
             
         }
-
-     
     
         return html`
-            <div class="mainGame">
+            <div class="mainGame" >
                 <img class="mainImage" src="${this.mainGame?.thumbnail_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSepsgK7vOX3x5P5Qzc6LMwgh0Vo0wpVj4MseSwUGztug&s"}">
                 <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => {this.leftArrow(); this.timerOff();}}">
                 <div class="mainImageName">${this.mainGame?.name}</div>
                 <img class="arrows nextArrow" src="/assets/img/nextArrow.png" @click="${(): void => {this.rightarrow(); this.timerOff();}}">
-                <button class="button MoreInfoButton">More information</button>
+                <button class="button MoreInfoButton" >More information</button>
             </div>
             <div class="game-container">
                 <div class="game-items">${GameItems}</div>
@@ -176,6 +181,8 @@ export class HomePage extends LitElement {
             <h1>"merchandise"</h1>
             </div>
         `;
+
+    
     }
 
     public async connectedCallback(): Promise<void> {
@@ -184,7 +191,16 @@ export class HomePage extends LitElement {
         await this.handlingData4games();
         this.mainImageSelector();
         this.timerSelectedColor();
+
     }
+
+    public async updated(changedProperties: Map<string | number | symbol, unknown>): Promise<void> {
+        super.updated(changedProperties);
+
+        await this.updateComplete;
+        // Call your function here to manipulate the DOM after the render
+        this.highlightMainData();
+      }
 
 
     // this is an function that handles the rendering of an id of an game
@@ -223,7 +239,7 @@ export class HomePage extends LitElement {
 
     public renderIds(): any{
         // makes sure the games.length gets generated first.
-        const maxNumber: number = this.gamesId.length;
+        const maxNumber: number = this.gamesId.length - 1;
         const rndInt: number = Math.floor(Math.random() * maxNumber) + 1;
         this.idGame = rndInt;
        
@@ -333,6 +349,7 @@ export class HomePage extends LitElement {
 
     public rightarrow(): any {
 
+        this.deleteHighlight();
         if (this.mainGame === this.games[0]) {
             this.mainGame = this.games[1];
         }
@@ -350,6 +367,7 @@ export class HomePage extends LitElement {
 
     public leftArrow(): any {
 
+        this.deleteHighlight();
         if (this.mainGame === this.games[0]) {
             this.mainGame = this.games[3];
         }
@@ -380,14 +398,63 @@ export class HomePage extends LitElement {
         }
     } 
 
+
+  
+
+    private highlightMainData(): void {
+
+        if (this.mainGame?.item_id === undefined) {
+        
+        } else {
+            const safeId: number =this.mainGame.item_id;
+            //const Test: string = "gfg";
+            const safeString:string = `#game-${safeId}`/** `#game-${safeId.toString(2)}`;*/;
+
+            const elem: HTMLElement | null = this.renderRoot.querySelector(safeString);
+
+            if (elem === null) {
+                console.log ("couldn't find html element named gfg");
+            } else if (elem !== null){
+                console.log ("can find html element named gfg");
+                elem.classList.add("gg");
+                console.log(elem.classList);
+            }
+        }
+        
+    }
+
+    private deleteHighlight(): void {
+        if (this.mainGame?.item_id === undefined) {
+        
+        } else {
+            const safeId: number =this.mainGame.item_id;
+            //const Test: string = "gfg";
+            const safeString:string = `#game-${safeId}`/** `#game-${safeId.toString(2)}`;*/;
+
+            const elem: HTMLElement | null = this.renderRoot.querySelector(safeString);
+
+            if (elem === null) {
+                console.log ("couldn't find html element named gfg");
+            } else if (elem !== null){
+                console.log ("can find html element named gfg");
+                elem.classList.remove("gg");
+                console.log(elem.classList);
+            }
+        }
+        
+    }
+
+
     private  renderGameData( games: GameItem): TemplateResult {
     
         if (! games.thumbnail_url) {
             console.log("image is not found");
             games.thumbnail_url = "/assets/img/logo.png";
         }
+
+        
         return html`
-            <div class="Game-item" @click=${(): void => {
+            <div class="Game-item, ${this.mainGame?.item_id}"  id= "game-${games.item_id}" @click=${(): void => {
                     this.mainGame = games;
                     this.timerOff();
                 }}>${games.name}
