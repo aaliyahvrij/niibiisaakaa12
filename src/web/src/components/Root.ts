@@ -1155,7 +1155,7 @@ export class Root extends LitElement {
     }
 
     private renderSearchInNav(): TemplateResult {
-        const handleSearchInput: any = (event: Event, category: string) => {
+        const handleSearchInput: any = (event: Event, ) => {
             const merchPageInstance: MerchPage | null = this.getMerchPageInstance();
             const gamePageInstance: gamePage | null = this.getGamePageInstance();
 

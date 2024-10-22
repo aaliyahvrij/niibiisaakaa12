@@ -67,7 +67,7 @@ router.get(
 
 router.put(
     "/cart/:userId/item",
-    asyncHandler(async (req, res) => orderItemController.updateShoppingCart(req, res))
+    asyncHandler(async (req, res) => orderItemController.updateCartItemQuantity(req, res))
 );
 
 //NOTE: removeOrderToCart

@@ -315,7 +315,10 @@ private renderShippingInfo(): TemplateResult {
                     </table>
                 </div>
                 <div class="order-summary">
-                    <p><strong>Total Order Price: €${this.totalOrderPrice.toFixed(2)}</strong></p>
+                <p>Subtotal: €${this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2)}</p>
+                    <p>Shipment costs: €${this.shipmentCost.toFixed(2)}</p>
+                    <p>VAT (${this.vatPercentage}%): €${((this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)) * (this.vatPercentage / 100)).toFixed(2)}</p>
+                    <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
                 </div>
                 <div class="buttons">
                     <button @click="${this.previousStep}">Back to Payment</button>
