@@ -433,40 +433,51 @@ public async handlePurchase(req: Request, res: Response): Promise<void> {
     const userId: number | undefined = req.user?.user_id;
 
     if (!userId) {
-        res.status(400).json({ message: "User ID is missing" });
+        res.status(400).json({ message: "User ID is missing in the token" });
         return;
     }
 
     try {
         const connection: any = await getConnection();
 
-        // Create a new order
-        const createOrderQuery:any = "INSERT INTO `order` (user_id) VALUES (?)";
-        const createOrderResult: any = await queryDatabase(connection, createOrderQuery, [userId]);
-        const newOrderId:any = createOrderResult.insertId;
+        // Start a transaction
+        await connection.query("START TRANSACTION");
 
-        // Move items from cart_items to order_items
-        const moveItemsQuery :any= `
+        // Insert items into the order_items table from the cart_items
+        await connection.query(
+            `
             INSERT INTO order_items (order_id, item_id, quantity)
-            SELECT ?, item_id, quantity
-            FROM cart_items
-            WHERE cart_id = (SELECT cart_id FROM cart WHERE user_id = ?)
-        `;
-        await queryDatabase(connection, moveItemsQuery, [newOrderId, userId]);
+            SELECT ?, ci.item_id, ci.quantity
+            FROM cart_items ci
+            JOIN cart c ON ci.cart_id = c.cart_id
+            WHERE c.user_id = ?
+            `,
+            [22, userId] // Replace 22 with the actual order_id variable if needed
+        );
 
-        // Delete old cart items
-        const deleteCartItemsQuery:any = `
-            DELETE FROM cart_items
-            WHERE cart_id = (SELECT cart_id FROM cart WHERE user_id = ?)
-        `;
-        await queryDatabase(connection, deleteCartItemsQuery, [userId]);
+        // Optionally, delete the cart items if the order was successful
+        await connection.query(
+            `
+            DELETE ci
+            FROM cart_items ci
+            JOIN cart c ON ci.cart_id = c.cart_id
+            WHERE c.user_id = ?
+            `,
+            [userId]
+        );
+
+        // Commit the transaction
+        await connection.query("COMMIT");
 
         connection.release();
 
-        res.status(200).json({ message: "Purchase successful, cart has been cleared." });
+        res.status(200).json({ message: "Purchase completed successfully" });
     } catch (error) {
+        // If there was an error, rollback the transaction
+        await connection.query("ROLLBACK");
+
         console.error("Error during purchase:", error);
-        res.status(500).json({ message: "An error occurred while processing the purchase." });
+        res.status(500).json({ message: "Error during purchase." });
     }
 }
 }

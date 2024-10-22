@@ -209,27 +209,29 @@ export class FetchOrderService {
         }
     }
 
-    public async handlePurchase(itemId: number, quantity: number): Promise<void> {
+    public async handlePurchase(): Promise<void> {
+        // Assuming you will need to send the request to your backend to handle the purchase
         try {
             const authToken: string | undefined = this._tokenService.getToken();
             const response: Response = await fetch(`${viteConfiguration.API_URL}api/purchase`, {
-                method: "PUT",
+                method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${authToken}`
                 },
-                body: JSON.stringify({ itemId, quantity })
+                body: JSON.stringify({ /* any additional data needed */ })
             });
-            console.log("Updating item quantity:", { itemId, quantity });
+    
             if (!response.ok) {
-                
-                throw new Error("Failed to update item quantity");
+                throw new Error("Failed to process the purchase");
             }
     
-            const updatedItem:any = await response.json();
-            console.log("Item updated successfully:", updatedItem);
+            const result:any = await response.json();
+            console.log("Purchase successful:", result);
+            // Add logic to handle successful purchase (e.g., update UI, clear cart)
+    
         } catch (error) {
-            console.error("Error updating item quantity:", error);
+            console.error("Error during purchase:", error);
         }
     }
 }

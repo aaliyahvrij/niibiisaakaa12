@@ -7,12 +7,13 @@ import { customElement, property } from "lit/decorators.js";
 import { removeOrderItemFunction } from "../services/OrderItemService"; //abstraction\ abstractie
 import { FetchOrderService } from "../services/OrderItemService"; //abstraction\ abstractie
 import { CartItem } from "@shared/types"; //abstraction\ abstractie
+import { Address } from "@shared/types";
 
 @customElement("shopping-cart")
 export class ShoppingCart extends LitElement { //inheritance overerving takes litelement
     @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process/ encaspulation/ inkapseling
     @property({ type: Array }) private items: CartItem[] = []; // Ensuring that items are of type OrderItem
-    @property({ type: Object }) private shippingInfo: any = {};
+    @property({ type: Object }) private shippingInfo: Address = { id: 0, street: "", house_number: 0, country: "" };
 
     public static styles = css`
     .container {
@@ -139,6 +140,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
         try {
             await this.fetchCartItems();
             await this.fetchShippingInfo();
+        
         } catch (error) {
             console.error("Error during initialization:", error);
         }
@@ -150,6 +152,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
             const shippingData: any = await this.fetchService.fetchShippingInfo();
             
             this.shippingInfo = {
+                id: shippingData.id || 0,
                 street: shippingData.Street || "",
                 house_number: shippingData.HouseNumber || "",
                 country: shippingData.Country || ""
@@ -229,7 +232,6 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                 <div class="order-summary">
                     <p>Subtotal: €${this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2)}</p>
                     <p>Shipment costs: €${this.shipmentCost.toFixed(2)}</p>
-                    <p>Discount: €${this.discount.toFixed(2)}</p>
                     <p>VAT (${this.vatPercentage}%): €${((this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)) * (this.vatPercentage / 100)).toFixed(2)}</p>
                     <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
                 </div>
@@ -249,7 +251,7 @@ private renderShippingInfo(): TemplateResult {
                 <label>Street</label>
                 <input type="text" .value="${this.shippingInfo.street || ""}" />
                 <label>House Number</label>
-                <input type="text" .value="${this.shippingInfo.house_number || ""}" />
+                <input type="text" .value="${this.shippingInfo.house_number ? this.shippingInfo.house_number.toString() : ""}" />
                 <label>Country</label>
                 <input type="text" .value="${this.shippingInfo.country || ""}" />
             </form>
@@ -260,6 +262,7 @@ private renderShippingInfo(): TemplateResult {
         </div>
     `;
 }
+
 
     private renderPaymentDetails(): TemplateResult {
         return html`
@@ -295,7 +298,6 @@ private renderShippingInfo(): TemplateResult {
                     <table>
                         <thead>
                             <tr>
-                              
                                 <th>Item</th>
                                 <th>Quantity</th>
                                 <th>Price</th>
@@ -304,7 +306,6 @@ private renderShippingInfo(): TemplateResult {
                         <tbody>
                             ${Array.isArray(this.items) && this.items.length > 0 ? this.items.map(order => html`
                                 <tr>
-                                   
                                     <td>${order.name}</td>
                                     <td>${order.quantity}</td>
                                     <td>€${(order.price * order.quantity).toFixed(2)}</td>
@@ -318,27 +319,50 @@ private renderShippingInfo(): TemplateResult {
                 </div>
                 <div class="buttons">
                     <button @click="${this.previousStep}">Back to Payment</button>
-                    <button @click="${this.nextStep}">Finish Order</button>
+                    <button @click="${this.handlePurchase}">Purchase</button> <!-- Purchase button -->
                 </div>
             </div>
         `;
     }
 
 
+    private get isShippingInfoValid(): boolean {
+        return this.shippingInfo.street !== "" &&
+               this.shippingInfo.house_number !== undefined && 
+               this.shippingInfo.country !== "";
+    }
+
+    private redirectToHomepage(): void {
+        this._currentPage = RouterPage.Home;
+        this.requestUpdate(); // Zorg ervoor dat de weergave wordt bijgewerkt
+    }
+    private async handlePurchase(): Promise<void> {
+        try {
+            const purchaseResponse: any = await this.fetchService.handlePurchase();
+    
+            if (purchaseResponse.success) {
+                console.log("Purchase successful:", purchaseResponse);
+                this.currentStep = 5; // Ga naar de "Thank You" pagina
+                this.requestUpdate(); // Zorg ervoor dat de UI wordt bijgewerkt
+            } else {
+                console.error("Purchase failed:", purchaseResponse.message);
+            }
+        } catch (error) {
+            console.error("Error during purchase:", error);
+        }
+    }
+    
     private renderEndOrder(): TemplateResult {
         return html`
             <div class="step">
                 <h1>Thank You for Your Purchase!</h1>
                 <p>We will send you a confirmation of your order via email.</p>
                 <div class="buttons">
-                    <button @click="${this.previousStep}">Back to Orders</button>
-                    <button @click="${(): any => console.log("Continue shopping")}">Continue Shopping</button>
+                    <button @click="${this.redirectToHomepage}">Continue Shopping</button>
                 </div>
             </div>
         `;
-    }
-
-    private handleQuantityChange(event: Event, itemId: number): void {
+    }  private handleQuantityChange(event: Event, itemId: number): void {
         const selectElement: HTMLSelectElement = event.target as HTMLSelectElement;
         const newQuantity: number = parseInt(selectElement.value, 10);
     
