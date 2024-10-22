@@ -6,12 +6,12 @@ import { LitElement, TemplateResult, css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { removeOrderItemFunction } from "../services/OrderItemService"; //abstraction\ abstractie
 import { FetchOrderService } from "../services/OrderItemService"; //abstraction\ abstractie
-import { OrderItem } from "@shared/types"; //abstraction\ abstractie
+import { CartItem } from "@shared/types"; //abstraction\ abstractie
 
 @customElement("shopping-cart")
 export class ShoppingCart extends LitElement { //inheritance overerving takes litelement
     @property({ type: Number }) private currentStep: number = 1; // Track the current step in the process/ encaspulation/ inkapseling
-    @property({ type: Array }) private items: OrderItem[] = []; // Ensuring that items are of type OrderItem
+    @property({ type: Array }) private items: CartItem[] = []; // Ensuring that items are of type OrderItem
     @property({ type: Object }) private shippingInfo: any = {};
 
     public static styles = css`
@@ -191,7 +191,6 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
             </div>
         `;
     }
-
     private renderShoppingCart(): TemplateResult {
         return html`
             <div class="order-overview">
@@ -211,16 +210,16 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                             ${Array.isArray(this.items) ? this.items.map(item => html`
                                 <tr>
                                     <td>${item.name}</td>
-                                 <td>
-    <select @change="${(e: Event): void => this.handleQuantityChange(e, item.order_item_id)}">
-        ${[1, 2, 3, 4, 5].map(qty => html`
-            <option value="${qty}" ?selected="${qty === item.quantity}">${qty}</option>
-        `)}
-    </select>
-</td>
+                                    <td>
+                                        <select @change="${(e: Event): void => this.handleQuantityChange(e, item.cart_item_id)}">
+                                            ${[1, 2, 3, 4, 5].map(qty => html`
+                                                <option value="${qty}" ?selected="${qty === item.quantity}">${qty}</option>
+                                            `)}
+                                        </select>
+                                    </td>
                                     <td>€${(item.price * item.quantity).toFixed(2)}</td>
                                     <td>
-                                        <button @click="${(): any => this.removeItem(item.order_item_id)}">Remove</button>
+                                        <button @click="${(): any => this.removeItem(item.cart_item_id)}">Remove</button>
                                     </td>
                                 </tr>
                             `) : html`<tr><td colspan="4">No items in your cart.</td></tr>`}
@@ -228,12 +227,12 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                     </table>
                 </div>
                 <div class="order-summary">
-                <p>Subtotal: €${this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2)}</p>
-                <p>Shipment costs: €${this.shipmentCost.toFixed(2)}</p>
-                <p>Discount: €${this.discount.toFixed(2)}</p>
-                <p>VAT (${this.vatPercentage}%): €${((this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)) * (this.vatPercentage / 100)).toFixed(2)}</p>
-                <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
-            </div>
+                    <p>Subtotal: €${this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2)}</p>
+                    <p>Shipment costs: €${this.shipmentCost.toFixed(2)}</p>
+                    <p>Discount: €${this.discount.toFixed(2)}</p>
+                    <p>VAT (${this.vatPercentage}%): €${((this.items.reduce((acc, item) => acc + (item.price * item.quantity), 0)) * (this.vatPercentage / 100)).toFixed(2)}</p>
+                    <p><strong>Total amount incl. VAT: €${this.totalAmount.toFixed(2)}</strong></p>
+                </div>
                 <div class="buttons">
                     <button @click="${this.nextStep}">Proceed to Shipping</button>
                 </div>
@@ -347,7 +346,7 @@ private renderShippingInfo(): TemplateResult {
     
         // Ensure we use order_item_id to match your fetched items
         this.items = this.items.map(item =>
-            item.order_item_id === itemId ? { ...item, quantity: newQuantity } : item
+            item.cart_item_id === itemId ? { ...item, quantity: newQuantity } : item
         );
     
         // Call updateCartItemQuantity through the FetchOrderService instance
@@ -365,15 +364,15 @@ private renderShippingInfo(): TemplateResult {
     
     private RemoveService: removeOrderItemFunction = new removeOrderItemFunction();
 
-    private async removeItem(orderItemId: number): Promise<void> {
-        console.log("Attempting to remove item with ID:", orderItemId); // Log the ID being removed
-        const response: any = await this.RemoveService.removeOrderItemToCart(orderItemId); // Ensure the ID is passed correctly
+    private async removeItem(cartItemId: number): Promise<void> {
+        console.log("Attempting to remove item with ID:", cartItemId); // Log the ID being removed
+        const response: any = await this.RemoveService.removeOrderItemToCart(cartItemId); // Ensure the ID is passed correctly
     
             if (response) {
             console.log("Response from server:", response); // Log the server response
             this.items = this.items.filter(item => {
-                console.log("Filtering item:", item.order_item_id); // Log each item's ID
-                return item.order_item_id !== orderItemId; // Filter out the item to remove
+                console.log("Filtering item:", item.cart_item_id); // Log each item's ID
+                return item.cart_item_id !== cartItemId; // Filter out the item to remove
             });
                 this.requestUpdate();
             } else {

@@ -206,12 +206,13 @@ export class OrderItemController {
             const cartItems: CartItem [] = await queryDatabase(
                 connection,
                 `
-    SELECT oi.order_item_id, oi.cart_id, oi.item_id, oi.quantity,
-           i.name, i.thumbnail_url, i.price
-    FROM order_item oi
-    JOIN item i ON oi.item_id = i.item_id
-    JOIN cart c ON oi.cart_id = c.cart_id
-    WHERE c.user_id = ?`,
+               SELECT ci.cart_item_id, ci.cart_id, ci.item_id, ci.quantity,
+                   i.name, i.thumbnail_url, i.price
+            FROM cart_items ci
+            JOIN item i ON ci.item_id = i.item_id
+            JOIN cart c ON ci.cart_id = c.cart_id
+            WHERE c.user_id = ?
+            `,
                 [userId] // The user ID is passed as a parameter to avoid SQL injection.
             );
 
@@ -241,38 +242,40 @@ export class OrderItemController {
      * @returns {Promise<void>}
      */
     public async removeOrderItemToCart(req: Request, res: Response): Promise<void> {
-        // Log de hele request body
+        const { cartItemId } = req.body;
+
+        console.log("cart item ID:", cartItemId);
         console.log("Received request body:", req.body);
-
-        const { orderItemId } = req.body; // Destructureer orderItemId van request body
-        console.log("Order item ID:", orderItemId);
-
-        if (!orderItemId) {
-            res.status(400).json({ message: "Order item ID is required." });
+        console.log("Full request:", req);
+        
+        if (!cartItemId) {
+            res.status(400).json({ message: "Cart item ID is required." });
             return;
         }
-
+    
         try {
             const connection: any = await getConnection();
+    
 
-            // Verwijder het order item zonder userId
             const deleteResult: any = await queryDatabase(
                 connection,
-                "DELETE FROM order_item WHERE order_item_id = ?",
-                [orderItemId]
+                "DELETE FROM cart_items WHERE cart_item_id = ?",
+                [cartItemId]
             );
-
-            // Controleer of de verwijdering succesvol was
+            
+            connection.release();
+    
             if (deleteResult.affectedRows === 0) {
-                res.status(404).json({ message: "Order item not found." });
+                res.status(404).json({ message: "No items found in the cart." });
                 return;
             }
-
-            res.status(200).json({ message: "Item successfully removed from cart." });
+    
+            res.status(200).json({ message: "All items successfully removed from the cart." });
         } catch (error) {
-            console.error("Error failed to delete item from cart:", error);
-            res.status(500).json({ message: "Failed to delete item from cart." });
+            console.error("Error removing items from cart:", error);
+            res.status(500).json({ message: "Failed to delete items from cart." });
         }
+    
     }/**
  * Fetches the shipping address for a user based on their user ID.
  *
@@ -415,8 +418,8 @@ public async getShippingAddress(req: Request, res: Response): Promise<void> {
     }
 
 // Function to handle purchase and delete the old cart
-public async handlePurchaseAndDeleteOldCart(req: Request, res: Response): Promise<void> {
-    const userId: number | undefined = req.user?.user_id; // Extract user ID from the token
+public async handlePurchase(req: Request, res: Response): Promise<void> {
+    const userId: number | undefined = req.user?.user_id;
 
     if (!userId) {
         res.status(400).json({ message: "User ID is missing" });
@@ -426,36 +429,33 @@ public async handlePurchaseAndDeleteOldCart(req: Request, res: Response): Promis
     try {
         const connection: any = await getConnection();
 
+        // Create a new order
+        const createOrderQuery:any = "INSERT INTO `order` (user_id) VALUES (?)";
+        const createOrderResult: any = await queryDatabase(connection, createOrderQuery, [userId]);
+        const newOrderId:any = createOrderResult.insertId;
 
-        // Step 2: Move existing order items to cart_has_order_item
-        const moveOrderItemsQuery:any= `
-            INSERT INTO cart_has_order_item (cart_id, order_item_order_item_id)
-            SELECT ?, order_item_id 
-            FROM order_item 
-            WHERE cart_id = (SELECT cart_id FROM cart WHERE user_id = ? LIMIT 1)
+        // Move items from cart_items to order_items
+        const moveItemsQuery :any= `
+            INSERT INTO order_items (order_id, item_id, quantity)
+            SELECT ?, item_id, quantity
+            FROM cart_items
+            WHERE cart_id = (SELECT cart_id FROM cart WHERE user_id = ?)
         `;
-        await queryDatabase(connection, moveOrderItemsQuery, [userId]);
+        await queryDatabase(connection, moveItemsQuery, [newOrderId, userId]);
 
-        // Step 3: Delete the old cart and associated order items
-        const deleteOldCartQuery:any= `
-            DELETE FROM cart WHERE user_id = ? AND cart_id != ?
+        // Delete old cart items
+        const deleteCartItemsQuery:any = `
+            DELETE FROM cart_items
+            WHERE cart_id = (SELECT cart_id FROM cart WHERE user_id = ?)
         `;
-        await queryDatabase(connection, deleteOldCartQuery, [userId]);
+        await queryDatabase(connection, deleteCartItemsQuery, [userId]);
 
-        const deleteOldOrderItemsQuery: any = `
-            DELETE FROM order_item WHERE cart_id = (SELECT cart_id FROM cart WHERE user_id = ?)
-        `;
-        await queryDatabase(connection, deleteOldOrderItemsQuery, [userId]);
-
-        // Release the connection
         connection.release();
 
-        // Send a success response
-        res.status(200).json({ message: "Purchase successful, old cart removed" });
+        res.status(200).json({ message: "Purchase successful, cart has been cleared." });
     } catch (error) {
         console.error("Error during purchase:", error);
-        res.status(500).json({ message: "An error occurred while processing the purchase" });
+        res.status(500).json({ message: "An error occurred while processing the purchase." });
     }
 }
 }
-

@@ -78,15 +78,15 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
 export class removeOrderItemFunction {
     private _tokenService: TokenService = new TokenService(); 
    
-    public async removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
+    public async removeOrderItemToCart(cartItemId: number): Promise<Response | undefined> {
         const authToken: string | undefined = this._tokenService.getToken(); 
         
-          // Log the token and the order item ID
-    console.log("Authorization token:", authToken);
-    console.log("Sending order item ID:", orderItemId);
-
-        if (!orderItemId) {
-            console.error("Invalid order item ID");
+        // Log the token and the cart item ID
+        console.log("Authorization token:", authToken);
+        console.log("Sending cart item ID:", cartItemId);
+        
+        if (!cartItemId) {
+            console.error("Invalid cart item ID");
             return undefined;
         }
     
@@ -98,18 +98,18 @@ export class removeOrderItemFunction {
                     "Authorization": `Bearer ${authToken}`
                 },
                 body: JSON.stringify({
-                    orderItemId: orderItemId, // Send the orderItemId in the request body
+                    cartItemId: cartItemId, // Send the cartItemId in the request body
                 }),
             });
     
             if (!response.ok) {
-                console.error("Failed to remove order item from cart:", response);
+                console.error("Failed to remove cart item:", response);
                 return undefined;
             }
     
             return response;
         } catch (error) {
-            console.error("Error in removeOrderItemToCart:", error);
+            console.error("Error in removeCartItem:", error);
             return undefined;
         }
     }
@@ -208,7 +208,7 @@ export class FetchOrderService {
             console.error("Error updating item quantity:", error);
         }
     }
-    
+
     public async handlePurchase(itemId: number, quantity: number): Promise<void> {
         try {
             const authToken: string | undefined = this._tokenService.getToken();

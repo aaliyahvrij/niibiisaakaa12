@@ -96,7 +96,7 @@ router.put(
 );
 
 router.delete
-("/api/purchase", asyncHandler(async (req,res,) => orderItemController.handlePurchaseAndDeleteOldCart(req, res,)));
+("/api/purchase", asyncHandler(async (req,res,) => orderItemController.handlePurchase(req, res,)));
 
 router.get
 ("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));
