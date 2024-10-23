@@ -808,83 +808,69 @@ export class Root extends LitElement {
     }
 
     // Methode voor wachtwoordvalidatie
-    private validatePassword(password: string): string[] {
-        const passwordErrors: string[] = []; // Voeg hier een expliciete type-aanduiding toe
-
-        // Definieer een array van regels met elk een regex en een foutmelding
-        const validationRules: { validatiePassword: RegExp; error: string }[] = [
-            { validatiePassword: /.{8,}/, error: "Password must be at least 8 characters long." },
-            { validatiePassword: /[A-Z]/, error: "Password must contain at least one uppercase letter." },
-            { validatiePassword: /[a-z]/, error: "Password must contain at least one lowercase letter." },
-            { validatiePassword: /\d/, error: "Password must contain at least one number." },
-            {
-                validatiePassword: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/,
-                error: "Password must contain at least one special character (!@#$%^&*()_+-=[]{};':\"\\|,.<>/?).",
-            },
-        ];
-
-        // Voor elke regel, controleer of het wachtwoord voldoet
-        validationRules.forEach((rule) => {
-            if (!rule.validatiePassword.test(password)) {
-                passwordErrors.push(rule.error);
-            }
-        });
-
-        return passwordErrors;
+    private validatePassword(password: string): void {
+        this._passwordValidationState.length = password.length >= 8;
+        this._passwordValidationState.uppercase = /[A-Z]/.test(password);
+        this._passwordValidationState.lowercase = /[a-z]/.test(password);
+        this._passwordValidationState.number = /\d/.test(password);
+        this._passwordValidationState.specialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
     }
 
 
-    private async submitRegisterForm(): Promise<void> {
-        // Reset foutmeldingen
-        this._errorMessages = [];
-        
-        // Check voor ontbrekende velden
-        if (!this._email || !this._password || !this._username || !this._gender || !this._Dateofbirth || !this._street || !this._housenumber || !this._country) {
+
+   // Verwerken van het registratieformulier
+private async submitRegisterForm(): Promise<void> {
+    // Reset foutmeldingen
+    this._errorMessages = [];
+
+    // Check voor ontbrekende velden
+    if (!this._email || !this._password || !this._username || !this._gender || !this._birthday || !this._street || !this._housenumber || !this._country) {
         this._errorMessages.push("All fields are required. Please fill in all the information.");
-        }
-        
-        
-        // Valideer e-mailadres
-        const emailRegex: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-        if (!emailRegex.test(this._email)) {
+    }
+
+
+    // Valideer e-mailadres
+    const emailRegex: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(this._email)) {
         this._errorMessages.push("Please enter a valid email address.");
-        }
-        
-        
-        
-        // Wachtwoordvalidatie
-        const passwordErrors: string[] = this.validatePassword(this._password);
-        this._errorMessages = [...this._errorMessages, ...passwordErrors];
-        
-        if (this._errorMessages.length > 0) {
+    }
+
+
+
+    // Wachtwoordvalidatie
+    const passwordErrors: string[] = this.validatePassword(this._password);
+    this._errorMessages = [...this._errorMessages, ...passwordErrors]; 
+
+    if (this._errorMessages.length > 0) {
         return;
-        }
-        
-        // Ga verder met de registratie als er geen fouten zijn
-        const result: boolean = await this._userService.register({
+    }
+
+    // Ga verder met de registratie als er geen fouten zijn
+    const result: boolean = await this._userService.register({
         email: this._email,
         password: this._password,
         username: this._username,
         gender: this._gender,
-        Dateofbirth: this._Dateofbirth,
+        birthday: this._birthday,
         street: this._street,
-        houseNumber: this._housenumber,
+        housenumber: this._housenumber,
         country: this._country,
-        });
-        
-        if (result) {
+    });
+
+    if (result) {
         // Display a success message with redirect notice
         alert("Successfully registered! You will be redirected to the login page.");
-        
+
         // Optionally, add a brief delay before redirecting
         setTimeout(() => {
-        this._currentPage = RouterPage.Login;
+            this._currentPage = RouterPage.Login;
         }, 2000); // Delay in milliseconds
-        } else {
+    } else {
         this._errorMessages.push("Failed to register.");
-        }
-        }
-        
+    }
+}
+
+
     /**
      * Handler for the cart button
      */
@@ -1491,6 +1477,7 @@ export class Root extends LitElement {
      */
     private onChangePassword(event: InputEvent): void {
         this._password = (event.target as HTMLInputElement).value;
+        this.validatePassword(this._password);
     }
 
     /**
