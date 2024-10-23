@@ -4,7 +4,10 @@ import { CartItem, OrderItem } from "@shared/types";
 import { getConnection, queryDatabase } from "../services/databaseService";
 import { ResultSetHeader } from "mysql2";
 import { Connection } from "mysql2/promise";
-import { Address } from "@shared/types";
+import { Cart } from "@shared/types/Cart";
+import { MerchItem } from "@shared/types/MerchItem";
+import { Address } from "@shared/types";import { GameItem } from "@shared/types/GameItem";
+
 export class OrderItemController {
     /**
      * Fetches all products from the database to display both the game and merch page.
@@ -42,20 +45,44 @@ export class OrderItemController {
 
      */
 
-    public async getMerchItems(_: Request, res: Response): Promise<void> {
+    public async getMerchItems(req: Request, res: Response): Promise<void> {
         let connection: any = null;
+
+        // Get the genre from the query; if none, use "all" as default
+        const categoryFilter: string = (req.query.category as string) || "all";
+        const priceValue: number = parseInt(req.query.priceValue as string, 10) || 100;
+
+        if (!priceValue) {
+            res.status(400).json({ message: "Missing parameters" });
+            return;
+        }
 
         try {
             connection = await getConnection();
 
-            const query: string = "SELECT * FROM item WHERE type = 'merch' ";
+            // SQL query to fetch game items
+            let query: string = `
+                SELECT i.item_id, i.name, i.thumbnail_url, i.description, i.price, GROUP_CONCAT(mc.category_name) AS categories
+                FROM item i
+                LEFT JOIN item_has_merch_category ihmc ON i.item_id = ihmc.item_item_id
+                LEFT JOIN merch_category mc ON ihmc.merch_category_category_id = mc.category_id
+                WHERE i.type = 'merch' AND i.price <= ?
+            `;
 
-            const merchItems: ResultSetHeader = await queryDatabase(connection, query);
+            // If a specific genre is selected, add it to the query
+            if (categoryFilter !== "all") {
+                query += ` AND mc.category_name = ${connection.escape(categoryFilter)}`; // Use the selected genre
+            }
 
-            res.status(200).json(merchItems); // "ok" status
+            // Group the results by item ID
+            query += " GROUP BY i.item_id";
+
+            const merchItems: MerchItem = await queryDatabase(connection, query, priceValue);
+
+            res.status(200).json(merchItems);
         } catch (error) {
             console.error("Error fetching merch items:", error);
-            res.status(500).json({ message: "An error occurred while fetching merchItems" }); // "internal server error" status code
+            res.status(500).json({ message: "An error occurred while fetching merch items" }); // "internal server error" status code
         } finally {
             if (connection) {
                 await connection.release();
@@ -115,8 +142,15 @@ export class OrderItemController {
     public async getAllGameItems(req: Request, res: Response): Promise<void> {
         let connection: any = null;
 
-        // Get the genre from the query; if none, use "all" as default
+ // 'genreFilter' is a string that stores the genre. If no genre is provided in the query string, it defaults to "all".
         const genreFilter: string = (req.query.genre as string) || "all";
+        const priceValue: number = parseInt(req.query.priceValue as string, 10) || 100;
+
+        if (!priceValue) {
+            res.status(400).json({ message: "Missing parameters" });
+            return;
+        }
+
 
         try {
             connection = await getConnection();
@@ -130,15 +164,23 @@ export class OrderItemController {
                 WHERE i.type = 'game'
             `;
 
-            // If a specific genre is selected, add it to the query
+           // If the user has specified a genre in the query string (i.e., genreFilter is not 'all'), we add a filter to the SQL query
             if (genreFilter !== "all") {
+                // Escape the genre value to prevent SQL injection
                 query += ` AND gg.genre_name = ${connection.escape(genreFilter)}`; // Use the selected genre
             }
 
-            // Group the results by item ID
+            // Add the price filter to the query
+if (priceValue) {
+    query += ` AND i.price <= ${connection.escape(priceValue)}`; // Filter by price
+}
+
+         // We group the results by item_id to make sure items with multiple genres are grouped together.
             query += " GROUP BY i.item_id";
 
-            const gameItems: any = await queryDatabase(connection, query);
+         // Run the query on the database. 
+         // 'gameItems' is expected to be an array or object that holds the fetched game items.
+            const gameItems: GameItem = await queryDatabase(connection, query);
 
             res.status(200).json(gameItems);
         } catch (error) {
@@ -180,12 +222,13 @@ export class OrderItemController {
             const cartItems: CartItem [] = await queryDatabase(
                 connection,
                 `
-    SELECT oi.order_item_id, oi.cart_id, oi.item_id, oi.quantity,
-           i.name, i.thumbnail_url, i.price
-    FROM order_item oi
-    JOIN item i ON oi.item_id = i.item_id
-    JOIN cart c ON oi.cart_id = c.cart_id
-    WHERE c.user_id = ?`,
+               SELECT ci.cart_item_id, ci.cart_id, ci.item_id, ci.quantity,
+                   i.name, i.thumbnail_url, i.price
+            FROM cart_items ci
+            JOIN item i ON ci.item_id = i.item_id
+            JOIN cart c ON ci.cart_id = c.cart_id
+            WHERE c.user_id = ?
+            `,
                 [userId] // The user ID is passed as a parameter to avoid SQL injection.
             );
 
@@ -215,38 +258,40 @@ export class OrderItemController {
      * @returns {Promise<void>}
      */
     public async removeOrderItemToCart(req: Request, res: Response): Promise<void> {
-        // Log de hele request body
+        const { cartItemId } = req.body;
+
+        console.log("cart item ID:", cartItemId);
         console.log("Received request body:", req.body);
-
-        const { orderItemId } = req.body; // Destructureer orderItemId van request body
-        console.log("Order item ID:", orderItemId);
-
-        if (!orderItemId) {
-            res.status(400).json({ message: "Order item ID is required." });
+        console.log("Full request:", req);
+        
+        if (!cartItemId) {
+            res.status(400).json({ message: "Cart item ID is required." });
             return;
         }
-
+    
         try {
             const connection: any = await getConnection();
+    
 
-            // Verwijder het order item zonder userId
             const deleteResult: any = await queryDatabase(
                 connection,
-                "DELETE FROM order_item WHERE order_item_id = ?",
-                [orderItemId]
+                "DELETE FROM cart_items WHERE cart_item_id = ?",
+                [cartItemId]
             );
-
-            // Controleer of de verwijdering succesvol was
+            
+            connection.release();
+    
             if (deleteResult.affectedRows === 0) {
-                res.status(404).json({ message: "Order item not found." });
+                res.status(404).json({ message: "No items found in the cart." });
                 return;
             }
-
-            res.status(200).json({ message: "Item successfully removed from cart." });
+    
+            res.status(200).json({ message: "All items successfully removed from the cart." });
         } catch (error) {
-            console.error("Error failed to delete item from cart:", error);
-            res.status(500).json({ message: "Failed to delete item from cart." });
+            console.error("Error removing items from cart:", error);
+            res.status(500).json({ message: "Failed to delete items from cart." });
         }
+    
     }/**
  * Fetches the shipping address for a user based on their user ID.
  *
@@ -283,60 +328,47 @@ public async getShippingAddress(req: Request, res: Response): Promise<void> {
         res.status(500).json({ message: "Error fetching shipping address." });
     }
 }
-    /**
-     * Update the quantity of an item in the shopping cart (PUT request)
-     *
-     * @param req - Request object, includes userId in params and itemId, quantity in body
-     * @param res - Response object, used to send a response back to the client
-     */
-    public async updateShoppingCart(req: Request, res: Response): Promise<void> {
-        const userId: string = req.params.userId; // Extract userId from the URL parameters
-        const { itemId, quantity } = req.body; // Extract itemId and quantity from the request body
+/**
+ * Update the quantity of an item in the shopping cart (PUT request).
+ *
+ * @param req - The request object, which includes the user ID in the parameters and cart item ID and quantity in the body.
+ * @param res - The response object, used to send a response back to the client.
+ */
+public async updateCartItemQuantity(req: Request, res: Response): Promise<void> {
+    const {quantity } = req.body; // Get cart ID, item ID, and quantity from the request body
 
-        try {
-            const connection: any = await getConnection();
-
-            // Fetch the user's shopping cart from the database
-            const userCart: any = await queryDatabase(
-                connection,
-                "SELECT * FROM carts WHERE userId = ?",
-                userId
-            );
-
-            // If no cart found for the user, send a 404 error
-            if (!userCart) {
-                res.status(404).json({ message: "Shopping cart not found" });
-                return;
-            }
-
-            // Find the item in the user's cart by itemId
-            const itemIndex: any = userCart.items.findIndex((item: any) => item.id === itemId);
-
-            // If the item is not found, send a 404 error
-            if (itemIndex === -1) {
-                res.status(404).json({ message: "Item not found in cart" });
-                return;
-            }
-
-            // Update the quantity of the item in the cart
-            userCart.items[itemIndex].quantity = quantity;
-
-            // Save the updated cart to the database
-            await queryDatabase(
-                connection,
-                "UPDATE carts SET items = ? WHERE userId = ?",
-                userCart.items,
-                userId
-            );
-
-            // Send success response to the client
-            res.status(200).json({ message: "Item quantity successfully updated" });
-        } catch (error) {
-            console.error("Error retrieving item data:", error);
-            res.status(500).json({ message: "Server error retrieving data." });
-        }
+    // Validate cartId, itemId, and quantity
+    if (!quantity) {
+        res.status(400).json({ message: "Invalid cart ID, item ID, or quantity" });
+        return;
     }
 
+    // Debugging parameter types and values
+    console.log(`Quantity: ${quantity}`);
+
+    try {
+        const connection: any = await getConnection();
+
+        const updateItemQuery: string = `
+              UPDATE cart_items
+            SET quantity = ?
+           
+        `;
+
+        const updateItemParams: any = [quantity]; // Ensure these are correct
+
+        // Log the query and parameters
+        console.log(`Executing query: ${updateItemQuery} with parameters: ${JSON.stringify(updateItemParams)}`);
+
+        await queryDatabase(connection, updateItemQuery, updateItemParams); // Execute the query
+
+        connection.release();
+        res.status(200).json({ message: "Item quantity successfully updated" });
+    } catch (error) {
+        console.error("Error updating cart item quantity:", error);
+        res.status(500).json({ message: "An error occurred while updating the cart item quantity" });
+    }
+}
     public async addItemToCart(req: Request, res: Response): Promise<void> {
         const userId: number = req.user!.user_id;
         const { itemId, amount } = req.body;
@@ -350,25 +382,38 @@ public async getShippingAddress(req: Request, res: Response): Promise<void> {
             const connection: any = await getConnection();
 
             // 1. Check if an order already exists for this user
-            const orderQuery: string = "SELECT * FROM `order` WHERE user_id = ?";
-            const [order] = await queryDatabase(connection, orderQuery, [userId]);
+            const cartQuery: string = "SELECT * FROM `cart` WHERE user_id = ?";
+            const cart: Cart[] = await queryDatabase(connection, cartQuery, userId);
 
-            let orderId: number;
+            let cartId: number;
+            console.log("Check cart exists:", !!cart);
+            console.log("Retrieved cart:", cart);
 
-            if (!order) {
+            if (cart.length === 0) {
                 // 2. If no order exists, create a new one
-                const createOrderQuery: string = "INSERT INTO `order` (user_id) VALUES (?)";
-                const result: ResultSetHeader = await queryDatabase(connection, createOrderQuery, [userId]);
-                orderId = result.insertId;
+                const createCartQuery: string = "INSERT INTO `cart` (user_id) VALUES (?)";
+                const result: ResultSetHeader = await queryDatabase(connection, createCartQuery, userId);
+
+                if (!result.insertId) {
+                    throw new Error("Cart creation failed");
+                }
+
+                cartId = result.insertId;
             } else {
-                orderId = order.order_id;
+                cartId = cart[0]?.cart_id;
+                console.log("Cart ID(before if else):", cartId);
+                if (!cartId) {
+                    console.log("CART ID:", cartId);
+                    throw new Error("Retrieved cart but cart_id is null");
+                }
             }
 
+            console.log("cartID(after if else):", cartId);
             // 3. Insert or update the order item
-            const insertOrderItemQuery: string = `
-            INSERT INTO order_item (order_id, item_id, quantity)
-            VALUES (?)`;
-            await queryDatabase(connection, insertOrderItemQuery, [orderId, itemId, amount]);
+            const insertCartItemQuery: string = `
+            INSERT INTO cart_items (cart_id, item_id, quantity)
+            VALUES (?, ?, ?)`;
+            await queryDatabase(connection, insertCartItemQuery, cartId, itemId, amount);
 
             res.status(200).json({ message: "Item added to cart" });
         } catch (error) {
@@ -376,4 +421,69 @@ public async getShippingAddress(req: Request, res: Response): Promise<void> {
             res.status(500).json({ message: "Error adding item to cart" });
         }
     }
-}
+    public async handlePurchase(req: Request, res: Response): Promise<void> {
+        const userId: number | undefined = req.user?.user_id;
+    
+        if (!userId) {
+            res.status(400).json({ message: "User ID is missing in the token" });
+            return;
+        }
+    
+        let connection: any; // Declare the connection variable here
+    
+        try {
+            connection = await getConnection(); // Initialize the connection
+    
+            // Start a transaction
+            await connection.query("START TRANSACTION");
+    
+            // Step 1: Insert a new order in the order table
+            const [orderResult]: any = await connection.query(
+                `
+                INSERT INTO \`order\` (user_id)
+                VALUES (?)
+                `,
+                [userId]
+            );
+    
+            const orderId: any = orderResult.insertId; // Get the newly created order ID
+    
+            // Step 2: Insert items into the order_items table from the cart_items
+            await connection.query(
+                `
+                INSERT INTO order_items (order_id, item_id, quantity)
+                SELECT ?, ci.item_id, ci.quantity
+                FROM cart_items ci
+                JOIN cart c ON ci.cart_id = c.cart_id
+                WHERE c.user_id = ?
+                `,
+                [orderId, userId]
+            );
+    
+            // Step 3: Optionally, delete the cart items if the order was successful
+            await connection.query(
+                `
+                DELETE ci
+                FROM cart_items ci
+                JOIN cart c ON ci.cart_id = c.cart_id
+                WHERE c.user_id = ?
+                `,
+                [userId]
+            );
+    
+            // Commit the transaction
+            await connection.query("COMMIT");
+            connection.release();
+    
+            res.status(200).json({ message: "Purchase completed successfully" });
+        } catch (error) {
+            // If there was an error, rollback the transaction
+            if (connection) {
+                await connection.query("ROLLBACK");
+                connection.release();
+            }
+    
+            console.error("Error during purchase:", error);
+            res.status(500).json({ message: "Error during purchase." });
+        }
+    }}

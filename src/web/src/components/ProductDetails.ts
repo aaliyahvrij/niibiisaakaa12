@@ -77,3 +77,4 @@ export class ProductDetail extends LitElement {
         `;
     }
 }
+

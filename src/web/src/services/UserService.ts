@@ -2,7 +2,7 @@ import { UserLoginFormModel } from "@shared/formModels/UserLoginFormModel";
 import { UserRegisterFormModel } from "@shared/formModels/UserRegisterFormModel";
 import { TokenService } from "./TokenService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
-import { UserData } from "@shared/types";
+import { UserData } from "@shared/types/UserData";
 
 const headers: { "Content-Type": string } = {
     "Content-Type": "application/json",
@@ -52,7 +52,8 @@ export class UserService {
         });
 
         if (!response.ok) {
-            console.error("Registration failed:", response.statusText); // Verwijder de uitgebreide error logging
+            console.error(response);
+
             return false;
         }
 
@@ -77,12 +78,11 @@ export class UserService {
         });
 
         if (!response.ok) {
-            const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
-            console.error("Logout failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
+            console.error(response);
+
             return false;
         }
 
-        this._tokenService.removeToken(); // Zorg ervoor dat het token wordt verwijderd bij succesvol uitloggen
         return true;
     }
 
@@ -95,7 +95,6 @@ export class UserService {
         const token: string | undefined = this._tokenService.getToken(); // Haal de token op
 
         if (!token) {
-            console.error("No token found"); // Log als er geen token is
             return undefined;
         }
 
@@ -110,8 +109,8 @@ export class UserService {
         });
 
         if (!response.ok) {
-            const errorResponse: { message?: string } = await response.json();
-            console.error("Fetching welcome data failed:", errorResponse.message || response.statusText);
+            console.error(response);
+
             return undefined;
         }
 
@@ -136,8 +135,8 @@ export class UserService {
         });
 
         if (!response.ok) {
-            const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
-            console.error("Adding item to cart failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
+            console.error(response);
+
             return undefined;
         }
 
