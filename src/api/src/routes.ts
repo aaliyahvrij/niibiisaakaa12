@@ -18,10 +18,19 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
+
+
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
 router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
     userController.updateUserInfo(req, res)
 );
+
+router.get("/nederland/:dorp/:straat", (req, res) => {
+    const { dorp, straat } = req.params;
+    res.json({ message: `Hello, ${dorp} ${straat}!` });
+});
+
+
 
 router.get("/orderItemById/:id", orderItemController.getProductById);
 
@@ -61,6 +70,7 @@ router.delete(
     asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
 );
 
+
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
 
@@ -69,10 +79,22 @@ router.use(handleTokenBasedAuthentication);
 //     asyncHandler(async (req, res) => orderItemController.addOrderItemToCart(req, res))
 // );
 
+//NOTE: removeOrderToCart
+router.delete(
+    "/cart/remove",
+    asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
+);
+
 router.post(
     "/cart/add",
     asyncHandler(async (req, res) => orderItemController.addItemToCart(req, res))
 );
+router.get
+("/api/shipping", asyncHandler(async (req,res,) => orderItemController.getShippingAddress(req, res,)));
+
+
+router.get
+("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));
 
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));

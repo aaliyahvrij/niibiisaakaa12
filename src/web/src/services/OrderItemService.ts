@@ -47,6 +47,9 @@ export class OrderItemService {
         return undefined;
     }
 }
+
+
+ 
 export async function addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/add`, {
@@ -72,27 +75,113 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
     }
 }
 
-export async function removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
-    try {
-        const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                orderItemId: orderItemId, // Send the orderItemId in the request body
-            }),
-        });
+export class removeOrderItemFunction {
+    private _tokenService: TokenService = new TokenService(); 
+   
+    public async removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
+        const authToken: string | undefined = this._tokenService.getToken(); 
+        
+          // Log the token and the order item ID
+    console.log("Authorization token:", authToken);
+    console.log("Sending order item ID:", orderItemId);
 
-        if (!response.ok) {
-            console.error("Failed to remove order item from cart:", response);
+        if (!orderItemId) {
+            console.error("Invalid order item ID");
             return undefined;
         }
+    
+        try {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}cart/remove`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                },
+                body: JSON.stringify({
+                    orderItemId: orderItemId, // Send the orderItemId in the request body
+                }),
+            });
+    
+            if (!response.ok) {
+                console.error("Failed to remove order item from cart:", response);
+                return undefined;
+            }
+    
+            return response;
+        } catch (error) {
+            console.error("Error in removeOrderItemToCart:", error);
+            return undefined;
+        }
+    }
+}
+/**
+ * FetchOrderService class demonstrates object-oriented programming (OOP) principles by encapsulating
+ * functionality related to fetching cart items. Encapsulation ensures that related properties and methods
+ * are grouped within this class.
+ */
+export class FetchOrderService {
+    // Private property: An instance of TokenService to handle authentication tokens.
+    private _tokenService: TokenService = new TokenService(); 
 
-        return response;
-    } catch (error) {
-        console.error("Error in removeOrderItemToCart:", error);
-        return undefined;
+    /**
+     * Fetches cart items from the server.
+     *
+     * @returns {Promise<CartItem[]>} - A promise that resolves to an array of cart items.
+     *                                'CartItem[]' represents an array of objects adhering to the 'CartItem' type.
+     */
+    public async fetchCartItems(): Promise<CartItem[]> { 
+        // Retrieve the token from TokenService. The type is 'string | undefined' because the token may be absent.
+        const authToken: string | undefined = this._tokenService.getToken(); 
+
+        try {
+            // Make a 'GET' request to the server to fetch cart items.
+            const response: Response = await fetch(`${viteConfiguration.API_URL}api/cart`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}` // Use the token retrieved from TokenService.
+                }
+            });
+
+            // If the response is not successful (status code not in the 200-299 range), log an error.
+            if (!response.ok) {
+                console.error("Failed to fetch cart items");
+                return []; // Return an empty array if the request was not successful.
+            }
+
+            // Parse the response data as an array of 'CartItem' objects.
+            const cartItems: CartItem[] = await response.json(); 
+            return cartItems; // Return the fetched array of cart items.
+
+        } catch (error) {
+            // Log any errors encountered during the fetch request.
+            console.error("Error fetching cart items:", error);
+            return []; // Return an empty array if an error occurred.
+        }
+    }
+    
+    
+    public async fetchShippingInfo(): Promise<any> {
+        const authToken: string | undefined = this._tokenService.getToken(); 
+        try {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}api/shipping`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch shipping info");
+            }
+
+            const shippingData: string = await response.json();
+            return shippingData;
+        } catch (error) {
+            console.error("Error fetching shipping info:", error);
+            throw error;
+        }
     }
 }
 
@@ -191,3 +280,4 @@ export async function addItemToCart(itemId: number, amount: number): Promise<Res
         return undefined;
     }
 }
+
