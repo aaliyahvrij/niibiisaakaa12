@@ -4,63 +4,56 @@ import { Request, Response } from "express";
 
 export class ProductController { 
 
-     /***
-      * Fetches all the games from the database 
-    * @param req Request object 
-    * @param res Response object 
-    * @returns {promise<void>}
-    */
-     public async GetAllGames (_ : Request, res: Response): Promise<void> {
-
+         /**
+     * Fetches all game IDs, generates 4 unique game IDs, and returns their details
+     * @param _ Request object
+     * @param res Response object
+     * @returns {Promise<void>}
+     */
+    public async GetRandomGames(_: Request, res: Response): Promise<void> {
         let connection: any = null;
 
         try {
-            
             connection = await getConnection();
 
-            const queryItems: string = await queryDatabase (connection, "SELECT item_id FROM item WHERE type = 'game' ");
-
-            const GameIds: string = queryItems;
-
-            console.log(queryItems);
-
-            res.status(200).json(GameIds); 
-        }
-        catch (error){
-            console.error("error fetching games");
-            res.status(500).json({message: "An error has occurred while fetching the games"});
-
-        }
-    } 
-
-    public async GetGameById (req : Request, res: Response): Promise<void> {
-        const {gameId1} = req.params;
-        const {gameId2} = req.params;
-        const {gameId3} = req.params;
-        const {gameId4} = req.params; // Extract userId from the URL parameters
-        let connection: any = null;
-
-        if (! gameId1 || ! gameId2 || ! gameId3 || ! gameId4 ) {
-            console.error("Couldn't get the id out of the params");
-            res.status(200);
-        }
-        try {
+            // Step 1: Fetch all game IDs
+            const queryItems: string[] = await queryDatabase(connection, "SELECT item_id FROM item WHERE type = 'game'");
             
-            connection = await getConnection();
+            if (queryItems.length < 4) {
+                res.status(400).json({ message: "Not enough games available to select 4 unique ones." });
+                return;
+            }
 
-            const queryItems: string = await queryDatabase (connection, "SELECT item_id, name, thumbnail_url FROM item WHERE item_id IN (?, ?, ?, ?) ",
-                gameId1, gameId2, gameId3, gameId4);
+            // Step 2: Generate 4 unique random game IDs
+            const uniqueGameIds: Set<string> = new Set();
+            while (uniqueGameIds.size < 4) {
+                const randomIndex = Math.floor(Math.random() * queryItems.length);
+                uniqueGameIds.add(queryItems[randomIndex]); // Ensure unique IDs
+            }
 
-            const GamesHomePage: string = queryItems;
+            const idsArray = Array.from(uniqueGameIds);
+            console.log("Selected Game IDs:", idsArray);
 
-            console.log(queryItems);
+            // Step 3: Fetch details for those 4 unique game IDs
+            const gameDetailsQuery = `
+                SELECT item_id, name, thumbnail_url
+                FROM item
+                WHERE item_id IN (?, ?, ?, ?)
+            `;
+            const gameDetails = await queryDatabase(connection, gameDetailsQuery, [idsArray[0], idsArray[1], idsArray[2], idsArray[3]]);
+            
+            console.log("Fetched Game Details:", gameDetails);
 
-            res.status(200).json(GamesHomePage); 
+            // Step 4: Return the game details to the client
+            res.status(200).json(gameDetails);
+        } catch (error) {
+            console.error("Error fetching games", error);
+            res.status(500).json({ message: "An error occurred while fetching the games" });
+        } finally {
+            if (connection) {
+                connection.release();
+            }
         }
-        catch (error){
-            console.error("error fetching games");
-            res.status(500).json({message: "An error has occurred while fetching the games"});
-
-        }
-    } 
+    }
+}
 }

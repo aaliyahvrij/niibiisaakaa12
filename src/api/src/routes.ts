@@ -43,13 +43,13 @@ router.post("/users/login", (req, res) => userController.login(req, res));
 router.get("/orderItems", orderItemController.getAll);
 
 // NOTE: productController
-router.get("/GetAllGames", asyncHandler((req, res) => 
-    productController.GetAllGames(req, res))
+router.get("/GetRandomGames", asyncHandler((req, res) => 
+    productController.GetRandomGames(req, res))
 );
 
-router.get("/GetGameById/:gameId1/:gameId2/:gameId3/:gameId4", asyncHandler((req, res) => 
+/**router.get("/GetGameById/:gameId1/:gameId2/:gameId3/:gameId4", asyncHandler((req, res) => 
     productController.GetGameById(req, res))
-);
+);*/
 
 
 //NOTE: orderItemConroller

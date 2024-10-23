@@ -127,11 +127,15 @@ export class HomePage extends LitElement {
         }
 
         .gg {
-            width: 25%
-            background-color: yellow;
+            width: 24%;
+            float: left;
+            height: 300px;
+            border: 2px solid;
+            background-color: grey;
+            display: block;
         }
 
-        
+
         .FourGames {
             width: 24%;
             float: left;
@@ -323,16 +327,9 @@ export class HomePage extends LitElement {
 
 
     public async fetchData4Games(): Promise<GameItem[] | undefined> {
-        await this.renders4UniqueIds();
-
-        const gameId1: any = this.rightNumberId1.item_id;  
-        const gameId2: any = this.rightNumberId2.item_id;  
-        const gameId3: any = this.rightNumberId3.item_id;  
-        const gameId4: any = this.rightNumberId4.item_id; 
-
-
         //fetch makes it a get request 
-        const response: Response = await fetch(`http://localhost:3001/GetGameById/${gameId1}$/${gameId2}$/${gameId3}$/${gameId4}$`); // this is an temporary solution to the problem i am having with fetching Data from the database, it is to be changed before being deployed the website!!
+        console.log("fetching data");
+        const response: Response = await fetch("http://localhost:3001/GetRandomGames"); // this is an temporary solution to the problem i am having with fetching Data from the database, it is to be changed before being deployed the website!!
         
         // response ok is a status of 200 given by the endpoint
         if (!response.ok) {
