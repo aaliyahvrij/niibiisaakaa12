@@ -214,7 +214,7 @@ export class ShoppingCart extends LitElement { //inheritance overerving takes li
                                 <tr>
                                     <td>${item.name}</td>
                                     <td>
-                                        <select @change="${(e: Event): void => this.handleQuantityChange(e, item.cart_item_id)}">
+     <select @change="${(e: Event): void => this.handleQuantityChange(e, item.cart_id, item.cart_item_id)}">
                                             ${[1, 2, 3, 4, 5].map(qty => html`
                                                 <option value="${qty}" ?selected="${qty === item.quantity}">${qty}</option>
                                             `)}
@@ -329,11 +329,7 @@ private renderShippingInfo(): TemplateResult {
     }
 
 
-    private get isShippingInfoValid(): boolean {
-        return this.shippingInfo.street !== "" &&
-               this.shippingInfo.house_number !== undefined && 
-               this.shippingInfo.country !== "";
-    }
+
 
     private redirectToHomepage(): void {
         this._currentPage = RouterPage.Home;
@@ -365,30 +361,37 @@ private renderShippingInfo(): TemplateResult {
                 </div>
             </div>
         `;
-    }  private handleQuantityChange(event: Event, itemId: number): void {
+    }  
+
+    private handleQuantityChange(event: Event, cartId: number, itemId: number): void {
         const selectElement: HTMLSelectElement = event.target as HTMLSelectElement;
         const newQuantity: number = parseInt(selectElement.value, 10);
     
-        console.log("Changing quantity for item:", { itemId, newQuantity }); // Should log the correct itemId
+        // Check if itemId is defined and newQuantity is a valid number
+        if (!itemId || isNaN(newQuantity) || newQuantity <= 0) {
+            console.error("Invalid itemId or quantity", { itemId, newQuantity });
+            return;
+        }
     
-        // Ensure we use order_item_id to match your fetched items
+        console.log("Changing quantity for item:", { itemId, newQuantity });
+    
+        // Update the local state
         this.items = this.items.map(item =>
             item.cart_item_id === itemId ? { ...item, quantity: newQuantity } : item
         );
     
-        // Call updateCartItemQuantity through the FetchOrderService instance
-        this.fetchService.updateCartItemQuantity(itemId, newQuantity)
+        // Call updateCartItemQuantity with cartId, itemId, and newQuantity
+        this.fetchService.updateCartItemQuantity(cartId, itemId, newQuantity)
             .then(() => {
                 console.log("Item quantity updated successfully.");
             })
             .catch(error => {
                 console.error("Error updating item quantity:", error);
             });
-        
-        // Request an update to reflect the changes in the UI
+    
         this.requestUpdate();
     }
-    
+
     private RemoveService: removeOrderItemFunction = new removeOrderItemFunction();
 
     private async removeItem(cartItemId: number): Promise<void> {

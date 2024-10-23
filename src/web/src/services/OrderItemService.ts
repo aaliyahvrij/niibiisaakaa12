@@ -184,25 +184,24 @@ export class FetchOrderService {
         }
     }
 
-
-    public async updateCartItemQuantity(itemId: number, quantity: number): Promise<void> {
+    public async updateCartItemQuantity(cartId: number, itemId: number, quantity: number): Promise<void> {
+        const authToken: string | undefined = this._tokenService.getToken();
+    
         try {
-            const authToken: string | undefined = this._tokenService.getToken();
-            const response: Response = await fetch(`${viteConfiguration.API_URL}cart/:userId/item`, {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}cart/item`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${authToken}`
                 },
-                body: JSON.stringify({ itemId, quantity })
+                body: JSON.stringify({ cartId, itemId, quantity })
             });
-            console.log("Updating item quantity:", { itemId, quantity });
+    
             if (!response.ok) {
-                
                 throw new Error("Failed to update item quantity");
             }
     
-            const updatedItem:any = await response.json();
+            const updatedItem: any = await response.json();
             console.log("Item updated successfully:", updatedItem);
         } catch (error) {
             console.error("Error updating item quantity:", error);

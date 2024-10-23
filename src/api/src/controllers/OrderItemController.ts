@@ -328,60 +328,39 @@ public async getShippingAddress(req: Request, res: Response): Promise<void> {
         res.status(500).json({ message: "Error fetching shipping address." });
     }
 }
-    /**
+/**
  * Update the quantity of an item in the shopping cart (PUT request).
  *
- * @param req - The request object, which includes the user ID in the parameters and item ID and quantity in the body.
+ * @param req - The request object, which includes the user ID in the parameters and cart item ID and quantity in the body.
  * @param res - The response object, used to send a response back to the client.
- */public async updateCartItemQuantity(req: Request, res: Response): Promise<void> {
-    const userId: number | undefined = req.user?.user_id;
-    const { itemId, quantity } = req.body;
+ */
+public async updateCartItemQuantity(req: Request, res: Response): Promise<void> {
+    const {quantity } = req.body; // Get cart ID, item ID, and quantity from the request body
 
-    if (!userId) {
-        res.status(400).json({ message: "User ID is missing in the token" });
+    // Validate cartId, itemId, and quantity
+    if (!quantity) {
+        res.status(400).json({ message: "Invalid cart ID, item ID, or quantity" });
         return;
     }
 
-    if (!itemId || typeof quantity !== "number") {
-        res.status(400).json({ message: "Invalid item ID or quantity" });
-        return;
-    }
+    // Debugging parameter types and values
+    console.log(`Quantity: ${quantity}`);
 
     try {
         const connection: any = await getConnection();
 
-        // Stap 1: Haal het item_id op uit de order_item tabel
-        const selectItemQuery: string = `
-            SELECT item_id 
-            FROM order_item
-            WHERE item_id = ?
-            AND cart_id = (SELECT cart_id FROM cart WHERE user_id = ?)
-        `;
-
-        const selectItemParams: any = [itemId, userId];
-
-        console.log(`Executing query: ${selectItemQuery} with parameters: ${selectItemParams}`);
-
-        const [rows]: any = await queryDatabase(connection, selectItemQuery, selectItemParams);
-
-        if (rows.length === 0) {
-            res.status(404).json({ message: "Item not found in the cart" });
-            return;
-        }
-
-        // Stap 2: Update de hoeveelheid van het item in de database
         const updateItemQuery: string = `
-            UPDATE order_item
+              UPDATE cart_items
             SET quantity = ?
-            WHERE item_id = ?
-            AND cart_id = (SELECT cart_id FROM cart WHERE user_id = ?)
+           
         `;
 
-        const updateItemParams: any = [quantity, itemId, userId];
+        const updateItemParams: any = [quantity]; // Ensure these are correct
 
-        console.log(`Executing query: ${updateItemQuery} with parameters: ${updateItemParams}`);
+        // Log the query and parameters
+        console.log(`Executing query: ${updateItemQuery} with parameters: ${JSON.stringify(updateItemParams)}`);
 
-        await queryDatabase(connection, updateItemQuery, updateItemParams);
+        await queryDatabase(connection, updateItemQuery, updateItemParams); // Execute the query
 
         connection.release();
         res.status(200).json({ message: "Item quantity successfully updated" });
@@ -390,7 +369,6 @@ public async getShippingAddress(req: Request, res: Response): Promise<void> {
         res.status(500).json({ message: "An error occurred while updating the cart item quantity" });
     }
 }
-
     public async addItemToCart(req: Request, res: Response): Promise<void> {
         const userId: number = req.user!.user_id;
         const { itemId, amount } = req.body;
