@@ -248,7 +248,7 @@ export class HomePage extends LitElement {
             <div class="mainGame" >
                 <img class="mainImage" src="${this.mainGame?.thumbnail_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSepsgK7vOX3x5P5Qzc6LMwgh0Vo0wpVj4MseSwUGztug&s"}">
                 <div class="mainImageName">${this.mainGame?.name}</div>
-                <button class="button MoreInfoButton" >More information</button>
+                <detail-button .productId="${this.mainGame?.item_id}"></detail-button>
             </div>
             <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => { this.leftArrow(); this.timerOff(); }}">
             <div class="game-container">
