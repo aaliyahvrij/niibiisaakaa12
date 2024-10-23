@@ -325,4 +325,3 @@ export class UserPageInfo extends LitElement {
     `;
   }
 }
-

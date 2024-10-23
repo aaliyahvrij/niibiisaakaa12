@@ -111,6 +111,59 @@ export class Root extends LitElement {
             background-color: #ecae20;
         }
 
+        .password-guide {
+            position: absolute;
+            top: 10px;
+            right: -270px; /* Adjust based on your layout */
+            width: 250px;
+            background-color: #ffffff;
+            border: 2px solid #2a377b;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .password-guide h3 {
+            font-size: 16px;
+            color: #2a377b;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .password-guide ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .password-guide li {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .password-guide li.valid {
+            color: #10b981; /* Green for valid criteria */
+        }
+
+        .password-guide li.invalid {
+            color: #ef4444; /* Red for invalid criteria */
+        }
+
+        .password-guide li::before {
+            content: "✓";
+            font-weight: bold;
+            margin-right: 8px;
+            visibility: hidden;
+        }
+
+        .password-guide li.valid::before {
+            visibility: visible;
+            color: #10b981;
+        }
+
+
         html,
         body {
             height: 100%; /* Zorg ervoor dat html en body 100% van de viewport hoogte zijn */
@@ -225,6 +278,7 @@ export class Root extends LitElement {
             background-color: #fff;
         }
 
+        
         .loginform {
             position: absolute;
             top: 50%;
@@ -552,6 +606,18 @@ export class Root extends LitElement {
     @state()
     private _errorMessages: string[] = [];
 
+
+    @state()
+    private _passwordValidationState: Record<string, boolean> = {
+        length: false,
+        uppercase: false,
+        lowercase: false,
+        number: false,
+        specialChar: false,
+    };
+
+
+
     @state() 
     private _priceValue: number = 100;
 
@@ -767,60 +833,58 @@ export class Root extends LitElement {
         return passwordErrors;
     }
 
-    // Verwerken van het registratieformulier
+
     private async submitRegisterForm(): Promise<void> {
         // Reset foutmeldingen
         this._errorMessages = [];
-
+        
         // Check voor ontbrekende velden
-        if (
-            !this._email ||
-            !this._password ||
-            !this._username ||
-            !this._gender ||
-            !this._birthday ||
-            !this._street ||
-            !this._housenumber ||
-            !this._country
-        ) {
-            this._errorMessages.push("All fields are required. Please fill in all the information.");
+        if (!this._email || !this._password || !this._username || !this._gender || !this._Dateofbirth || !this._street || !this._housenumber || !this._country) {
+        this._errorMessages.push("All fields are required. Please fill in all the information.");
         }
-
+        
+        
         // Valideer e-mailadres
         const emailRegex: RegExp = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
         if (!emailRegex.test(this._email)) {
-            this._errorMessages.push("Please enter a valid email address.");
+        this._errorMessages.push("Please enter a valid email address.");
         }
-
+        
+        
+        
         // Wachtwoordvalidatie
         const passwordErrors: string[] = this.validatePassword(this._password);
         this._errorMessages = [...this._errorMessages, ...passwordErrors];
-
-        // Als er fouten zijn, stop het proces en toon de fouten
+        
         if (this._errorMessages.length > 0) {
-            return;
+        return;
         }
-
+        
         // Ga verder met de registratie als er geen fouten zijn
         const result: boolean = await this._userService.register({
-            email: this._email,
-            password: this._password,
-            username: this._username,
-            gender: this._gender,
-            birthday: this._birthday,
-            street: this._street,
-            housenumber: this._housenumber,
-            country: this._country,
+        email: this._email,
+        password: this._password,
+        username: this._username,
+        gender: this._gender,
+        Dateofbirth: this._Dateofbirth,
+        street: this._street,
+        houseNumber: this._housenumber,
+        country: this._country,
         });
-
+        
         if (result) {
-            alert("Successfully registered!");
-            this._currentPage = RouterPage.Login;
+        // Display a success message with redirect notice
+        alert("Successfully registered! You will be redirected to the login page.");
+        
+        // Optionally, add a brief delay before redirecting
+        setTimeout(() => {
+        this._currentPage = RouterPage.Login;
+        }, 2000); // Delay in milliseconds
         } else {
-            this._errorMessages.push("Failed to register.");
+        this._errorMessages.push("Failed to register.");
         }
-    }
-
+        }
+        
     /**
      * Handler for the cart button
      */
@@ -976,38 +1040,43 @@ export class Root extends LitElement {
     /**
      * Renders the register page
      */
-    private renderRegister(): TemplateResult {
+     /**
+     * Renders the register page
+     */
+     private renderRegister(): TemplateResult {
         return html`
-            <div class="form">
+            <div class="formregister">
                 <div>
-                    <label for="username">Naam</label>
-                    <input type="text" id="name" value=${this._name} @change=${this.onChangeName} />
+                    <label for="username">Username</label>
+                    <input
+                        class="input-field"
+                        type="text"
+                        name="username"
+                        placeholder="Username"
+                        .value=${this._username}
+                        @change=${this.onChangeName}
+                    />
                 </div>
-
-                ${this.renderEmail()} ${this.renderPassword()} ${this.renderDateofbirth()} ${this.Gender()}
-                ${this.renderStreet()} ${this.renderHouseNumber()} ${this.renderCountry()}
-
+    
+                ${this.renderEmail()}
+                ${this.renderPassword()}
+                ${this.renderDateofbirth()}
+                ${this.Gender()}
+                ${this.renderStreet()}
+                ${this.renderHouseNumber()}
+                ${this.renderCountry()}
+    
                 <!-- Toon foutmeldingen hier -->
                 ${this._errorMessages.length > 0
                     ? html`<ul class="error-messages">
-                          ${this._errorMessages.map((message) => html`<li>${message}</li>`)}
+                        ${this._errorMessages.map((message) => html`<li>${message}</li>`)}
                       </ul>`
                     : nothing}
-
+    
                 <div>
-                    <button @click="${this.submitRegisterForm}" type="submit">Registreer</button>
-                </div>
-
-                <div>
-                    Of
-                    <button
-                        @click="${(): void => {
-                            this._currentPage = RouterPage.Login;
-                        }}"
-                    >
-                        Login
+                    <button id="createaccountbutton" @click="${this.submitRegisterForm}" type="button">
+                        Create Account
                     </button>
-                    door hier te klikken.
                 </div>
             </div>
         `;
@@ -1275,9 +1344,12 @@ export class Root extends LitElement {
     /**
      * Renders the password input field with change-tracking
      */
-    private renderPassword(): TemplateResult {
+     /**
+     * Renders the password input field with change-tracking
+     */
+     private renderPassword(): TemplateResult {
         return html`
-            <div>
+            <div style="position: relative;">
                 <label for="password">Password</label>
                 <input
                     class="input-field"
@@ -1285,11 +1357,37 @@ export class Root extends LitElement {
                     name="password"
                     placeholder="Password"
                     .value=${this._password}
-                    @change=${this.onChangePassword}
+                    @input=${this.onChangePassword}
                 />
+    
+                <!-- Conditionally display the password guide only on the registration page -->
+                ${this._currentPage === RouterPage.Register
+                    ? html`
+                        <div class="password-guide">
+                            <h3>Password Requirements</h3>
+                            <ul>
+                                <li class=${this._passwordValidationState.length ? "valid" : "invalid"}>
+                                    Minimum 8 characters
+                                </li>
+                                <li class=${this._passwordValidationState.uppercase ? "valid" : "invalid"}>
+                                    At least one uppercase letter
+                                </li>
+                                <li class=${this._passwordValidationState.lowercase ? "valid" : "invalid"}>
+                                    At least one lowercase letter
+                                </li>
+                                <li class=${this._passwordValidationState.number ? "valid" : "invalid"}>
+                                    At least one number
+                                </li>
+                                <li class=${this._passwordValidationState.specialChar ? "valid" : "invalid"}>
+                                    At least one special character (!@#$%^&*)
+                                </li>
+                            </ul>
+                        </div>
+                      `
+                    : nothing}
             </div>
         `;
-    }
+                }
     private renderCountry(): TemplateResult {
         return html`
             <div>
