@@ -143,69 +143,56 @@ export class UserService {
 
         return (await response.json()) as number;
     }
-
     public async getUserInfo(): Promise<UserData | undefined> {
-        const token: string | undefined = this._tokenService.getToken();
-
+        const token: string | undefined= this._tokenService.getToken();
+    
         if (!token) {
             return undefined;
         }
-
+    
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/info`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
+                "Authorization": `Bearer ${token}`
+            }
         });
-
+    
         if (!response.ok) {
             const errorResponse: { message?: string } = await response.json();
             console.error("Fetching user info failed:", errorResponse.message || response.statusText);
             return undefined;
         }
-
-        const userInfo: UserData = (await response.json()) as UserData;
-
-        if (userInfo && userInfo.user_id) {
-            console.log("User ID:", userInfo.user_id); // Log the user ID
-        }
-
+    
         return (await response.json()) as UserData;
     }
-
+    
+    
     // Voeg deze methode toe om gebruikersinformatie bij te werken
-    public async updateUserInfo(updateData: {
-        name?: string;
-        email?: string;
-        password?: string;
-        street?: string;
-        housenumber?: string;
-        country?: string;
-        birthday?: string;
-        gender?: string;
-    }): Promise<boolean> {
+    public async updateUserInfo(updateData: { name?: string; email?: string; password?: string; street?: string; housenumber?: string; country?: string; birthday?: string; gender?: string }): Promise<boolean> {
         const token: string | undefined = this._tokenService.getToken();
-
+    
         if (!token) {
             return false;
         }
-
+    
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/info`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
+                "Authorization": `Bearer ${token}`
             },
-            body: JSON.stringify(updateData),
+            body: JSON.stringify(updateData)
         });
-
+    
         if (!response.ok) {
             const errorResponse: { message?: string } = await response.json();
             console.error("Updating user info failed:", errorResponse.message || response.statusText);
             return false;
         }
-
+    
         return true;
     }
+    
+    
 }
