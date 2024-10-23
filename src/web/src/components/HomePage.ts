@@ -171,19 +171,8 @@ export class HomePage extends LitElement {
 
     @property()
     public mainGame: GameItem| undefined;
-
-    public gamesId: GameItem[] = [];
-    public idGame: number = 0; 
-    public rightNumberId1: any = [];
-    public rightNumberId2: any = [];
-    public rightNumberId3: any = [];
-    public rightNumberId4: any = [];
     private _timer: number | null = null;
 
-    public game1: GameItem | undefined;
-    public game2: GameItem | undefined ;
-    public game3: GameItem | undefined ;
-    public game4: GameItem | undefined;
 
 
     // this is the main homepage html 
@@ -236,96 +225,6 @@ export class HomePage extends LitElement {
       }
 
 
-    // this is an function that handles the rendering of an id of an game
-    public async fetchData(): Promise<GameItem[] | undefined> {
-       
-        //fetch makes it a get request 
-        const response: Response = await fetch("http://localhost:3001/GetAllGames"); // this is an temporary solution to the problem i am having with fetching Data from the database, it is to be changed before being deployed the website!!
-        
-        // response ok is a status of 200 given by the endpoint
-        if (!response.ok) {
-            console.error(response, "didn't get a response");
-        
-            return undefined;
-        }
-         
-        return (await response.json()) as GameItem[];
-    }
-
-    public async handlingData(): Promise<void> {
-        const result: GameItem[] | undefined = await this.fetchData();
-
-
-        if (! result){
-            console.log("couldn't fetch data", result);
-            return;
-        }
-
-
-
-        this.gamesId = result;
-
-        const rightNumberId: any = this.gamesId.at(33);
-        console.log (rightNumberId);
-
-    }
-
-    public renderIds(): any{
-        // makes sure the games.length gets generated first.
-        const maxNumber: number = this.gamesId.length - 1;
-        const rndInt: number = Math.floor(Math.random() * maxNumber) + 1;
-        this.idGame = rndInt;
-       
-    }
-
-
-    public async renders4UniqueIds(): Promise<void> {
-        await this.handlingData();
-        const generatedIds: number[] = [];  // Array to store the unique game IDs
-
-        let GameId1 : number = 0;
-        let GameId2 : number = 0;
-        let GameId3 : number = 0;
-        let GameId4 : number = 0;
-    
-        // Helper function to make sure all the id's are unique 
-        const  generateUniqueId: any = async (): Promise<number> => {
-            let newId: number;
-    
-            do {
-                await this.renderIds();  // Generates the next game ID and stores it in this.idGame
-                newId = this.idGame;     // Assign the newly generated game ID to newId
-            } while (generatedIds.includes(newId));  // Regenerate if the ID is already in the array
-    
-            return newId;  // Return the unique ID
-        };
-    
-        // Generate unique IDs and assign them
-        GameId1 = await generateUniqueId();
-        generatedIds.push(GameId1);  // Store the unique ID in the array
-    
-        GameId2 = await generateUniqueId();
-        generatedIds.push(GameId2);
-    
-        GameId3 = await generateUniqueId();
-        generatedIds.push(GameId3);
-    
-        GameId4 = await generateUniqueId();
-        generatedIds.push(GameId4);
-    
-        // Log the unique game IDs
-        console.log(GameId1, GameId2, GameId3, GameId4, "different places for the numbers");
-
-        this.rightNumberId1 = this.gamesId.at(GameId1);
-        this.rightNumberId2 = this.gamesId.at(GameId2);
-        this.rightNumberId3 = this.gamesId.at(GameId3);
-        this.rightNumberId4 = this.gamesId.at(GameId4);
-        console.log (this.rightNumberId1.item_id, this.rightNumberId2.item_id, this.rightNumberId3.item_id, this.rightNumberId4.item_id, "these are the real id's");
-    }
-    
-
-
-
     public async fetchData4Games(): Promise<GameItem[] | undefined> {
         //fetch makes it a get request 
         console.log("fetching data");
@@ -354,13 +253,6 @@ export class HomePage extends LitElement {
         
         // assign fetched games to the state
        this.games = result;
-    
-    
-       // Assign each game to a separate variable
-        this.game1 = result[0];
-        this.game2 = result[1];
-        this.game3 = result[2];
-        this.game4 = result[3];
     
         console.log( "handling 4");
         console.log(result);

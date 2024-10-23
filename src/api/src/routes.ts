@@ -47,10 +47,6 @@ router.get("/GetRandomGames", asyncHandler((req, res) =>
     productController.GetRandomGames(req, res))
 );
 
-/**router.get("/GetGameById/:gameId1/:gameId2/:gameId3/:gameId4", asyncHandler((req, res) => 
-    productController.GetGameById(req, res))
-);*/
-
 
 //NOTE: orderItemConroller
 router.get(

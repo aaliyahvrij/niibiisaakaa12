@@ -25,23 +25,68 @@ export class ProductController {
             }
 
             // Step 2: Generate 4 unique random game IDs
-            const uniqueGameIds: Set<string> = new Set();
-            while (uniqueGameIds.size < 4) {
-                const randomIndex = Math.floor(Math.random() * queryItems.length);
-                uniqueGameIds.add(queryItems[randomIndex]); // Ensure unique IDs
-            }
 
-            const idsArray = Array.from(uniqueGameIds);
-            console.log("Selected Game IDs:", idsArray);
+
+            let idGame: number = 0;
+
+
+            function renderIds(): any{
+                // makes sure the games.length gets generated first.
+                const maxNumber: number = queryItems.length - 1;
+                const rndInt: number = Math.floor(Math.random() * maxNumber) + 1;
+                idGame = rndInt;
+               
+            }
+            const generatedIds: number[] = [];  // Array to store the unique game IDs
+
+            let GameId1 : number = 0;
+            let GameId2 : number = 0;
+            let GameId3 : number = 0;
+            let GameId4 : number = 0;
+    
+            // Helper function to make sure all the id's are unique 
+            const  generateUniqueId: any = async (): Promise<number> => {
+            let newId: number;
+    
+            do {
+                await renderIds();  // Generates the next game ID and stores it in this.idGame
+                newId = idGame;     // Assign the newly generated game ID to newId
+            } while (generatedIds.includes(newId));  // Regenerate if the ID is already in the array
+    
+            return newId;  // Return the unique ID
+        };
+    
+        // Generate unique IDs and assign them
+        GameId1 = await generateUniqueId();
+        generatedIds.push(GameId1);  // Store the unique ID in the array
+    
+        GameId2 = await generateUniqueId();
+        generatedIds.push(GameId2);
+    
+        GameId3 = await generateUniqueId();
+        generatedIds.push(GameId3);
+    
+        GameId4 = await generateUniqueId();
+        generatedIds.push(GameId4);
+    
+        // Log the unique game IDs
+        console.log(GameId1, GameId2, GameId3, GameId4, "different places for the numbers");
+
+        const rightNumberId1: any = queryItems.at(GameId1);
+        const rightNumberId2: any = queryItems.at(GameId2);
+        const rightNumberId3: any = queryItems.at(GameId3);
+        const rightNumberId4: any = queryItems.at(GameId4);
+
 
             // Step 3: Fetch details for those 4 unique game IDs
-            const gameDetailsQuery = `
-                SELECT item_id, name, thumbnail_url
-                FROM item
-                WHERE item_id IN (?, ?, ?, ?)
-            `;
-            const gameDetails = await queryDatabase(connection, gameDetailsQuery, [idsArray[0], idsArray[1], idsArray[2], idsArray[3]]);
+            const queryGames: string = await queryDatabase (connection, "SELECT item_id, name, thumbnail_url FROM item WHERE item_id IN (?, ?, ?, ?) ", 
+                rightNumberId1.item_id, rightNumberId2.item_id, rightNumberId3.item_id, rightNumberId4.item_id);
+
+            const gameDetails: string = queryGames;
             
+            if ( queryGames.length !== 4){
+                res.status(500).json("couldn't fetch all four games");
+            }
             console.log("Fetched Game Details:", gameDetails);
 
             // Step 4: Return the game details to the client
@@ -56,4 +101,5 @@ export class ProductController {
         }
     }
 }
-}
+
+
