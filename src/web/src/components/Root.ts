@@ -475,31 +475,24 @@ export class Root extends LitElement {
 }
 
 .filterSection label {
-    margin-right: 10px;
+    margin-right: 20px; /* Increased margin for better spacing */
+    margin-left: 20px;
     font-weight: bold;
     color: white;
 }
 
 .filterSection select {
-    padding: 5px; /* Compact padding */
-    margin-right: 15px; /* Genoeg ruimte tussen elementen */
+    padding: 5px;
+    margin-right: 30px; /* Additional margin to push the dropdown further right */
     border: none;
     border-radius: 4px;
     background-color: #303655;
     color: white;
     font-size: 16px;
-    color: white;
-    width: 100px; /* Reduces the width of dropdowns to make them compact */
-
-    
+    width: 120px; /* Optional: increase width for better appearance */
 }
 
-/* Adjusting the star rating */
-.filterSection .rating {
-    display: flex;
-    align-items: center;
-    margin-right: 15px;
-}
+
 
 /* Price slider styling */
 .price-slider {
@@ -977,7 +970,7 @@ export class Root extends LitElement {
                     je door hier te klikken.
                 </div>
             </div>
-        `;
+     `;
     }
 
     /**
@@ -1363,15 +1356,7 @@ export class Root extends LitElement {
                         <option value="horror">Horror</option>
                     </select>
     
-                    <label for="rating">Rating</label>
-                    <select id="rating" name="rating">
-                        <option value="1">☆☆☆☆☆</option>
-                        <option value="2">★☆☆☆☆</option>
-                        <option value="3">★★☆☆☆</option>
-                        <option value="4">★★★☆☆</option>
-                        <option value="5">★★★★☆</option>
-                        <option value="6">★★★★★</option>
-                    </select>
+                   
     
                     <div class="price-slider">
                         <label for="price">Price:</label>
