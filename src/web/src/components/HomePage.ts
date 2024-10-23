@@ -11,7 +11,6 @@ import { customElement, property, state } from "lit/decorators.js";
 @customElement("home-page")
 export class HomePage extends LitElement {
 
-    //test for the pipelijn
     public static styles = css` 
 
 
