@@ -2,8 +2,7 @@ import { UserLoginFormModel } from "@shared/formModels/UserLoginFormModel";
 import { UserRegisterFormModel } from "@shared/formModels/UserRegisterFormModel";
 import { TokenService } from "./TokenService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
-import { UserData } from "@shared/types";
-
+import { UserData } from "@shared/types/UserData";
 
 const headers: { "Content-Type": string } = {
     "Content-Type": "application/json",
@@ -22,10 +21,7 @@ export class UserService {
      *
      * @returns `true` when successful, otherwise `false`.
      */
-
-    
-    public async login(formData: UserLoginFormModel): Promise<{ success: boolean, message?: string }> {
-
+    public async login(formData: UserLoginFormModel): Promise<{ success: boolean; message?: string }> {
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/login`, {
             method: "post",
             headers: headers,
@@ -37,11 +33,9 @@ export class UserService {
         if (!response.ok) {
             console.error("Login failed:", json.message);
             return { success: false, message: json.message };
-  
         }
 
         if (json.token) {
-            console.log("Storing token:", json.token); // Log de token
             console.log("Storing token:", json.token); // Log de token
             this._tokenService.setToken(json.token);
             return { success: true };
@@ -158,69 +152,56 @@ export class UserService {
 
         return (await response.json()) as number;
     }
-
     public async getUserInfo(): Promise<UserData | undefined> {
-        const token: string | undefined = this._tokenService.getToken();
-
+        const token: string | undefined= this._tokenService.getToken();
+    
         if (!token) {
             return undefined;
         }
-
+    
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/info`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
+                "Authorization": `Bearer ${token}`
+            }
         });
-
+    
         if (!response.ok) {
             const errorResponse: { message?: string } = await response.json();
             console.error("Fetching user info failed:", errorResponse.message || response.statusText);
             return undefined;
         }
-
-        const userInfo: UserData = (await response.json()) as UserData;
-
-        if (userInfo && userInfo.user_id) {
-            console.log("User ID:", userInfo.user_id); // Log the user ID
-        }
-
+    
         return (await response.json()) as UserData;
     }
-
+    
+    
     // Voeg deze methode toe om gebruikersinformatie bij te werken
-    public async updateUserInfo(updateData: {
-        name?: string;
-        email?: string;
-        password?: string;
-        street?: string;
-        housenumber?: string;
-        country?: string;
-        birthday?: string;
-        gender?: string;
-    }): Promise<boolean> {
+    public async updateUserInfo(updateData: { name?: string; email?: string; password?: string; street?: string; housenumber?: string; country?: string; birthday?: string; gender?: string }): Promise<boolean> {
         const token: string | undefined = this._tokenService.getToken();
-
+    
         if (!token) {
             return false;
         }
-
+    
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/info`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
+                "Authorization": `Bearer ${token}`
             },
-            body: JSON.stringify(updateData),
+            body: JSON.stringify(updateData)
         });
-
+    
         if (!response.ok) {
             const errorResponse: { message?: string } = await response.json();
             console.error("Updating user info failed:", errorResponse.message || response.statusText);
             return false;
         }
-
+    
         return true;
     }
+    
+    
 }

@@ -3,7 +3,6 @@ import jwt from "jsonwebtoken";
 import { getConnection, queryDatabase } from "../services/databaseService";
 import { UserData } from "@shared/types";
 
-
 export async function handleTokenBasedAuthentication(
     req: Request,
     res: Response,
@@ -17,7 +16,6 @@ export async function handleTokenBasedAuthentication(
     }
 
     let jwtToken: { user_id: number } | undefined;
-
 
     try {
         jwtToken = jwt.verify(

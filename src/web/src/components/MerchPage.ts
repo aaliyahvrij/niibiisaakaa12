@@ -524,3 +524,4 @@ export class MerchPage extends LitElement {
         }
     }
 }
+
