@@ -4,6 +4,8 @@ import { OrderItem } from "@shared/types";
 import { getConnection, queryDatabase } from "../services/databaseService";
 import { ResultSetHeader } from "mysql2";
 import { Connection } from "mysql2/promise";
+import { Cart } from "@shared/types/Cart";
+import { MerchItem } from "@shared/types/MerchItem";
 
 export class OrderItemController {
     /**
@@ -16,12 +18,12 @@ export class OrderItemController {
 
     public async getAllItems(_: Request, res: Response): Promise<void> {
         let connection: any = null;
-    
+
         try {
             connection = await getConnection();
             const query: string = "SELECT item_id, name, thumbnail_url, description, price, type FROM item";
             const orderItems: OrderItem[] = await queryDatabase<OrderItem[]>(connection, query);
-            
+
             console.log("Fetched order items:", orderItems); // Controleer de URLs hier
             res.status(200).json(orderItems);
         } catch (error) {
@@ -33,8 +35,6 @@ export class OrderItemController {
             }
         }
     }
-    
-    
 
     /**
      * Fetches all products from the database to display on the merch page.
@@ -44,20 +44,44 @@ export class OrderItemController {
 
      */
 
-    public async getMerchItems(_: Request, res: Response): Promise<void> {
+    public async getMerchItems(req: Request, res: Response): Promise<void> {
         let connection: any = null;
+
+        // Get the genre from the query; if none, use "all" as default
+        const categoryFilter: string = (req.query.category as string) || "all";
+        const priceValue: number = parseInt(req.query.priceValue as string, 10) || 100;
+
+        if (!priceValue) {
+            res.status(400).json({ message: "Missing parameters" });
+            return;
+        }
 
         try {
             connection = await getConnection();
 
-            const query: string = "SELECT * FROM item WHERE type = 'merch' ";
+            // SQL query to fetch game items
+            let query: string = `
+                SELECT i.item_id, i.name, i.thumbnail_url, i.description, i.price, GROUP_CONCAT(mc.category_name) AS categories
+                FROM item i
+                LEFT JOIN item_has_merch_category ihmc ON i.item_id = ihmc.item_item_id
+                LEFT JOIN merch_category mc ON ihmc.merch_category_category_id = mc.category_id
+                WHERE i.type = 'merch' AND i.price <= ?
+            `;
 
-            const merchItems: ResultSetHeader = await queryDatabase(connection, query);
+            // If a specific genre is selected, add it to the query
+            if (categoryFilter !== "all") {
+                query += ` AND mc.category_name = ${connection.escape(categoryFilter)}`; // Use the selected genre
+            }
 
-            res.status(200).json(merchItems); // "ok" status
+            // Group the results by item ID
+            query += " GROUP BY i.item_id";
+
+            const merchItems: MerchItem = await queryDatabase(connection, query, priceValue);
+
+            res.status(200).json(merchItems);
         } catch (error) {
             console.error("Error fetching merch items:", error);
-            res.status(500).json({ message: "An error occurred while fetching merchItems" }); // "internal server error" status code
+            res.status(500).json({ message: "An error occurred while fetching merch items" }); // "internal server error" status code
         } finally {
             if (connection) {
                 await connection.release();
@@ -84,32 +108,29 @@ export class OrderItemController {
      * @param res Response object
      */
 
-public async getProductById(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-        const id: string = req.params.id;
-        const connection: Connection = await getConnection(); // Voeg type-annotatie toe voor connection
-        const productData: OrderItem[] = await queryDatabase<OrderItem[]>(
-            connection,
-            "SELECT * FROM item WHERE item_id = ?",
-            id
-        );
+    public async getProductById(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const id: string = req.params.id;
+            const connection: Connection = await getConnection(); // Voeg type-annotatie toe voor connection
+            const productData: OrderItem[] = await queryDatabase<OrderItem[]>(
+                connection,
+                "SELECT * FROM item WHERE item_id = ?",
+                id
+            );
 
-        if (!productData || productData.length === 0) {
-            res.status(404).json({ message: "Product not found" });
-            return;
+            if (!productData || productData.length === 0) {
+                res.status(404).json({ message: "Product not found" });
+                return;
+            }
+
+            res.status(200).json(productData);
+        } catch (error) {
+            console.error("Error retrieving item data:", error);
+            next(error); // Gebruik next om fouten door te geven aan Express' error-handler
         }
-
-        res.status(200).json(productData);
-    } catch (error) {
-        console.error("Error retrieving item data:", error);
-        next(error);  // Gebruik next om fouten door te geven aan Express' error-handler
     }
-}
 
-
-
-
-     /**
+    /**
      * Fetches all game items from the database.
      *
      * @param _req {Request} - The request object (not used here).
@@ -117,12 +138,12 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
      * @returns {Promise<void>}
 
      */
-     public async getAllGameItems(req: Request, res: Response): Promise<void> {
+    public async getAllGameItems(req: Request, res: Response): Promise<void> {
         let connection: any = null;
-    
-          // Get the genre from the query; if none, use "all" as default
-        const genreFilter: string = (req.query.genre as string) || "all"; 
-    
+
+        // Get the genre from the query; if none, use "all" as default
+        const genreFilter: string = (req.query.genre as string) || "all";
+
         try {
             connection = await getConnection();
 
@@ -137,16 +158,15 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
 
             // If a specific genre is selected, add it to the query
             if (genreFilter !== "all") {
-                query += ` AND gg.genre_name = ${connection.escape(genreFilter)}`;  // Use the selected genre
+                query += ` AND gg.genre_name = ${connection.escape(genreFilter)}`; // Use the selected genre
             }
-    
+
             // Group the results by item ID
             query += " GROUP BY i.item_id";
-    
-          
-            const gameItems: any = await queryDatabase(connection, query); 
 
-            res.status(200).json(gameItems); 
+            const gameItems: any = await queryDatabase(connection, query);
+
+            res.status(200).json(gameItems);
         } catch (error) {
             console.error("Error fetching game items:", error);
             res.status(500).json({ message: "An error occurred while fetching game items" }); // "internal server error" status code
@@ -157,32 +177,6 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
         }
     }
 
-
-        public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
-            const { orderItemId, amount } = req.body; // Destructures the request body to get 'orderItemId' and 'amount'. 'amount' is how much product is added in the cart.
-            const userId: number = req.user!.id; // Assumes JWT middleware is used to authenticate and retrieve 'userId' from the token.
-    
-            try {
-                const connection: any = await getConnection(); // Gets a connection to the database.
-    
-                // Executes an SQL query to insert the new order item into the 'order_item' table.
-                // It links the order item with the orderitemid, using 'itemid' and the 'quantity' to insert.
-                await queryDatabase(
-                    connection,
-                    "INSERT INTO order_item (order_item_id, item_id, quantity) VALUES (?, ?, ?)",
-                    [userId, orderItemId, amount] // Uses parameterized query to avoid SQL injection.
-                );
-    
-                connection.release(); // Releases the database connection after the query has been executed.
-                res.status(200).json({ message: "Item successfully added to cart" }); // Sends a success message back to the client.
-            } catch (error) {
-                // If an error occurs during the process, it catches the error, logs it to the console,
-                // and sends a 500 HTTP response indicating that adding the item to the cart failed.
-                console.error("Error adding item to cart:", error);
-                res.status(500).json({ message: "Failed to add item to cart" });
-            }
-        }
-
     /**
      * removes an order item to the shopping cart for a user.
      *
@@ -192,10 +186,10 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
      */
     public async removeOrderItemToCart(req: Request, res: Response): Promise<void> {
         const { orderItemId } = req.body;
-    
+
         try {
             const connection: any = await getConnection(); // Gets a connection to the database.
-    
+
             // Executes a correct SQL query to delete an order item from the 'order_item' table.
             // The WHERE clause ensures only the correct row is deleted.
             await queryDatabase(
@@ -203,7 +197,7 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
                 "DELETE FROM order_item WHERE order_item_id = ?",
                 [orderItemId] // Uses parameterized query to avoid SQL injection.
             );
-    
+
             connection.release(); // Releases the database connection after the query has been executed.
             res.status(200).json({ message: "Item successfully removed from cart" }); // Sends a success message back to the client.
         } catch (error) {
@@ -267,60 +261,64 @@ public async getProductById(req: Request, res: Response, next: NextFunction): Pr
         }
     }
 
-    public async GetAllGames (_ : Request, res: Response): Promise<void> {
 
-        let connection: any = null;
+    public async addItemToCart(req: Request, res: Response): Promise<void> {
+        const userId: number = req.user!.user_id;
+        const { itemId, amount } = req.body;
+
+        if (!userId || !itemId || !amount) {
+            res.status(400).json({ message: "Missing parameters" });
+            return;
+        }
 
         try {
-            
-            connection = await getConnection();
+            const connection: any = await getConnection();
 
-            const queryItems: string = await queryDatabase (connection, "SELECT item_id FROM item WHERE type = 'game' ");
+            // 1. Check if an order already exists for this user
+            const cart: Cart[] = await this.selectCart(connection, userId);
 
-            const GameIds: string = queryItems;
+            let cartId: number;
 
-            console.log(queryItems);
+            if (cart.length === 0) {
+                // 2. If no order exists, create a new one
+                cartId = await this.createCart(connection, userId);
+            } else {
+                cartId = cart[0]?.cart_id;
 
-            res.status(200).json(GameIds); 
+                if (!cartId) {
+                    throw new Error("Retrieved cart but cart_id is null");
+                }
+            }
+
+            // 3. Insert or update the order item
+            const insertCartItemQuery: string = `
+            INSERT INTO cart_items (cart_id, item_id, quantity)
+            VALUES (?, ?, ?)`;
+            await queryDatabase(connection, insertCartItemQuery, cartId, itemId, amount);
+
+            res.status(200).json({ message: "Item added to cart" });
+        } catch (error) {
+            console.error("Error adding item to cart:", error);
+            res.status(500).json({ message: "Error adding item to cart" });
         }
-        catch (error){
-            console.error("error fetching games");
-            res.status(500).json({message: "An error has occurred while fetching the games"});
+    }
 
+    private async selectCart(connection: any, userId: number): Promise<Cart[]> {
+        const cartQuery: string = "SELECT * FROM `cart` WHERE user_id = ?";
+        const cart: Cart[] = await queryDatabase(connection, cartQuery, userId);
+        return cart;
+    }
+
+    private async createCart(connection: any, userId: number): Promise<number> {
+        const createCartQuery: string = "INSERT INTO `cart` (user_id) VALUES (?)";
+        const result: ResultSetHeader = await queryDatabase(connection, createCartQuery, userId);
+
+        if (!result.insertId) {
+            throw new Error("Cart creation failed");
         }
-    } 
 
-    public async GetGameById (req : Request, res: Response): Promise<void> {
-        const {gameId1} = req.params;
-        const {gameId2} = req.params;
-        const {gameId3} = req.params;
-        const {gameId4} = req.params; // Extract userId from the URL parameters
-        let connection: any = null;
-
-        if (! gameId1 || ! gameId2 || ! gameId3 || ! gameId4 ) {
-            console.error("Couldn't get the id out of the params");
-            res.status(200);
-        }
-        try {
-            
-            connection = await getConnection();
-
-            const queryItems: string = await queryDatabase (connection, "SELECT item_id, name, thumbnail_url FROM item WHERE item_id IN (?, ?, ?, ?) ",
-                gameId1, gameId2, gameId3, gameId4);
-
-            const GamesHomePage: string = queryItems;
-
-            console.log(queryItems);
-
-            res.status(200).json(GamesHomePage); 
-        }
-        catch (error){
-            console.error("error fetching games");
-            res.status(500).json({message: "An error has occurred while fetching the games"});
-
-        }
-    } 
-
-
-
+        const cartId: number = result.insertId;
+        return cartId;
+    }
 }
+
