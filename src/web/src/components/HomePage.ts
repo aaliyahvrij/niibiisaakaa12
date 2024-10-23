@@ -175,12 +175,10 @@ export class HomePage extends LitElement {
 
 
 
-    // this is the main homepage html 
+    // this is the main html for the homepage html 
     public render(): TemplateResult {
 
         const GameItems: TemplateResult[] = this.games.map((e) => this.renderGameData(e));
-    
-        //console.log("this works at least");
 
         if (GameItems.length === 0) {
             return html`<div class="order-items">Laden... Even geduld alstublieft...</div> `;
@@ -200,7 +198,7 @@ export class HomePage extends LitElement {
             </div>
 
             <div>
-            <h1>"merchandise"</h1>
+            <h1>merchandise</h1>
             </div>
         `;
 
@@ -222,7 +220,7 @@ export class HomePage extends LitElement {
         await this.updateComplete;
         // Call your function here to manipulate the DOM after the render
         this.highlightMainData();
-      }
+    }
 
 
     public async fetchData4Games(): Promise<GameItem[] | undefined> {
@@ -258,13 +256,13 @@ export class HomePage extends LitElement {
         console.log(result);
     }
 
-
-
+    // sets the main image to the first game when page is just rendered 
     private mainImageSelector(): any{
         this.mainGame = this.games[0];
     }
 
 
+    // handles the chance of the main game
     public rightArrow(): any {
 
         this.deleteHighlight();
@@ -282,6 +280,7 @@ export class HomePage extends LitElement {
         }
 
     }
+
 
     public leftArrow(): any {
 
@@ -301,6 +300,7 @@ export class HomePage extends LitElement {
   
     }
 
+    //trigger change of the main game every 5 seconds
     private timerSelectedColor(): void {
         this._timer = window.setTimeout(() => {
         this.rightArrow();
@@ -309,6 +309,7 @@ export class HomePage extends LitElement {
         }, 5000);
     }
 
+    // when clicked on game it stop the automatic movement
     private timerOff(): void {
         if (this._timer !== null) {
             clearTimeout(this._timer);
@@ -317,8 +318,7 @@ export class HomePage extends LitElement {
     } 
 
 
-  
-
+    // finds the right game to highlight and pusses a class so it will be highlighted
     private highlightMainData(): void {
 
         if (this.mainGame?.item_id === undefined) {
@@ -341,6 +341,7 @@ export class HomePage extends LitElement {
         
     }
 
+    // makes sure an games doens't stay highlighted
     private deleteHighlight(): void {
         if (this.mainGame?.item_id === undefined) {
         

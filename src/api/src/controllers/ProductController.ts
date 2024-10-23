@@ -4,12 +4,13 @@ import { Request, Response } from "express";
 
 export class ProductController { 
 
-         /**
+     /**
      * Fetches all game IDs, generates 4 unique game IDs, and returns their details
      * @param _ Request object
      * @param res Response object
      * @returns {Promise<void>}
      */
+
     public async GetRandomGames(_: Request, res: Response): Promise<void> {
         let connection: any = null;
 
@@ -24,14 +25,11 @@ export class ProductController {
                 return;
             }
 
-            // Step 2: Generate 4 unique random game IDs
-
-
+            //Generate 4 random unique gameIDs
             let idGame: number = 0;
 
 
             function renderIds(): any{
-                // makes sure the games.length gets generated first.
                 const maxNumber: number = queryItems.length - 1;
                 const rndInt: number = Math.floor(Math.random() * maxNumber) + 1;
                 idGame = rndInt;
@@ -69,7 +67,7 @@ export class ProductController {
         GameId4 = await generateUniqueId();
         generatedIds.push(GameId4);
     
-        // Log the unique game IDs
+        // get the ids that are comptabele with the random number 
         console.log(GameId1, GameId2, GameId3, GameId4, "different places for the numbers");
 
         const rightNumberId1: any = queryItems.at(GameId1);
@@ -78,18 +76,19 @@ export class ProductController {
         const rightNumberId4: any = queryItems.at(GameId4);
 
 
-            // Step 3: Fetch details for those 4 unique game IDs
+            //Fetch details for those 4 unique game IDs
             const queryGames: string = await queryDatabase (connection, "SELECT item_id, name, thumbnail_url FROM item WHERE item_id IN (?, ?, ?, ?) ", 
                 rightNumberId1.item_id, rightNumberId2.item_id, rightNumberId3.item_id, rightNumberId4.item_id);
 
             const gameDetails: string = queryGames;
             
+            // makes sure all the games are there 
             if ( queryGames.length !== 4){
                 res.status(500).json("couldn't fetch all four games");
             }
-            console.log("Fetched Game Details:", gameDetails);
+            
 
-            // Step 4: Return the game details to the client
+            // Return the game details to the client
             res.status(200).json(gameDetails);
         } catch (error) {
             console.error("Error fetching games", error);
