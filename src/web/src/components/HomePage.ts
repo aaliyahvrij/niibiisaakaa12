@@ -1,6 +1,6 @@
 import { GameItem } from "@shared/types/GameItem";
 import { css, html, LitElement, TemplateResult } from "lit";
-import { customElement, property, state} from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 
 
 /***
@@ -8,7 +8,7 @@ import { customElement, property, state} from "lit/decorators.js";
 */
 
 
-@customElement ("home-page")
+@customElement("home-page")
 export class HomePage extends LitElement {
 
     public static styles = css` 
@@ -77,9 +77,11 @@ export class HomePage extends LitElement {
         }
 
         .MoreInfoButton {
+        position: absolute;
+        top: 83%;
         width: 20%;
-        background-color: rgba(48, 54, 85, 1);
-        color: white;
+        background-color: rgba(236, 174, 32, 1);
+        color: black;
         padding: 12px;
         border: none;
         border-radius: 10px;
@@ -167,8 +169,44 @@ export class HomePage extends LitElement {
 
         .Game-item:hover {
         transform: translateY(-5px);
-        background-color: yellow
+        background-color: rgba(255, 232, 163, 0.7);
 
+        }
+
+        .merchContainer {
+        width: 100%;
+        height: 300px;
+        background-color: lightgrey;
+        color: black;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        text-align: center;
+        display: block;
+        margin: auto;
+        z-index: -1;
+        
+        }
+
+        .merch {
+        border: 2px solid;
+        height: 300px;
+        float: left;
+        width: 24%;
+        margin-top: 5px;
+        padding-left: 1%;
+        margin-left: 5%;
+        padding-right: 2%;
+        margin-bottom: 20px
+        flex-direction: column;
+        position: flex;
+        background-color: white;
+        }
+
+        .merch:hover{
+            background-color: rgba(255, 232, 163, 0.7);
         }
 
 
@@ -176,14 +214,16 @@ export class HomePage extends LitElement {
     `;
 
 
-    
+
 
     @property()
     public games: GameItem[] = [];
+    public merchTypes: string[] = [];
 
     @state()
-    private mainGame: GameItem| undefined;
+    private mainGame: GameItem | undefined;
     private _timer: number | null = null;
+
 
 
 
@@ -194,27 +234,28 @@ export class HomePage extends LitElement {
 
         if (GameItems.length === 0) {
             return html`<div class="order-items">Laden... Even geduld alstublieft...</div> `;
-            
+
         }
-    
+
         return html`
             <div class="mainGame" >
                 <img class="mainImage" src="${this.mainGame?.thumbnail_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSepsgK7vOX3x5P5Qzc6LMwgh0Vo0wpVj4MseSwUGztug&s"}">
                 <div class="mainImageName">${this.mainGame?.name}</div>
                 <button class="button MoreInfoButton" >More information</button>
             </div>
-            <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => {this.leftArrow(); this.timerOff();}}">
+            <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => { this.leftArrow(); this.timerOff(); }}">
             <div class="game-container">
                 <div class= "Games">  ${GameItems}</div>
             </div>
-            <img class="arrows nextArrow" src="/assets/img/nextArrow.png" @click="${(): void => {this.rightArrow(); this.timerOff();}}">
+            <img class="arrows nextArrow" src="/assets/img/nextArrow.png" @click="${(): void => { this.rightArrow(); this.timerOff(); }}">
 
             <div>
-            <h1>merchandise</h1>
+                <h1>merchandise</h1>
+                <div class = "merchandise">  ${this.renderMerchData()} </div>
             </div>
         `;
 
-    
+
     }
 
     public async connectedCallback(): Promise<void> {
@@ -239,14 +280,13 @@ export class HomePage extends LitElement {
         //fetch makes it a get request 
         console.log("fetching data");
         const response: Response = await fetch("http://localhost:3001/GetRandomGames"); // this is an temporary solution to the problem i am having with fetching Data from the database, it is to be changed before being deployed the website!!
-        
+
         // response ok is a status of 200 given by the endpoint
         if (!response.ok) {
             console.error(response, "didn't get a response");
-        
+
             return undefined;
         }
-         
 
         return (await response.json()) as GameItem[];
     }
@@ -256,20 +296,22 @@ export class HomePage extends LitElement {
         const result: GameItem[] | undefined = await this.fetchData4Games();
 
 
-        if (! result){
+        if (!result) {
             console.log("couldn't fetch data", result);
             return;
         }
-        
+
         // assign fetched games to the state
-       this.games = result;
-    
-        console.log( "handling 4");
+        this.games = result;
+
+        console.log("handling 4");
         console.log(result);
     }
 
+
+
     // sets the main image to the first game when page is just rendered 
-    private mainImageSelector(): any{
+    private mainImageSelector(): any {
         this.mainGame = this.games[0];
     }
 
@@ -281,13 +323,13 @@ export class HomePage extends LitElement {
         if (this.mainGame === this.games[0]) {
             this.mainGame = this.games[1];
         }
-        else if (this.mainGame === this.games[1]){
+        else if (this.mainGame === this.games[1]) {
             this.mainGame = this.games[2];
         }
-        else if (this.mainGame === this.games[2]){
+        else if (this.mainGame === this.games[2]) {
             this.mainGame = this.games[3];
         }
-        else if (this.mainGame = this.games[3]){
+        else if (this.mainGame = this.games[3]) {
             this.mainGame = this.games[0];
         }
 
@@ -300,24 +342,24 @@ export class HomePage extends LitElement {
         if (this.mainGame === this.games[0]) {
             this.mainGame = this.games[3];
         }
-        else if (this.mainGame === this.games[1]){
+        else if (this.mainGame === this.games[1]) {
             this.mainGame = this.games[0];
         }
-        else if (this.mainGame === this.games[2]){
+        else if (this.mainGame === this.games[2]) {
             this.mainGame = this.games[1];
         }
-        else if (this.mainGame === this.games[3]){
+        else if (this.mainGame === this.games[3]) {
             this.mainGame = this.games[2];
         }
-  
+
     }
 
     //trigger change of the main game every 5 seconds
     private timerSelectedColor(): void {
         this._timer = window.setTimeout(() => {
-        this.rightArrow();
+            this.rightArrow();
 
-        this.timerSelectedColor();
+            this.timerSelectedColor();
         }, 5000);
     }
 
@@ -327,30 +369,30 @@ export class HomePage extends LitElement {
             clearTimeout(this._timer);
             this._timer = null;
         }
-    } 
+    }
 
 
     // finds the right game to highlight and pusses a class so it will be highlighted
     private highlightMainData(): void {
 
         if (this.mainGame?.item_id === undefined) {
-        
+
         } else {
-            const safeId: number =this.mainGame.item_id;
+            const safeId: number = this.mainGame.item_id;
             //const Test: string = "gfg";
-            const safeString:string = `#game-${safeId}`/** `#game-${safeId.toString(2)}`;*/;
+            const safeString: string = `#game-${safeId}`/** `#game-${safeId.toString(2)}`;*/;
 
             const elem: HTMLElement | null = this.renderRoot.querySelector(safeString);
 
             if (elem === null) {
-                console.log ("couldn't find html element named gfg");
-            } else if (elem !== null){
+                console.log("couldn't find html element named gfg");
+            } else if (elem !== null) {
 
                 elem.classList.add("gg");
                 console.log(elem.classList);
             }
         }
-        
+
     }
 
     // makes sure an games doesn't stay highlighted
@@ -358,40 +400,64 @@ export class HomePage extends LitElement {
         if (this.mainGame?.item_id === undefined) {
             console.log("The main game doesn't exist ");
         } else {
-            const safeId : number =this.mainGame.item_id;
+            const safeId: number = this.mainGame.item_id;
             //const Test: string = "gfg";
-            const safeString:string = `#game-${safeId}`;
+            const safeString: string = `#game-${safeId}`;
 
             const elem: HTMLElement | null = this.renderRoot.querySelector(safeString);
 
             if (elem === null) {
-            } else if (elem !== null){
+            } else if (elem !== null) {
                 elem.classList.remove("gg");
                 console.log(elem.classList);
             }
         }
-        
+
     }
 
 
-    private  renderGameData( games: GameItem): TemplateResult {
-    
-        if (! games.thumbnail_url) {
+    private renderGameData(games: GameItem): TemplateResult {
+
+        if (!games.thumbnail_url) {
             console.log("image is not found");
             games.thumbnail_url = "/assets/img/logo.png";
         }
 
-        
+
         return html`
             <div class = "FourGames">
                 <div class ="Game-item, ${this.mainGame?.item_id}"  id= "game-${games.item_id}" @click=${(): void => {
-                    this.mainGame = games;
-                    this.timerOff();
-                    }}>
+                this.mainGame = games;
+                this.timerOff();
+            }}>
                     <img class = "FourGamesImage" src="${games.thumbnail_url}" alt="Logo" />
                     <h4 class = "NameOfFour">${games.name}</h4>
                 </div>
             </div>
+        `;
+
+
+    }
+
+    private renderMerchData(): TemplateResult {
+
+        return html`
+        <div class ="merchContainer">
+            <div class = "merch">
+                <h1>t-shirt</h1>
+                <img class = "FourGamesImage" src="/assets/img/t-shirt.png" alt="Logo" />
+            </div>
+            <div class = "merch">
+                <h1>hoodie</h1>
+                <img class = "FourGamesImage" src="/assets/img/hoodie.png" alt="Logo" />
+            </div>
+            <div class = "merch">
+                <h1>mugs<h1>
+                <img class = "FourGamesImage" src="/assets/img/cartoon-blue-coffee-cup-with-handle_1035778-10693.png" alt="Logo" />
+            </div>
+
+        </div>
+        
         `;
     }
 
