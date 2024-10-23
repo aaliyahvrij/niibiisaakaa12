@@ -78,15 +78,15 @@ export async function addOrderItemToCart(orderItemId: number, amount: number): P
 export class removeOrderItemFunction {
     private _tokenService: TokenService = new TokenService(); 
    
-    public async removeOrderItemToCart(orderItemId: number): Promise<Response | undefined> {
+    public async removeOrderItemToCart(cartItemId: number): Promise<Response | undefined> {
         const authToken: string | undefined = this._tokenService.getToken(); 
         
-          // Log the token and the order item ID
-    console.log("Authorization token:", authToken);
-    console.log("Sending order item ID:", orderItemId);
-
-        if (!orderItemId) {
-            console.error("Invalid order item ID");
+        // Log the token and the cart item ID
+        console.log("Authorization token:", authToken);
+        console.log("Sending cart item ID:", cartItemId);
+        
+        if (!cartItemId) {
+            console.error("Invalid cart item ID");
             return undefined;
         }
     
@@ -98,18 +98,18 @@ export class removeOrderItemFunction {
                     "Authorization": `Bearer ${authToken}`
                 },
                 body: JSON.stringify({
-                    orderItemId: orderItemId, // Send the orderItemId in the request body
+                    cartItemId: cartItemId, // Send the cartItemId in the request body
                 }),
             });
     
             if (!response.ok) {
-                console.error("Failed to remove order item from cart:", response);
+                console.error("Failed to remove cart item:", response);
                 return undefined;
             }
     
             return response;
         } catch (error) {
-            console.error("Error in removeOrderItemToCart:", error);
+            console.error("Error in removeCartItem:", error);
             return undefined;
         }
     }
@@ -181,6 +181,56 @@ export class FetchOrderService {
         } catch (error) {
             console.error("Error fetching shipping info:", error);
             throw error;
+        }
+    }
+
+    public async updateCartItemQuantity(cartId: number, itemId: number, quantity: number): Promise<void> {
+        const authToken: string | undefined = this._tokenService.getToken();
+    
+        try {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}cart/item`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                },
+                body: JSON.stringify({ cartId, itemId, quantity })
+            });
+    
+            if (!response.ok) {
+                throw new Error("Failed to update item quantity");
+            }
+    
+            const updatedItem: any = await response.json();
+            console.log("Item updated successfully:", updatedItem);
+        } catch (error) {
+            console.error("Error updating item quantity:", error);
+        }
+    }
+
+    public async handlePurchase(): Promise<void> {
+        // Assuming you will need to send the request to your backend to handle the purchase
+        try {
+            const authToken: string | undefined = this._tokenService.getToken();
+            const response: Response = await fetch(`${viteConfiguration.API_URL}api/purchase`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                },
+                body: JSON.stringify({  })
+            });
+    
+            if (!response.ok) {
+                throw new Error("Failed to process the purchase");
+            }
+    
+            const result:any = await response.json();
+            console.log("Purchase successful:", result);
+            // Add logic to handle successful purchase (e.g., update UI, clear cart)
+    
+        } catch (error) {
+            console.error("Error during purchase:", error);
         }
     }
 }
