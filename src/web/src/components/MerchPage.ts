@@ -295,17 +295,6 @@ export class MerchPage extends LitElement {
                         <option value="other">Other</option>
                     </select>
 
-                    <!-- Rating dropdown met sterren -->
-                    <label for="rating">Rating</label>
-                    <select id="rating" name="rating">
-                        <option value="1">☆☆☆☆☆</option>
-                        <option value="2">★☆☆☆☆</option>
-                        <option value="3">★★☆☆☆</option>
-                        <option value="4">★★★☆☆</option>
-                        <option value="5">★★★★☆</option>
-                        <option value="6">★★★★★</option>
-                    </select>
-
                     <div class="price-slider">
                         <label for="price">Price:</label>
                         <input

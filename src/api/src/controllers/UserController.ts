@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/require-await */
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { getConnection, queryDatabase } from "../services/databaseService";
@@ -303,3 +302,4 @@ export class UserController {
         }
     }
 }
+

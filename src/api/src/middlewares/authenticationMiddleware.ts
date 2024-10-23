@@ -32,6 +32,7 @@ export async function handleTokenBasedAuthentication(
         return;
     }
 
+    // Zoek de gebruiker op basis van user_id
     try {
         const connection: any = await getConnection();
         const users: UserData[] = await queryDatabase<UserData[]>(

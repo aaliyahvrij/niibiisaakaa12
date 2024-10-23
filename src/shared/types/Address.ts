@@ -1,7 +1,6 @@
 export type Address = {
     id: number;
     street: string;
-    city: string;
-    zip: string;
+    house_number: number;
     country: string;
 };
