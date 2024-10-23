@@ -20,6 +20,7 @@ export class HomePage extends LitElement {
         padding-bottom: 30px;
   
         }
+
         .homepage-image {
 
             position: relative;
@@ -76,7 +77,12 @@ export class HomePage extends LitElement {
             left: 0.5%;
         }
 
+        .img.arrows:hover{
+            height: 60px;
+        }
+
         .MoreInfoButton {
+        margin-left: 20px;
         position: absolute;
         top: 83%;
         width: 20%;
@@ -90,7 +96,7 @@ export class HomePage extends LitElement {
         transition: background-color 0.3s ease;
         text-align: center;
         display: block;
-        margin: auto;
+        font-weight: bold;
         
         }
     
@@ -207,6 +213,7 @@ export class HomePage extends LitElement {
 
         .merch:hover{
             background-color: rgba(255, 232, 163, 0.7);
+            z-index: 4;
         }
 
 

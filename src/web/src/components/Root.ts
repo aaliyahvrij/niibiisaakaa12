@@ -596,10 +596,10 @@ footer {
                 contentTemplate = html`<shopping-cart></shopping-cart>`;
                 break;
             case RouterPage.Homepages:
-                contentTemplate = html `<home-page></home-page>`;
+                contentTemplate = this.renderHome();
                 break;
             default:
-                contentTemplate = this.renderHome();
+                contentTemplate = html `<home-page></home-page>`;
         }
     
         return html`
