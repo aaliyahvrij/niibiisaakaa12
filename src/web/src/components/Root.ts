@@ -807,13 +807,18 @@ export class Root extends LitElement {
         }
     }
 
-    // Methode voor wachtwoordvalidatie
-    private validatePassword(password: string): void {
+ 
+    private validatePassword(password: string): string[] {
+        const errors: string[] = [];
+    
+        // Reset the validation state object
         this._passwordValidationState.length = password.length >= 8;
         this._passwordValidationState.uppercase = /[A-Z]/.test(password);
         this._passwordValidationState.lowercase = /[a-z]/.test(password);
         this._passwordValidationState.number = /\d/.test(password);
         this._passwordValidationState.specialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+    
+        return errors; // Return the array of error messages
     }
 
 
