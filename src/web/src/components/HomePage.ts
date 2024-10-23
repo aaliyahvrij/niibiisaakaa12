@@ -6,7 +6,7 @@ import { customElement, property, state } from "lit/decorators.js";
 /***
  * This is the page that handles the front-end and basic functions for the homepage 
 */
-
+//
 
 @customElement("home-page")
 export class HomePage extends LitElement {
