@@ -274,33 +274,21 @@ export class OrderItemController {
             const connection: any = await getConnection();
 
             // 1. Check if an order already exists for this user
-            const cartQuery: string = "SELECT * FROM `cart` WHERE user_id = ?";
-            const cart: Cart[] = await queryDatabase(connection, cartQuery, userId);
+            const cart: Cart[] = await this.selectCart(connection, userId);
 
             let cartId: number;
-            console.log("Check cart exists:", !!cart);
-            console.log("Retrieved cart:", cart);
 
             if (cart.length === 0) {
                 // 2. If no order exists, create a new one
-                const createCartQuery: string = "INSERT INTO `cart` (user_id) VALUES (?)";
-                const result: ResultSetHeader = await queryDatabase(connection, createCartQuery, userId);
-
-                if (!result.insertId) {
-                    throw new Error("Cart creation failed");
-                }
-
-                cartId = result.insertId;
+                cartId = await this.createCart(connection, userId);
             } else {
                 cartId = cart[0]?.cart_id;
-                console.log("Cart ID(before if else):", cartId);
+
                 if (!cartId) {
-                    console.log("CART ID:", cartId);
                     throw new Error("Retrieved cart but cart_id is null");
                 }
             }
 
-            console.log("cartID(after if else):", cartId);
             // 3. Insert or update the order item
             const insertCartItemQuery: string = `
             INSERT INTO cart_items (cart_id, item_id, quantity)
@@ -312,5 +300,23 @@ export class OrderItemController {
             console.error("Error adding item to cart:", error);
             res.status(500).json({ message: "Error adding item to cart" });
         }
+    }
+
+    private async selectCart(connection: any, userId: number): Promise<Cart[]> {
+        const cartQuery: string = "SELECT * FROM `cart` WHERE user_id = ?";
+        const cart: Cart[] = await queryDatabase(connection, cartQuery, userId);
+        return cart;
+    }
+
+    private async createCart(connection: any, userId: number): Promise<number> {
+        const createCartQuery: string = "INSERT INTO `cart` (user_id) VALUES (?)";
+        const result: ResultSetHeader = await queryDatabase(connection, createCartQuery, userId);
+
+        if (!result.insertId) {
+            throw new Error("Cart creation failed");
+        }
+
+        const cartId: number = result.insertId;
+        return cartId;
     }
 }
