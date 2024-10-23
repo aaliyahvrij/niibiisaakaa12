@@ -31,18 +31,20 @@ export class OrderItemService {
      *
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
-   // Voorbeeld in OrderItemService
-public async getProductById(item_id: string): Promise<OrderItem[] | undefined> {
-    const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById/${item_id}`, {
-        method: "GET",
-    });
-    if (response.ok) {
-        return await response.json();
+    public async getProductById(item_id: string): Promise<OrderItem[] | undefined> {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}orderItemById/${item_id}`, {
+            method: "GET",
+        });
+
+        if (response.ok) {
+            return await response.json();
+        }
+
+        console.error("Failed to fetch product details.");
+        return undefined;
     }
-    console.error("Failed to fetch product details.");
-    return undefined;
 }
-}
+
 export async function addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/add`, {

@@ -520,6 +520,8 @@ footer {
 
         await this.getWelcome();
         await this.getOrderItems();
+
+        // Custom change-page event from detail-button element
         this.addEventListener("change-page", this._handlePageChange as EventListener);
     }
 

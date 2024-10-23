@@ -3,6 +3,10 @@ import { customElement, property, state } from "lit/decorators.js";
 import { OrderItemService } from "../services/OrderItemService";
 import { OrderItem } from "@shared/types/OrderItem";
 
+/**
+ * Custom element for displaying product details on a seperate page
+ * @property Needs productId to be able to load data
+ */
 @customElement("product-details")
 export class ProductDetail extends LitElement {
     public static styles = css`
@@ -134,9 +138,7 @@ export class ProductDetail extends LitElement {
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
-        if (this.productId) {
-            await this.getItemById();
-        }
+        await this.getItemById();
     }
 
     private async getItemById(): Promise<void> {
@@ -159,7 +161,6 @@ export class ProductDetail extends LitElement {
         return html`
             <div class="product-details-container">
                 <h1 class="product-title">${this._product.name}</h1>
-                <rating-element></rating-element>
                 <div class="product-banner">
                     <img
                         class="product-thumbnail"

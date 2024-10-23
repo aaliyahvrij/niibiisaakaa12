@@ -79,32 +79,28 @@ export class OrderItemController {
 
     /**
      * Get product information by id
-     *
-     * @param _ Request object (unused)
-     * @param res Response object
      */
+    public async getProductById(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const id: string = req.params.id;
+            const connection: Connection = await getConnection();
+            const productData: OrderItem[] = await queryDatabase<OrderItem[]>(
+                connection,
+                "SELECT * FROM item WHERE item_id = ?",
+                id
+            );
 
-public async getProductById(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-        const id: string = req.params.id;
-        const connection: Connection = await getConnection(); // Voeg type-annotatie toe voor connection
-        const productData: OrderItem[] = await queryDatabase<OrderItem[]>(
-            connection,
-            "SELECT * FROM item WHERE item_id = ?",
-            id
-        );
+            if (!productData || productData.length === 0) {
+                res.status(404).json({ message: "Product not found" });
+                return;
+            }
 
-        if (!productData || productData.length === 0) {
-            res.status(404).json({ message: "Product not found" });
-            return;
+            res.status(200).json(productData);
+        } catch (error) {
+            console.error("Error retrieving item data:", error);
+            next(error);
         }
-
-        res.status(200).json(productData);
-    } catch (error) {
-        console.error("Error retrieving item data:", error);
-        next(error);  // Gebruik next om fouten door te geven aan Express' error-handler
     }
-}
 
 
 

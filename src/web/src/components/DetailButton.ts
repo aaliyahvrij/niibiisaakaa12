@@ -1,6 +1,10 @@
 import { LitElement, TemplateResult, css, html } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { customElement, property } from "lit/decorators.js";
 
+/**
+ * Custom button element to go to detail page for specific product
+ * @property Needs a productId to be able to load detail page with the correct data
+ */
 @customElement("detail-button")
 export class DetailButton extends LitElement {
     public static styles = css`
@@ -19,9 +23,7 @@ export class DetailButton extends LitElement {
         }
     `;
 
-    @state()
-
-    @property({ type: String })
+    @property()
     private productId: number | null = null;
 
     private _changePage(): void {
