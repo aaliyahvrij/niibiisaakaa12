@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await */
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { getConnection, queryDatabase } from "../services/databaseService";
@@ -7,6 +8,7 @@ import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { orderItems } from "../fakeDatabase";
 
 export class UserController {
+
     /**
      * Register a user using {@link UserRegisterFormModel}
      * Returns a 200 with a message when successful.
@@ -15,6 +17,7 @@ export class UserController {
      * @param req Request object
      * @param res Response object
      */
+
     public async register(req: Request, res: Response): Promise<void> {
         const formModel: UserRegisterFormModel = req.body as UserRegisterFormModel;
 
@@ -79,6 +82,7 @@ export class UserController {
             res.status(500).json({ message: "Server error during registration." });
         }
     }
+    
 
     /**
      * Login a user using a {@link UserLoginFormModel}
@@ -89,6 +93,7 @@ export class UserController {
      * @param res Response object
      */
     public async login(req: Request, res: Response): Promise<void> {
+
         const formModel: UserLoginFormModel = req.body as UserLoginFormModel;
 
         const connection: any = await getConnection();
@@ -102,6 +107,7 @@ export class UserController {
 
         if (!user) {
             res.status(400).json({ message: "Incorrect password or email" });
+            res.status(400).json({ message: "Incorrect password or email" });
             return;
         }
 
@@ -113,15 +119,20 @@ export class UserController {
 
         res.json({ token });
     }
+    
+    
+    
 
     /**
      * Logout a user using a valid JWT token
+     * Always returns a 200 signaling success
      * Always returns a 200 signaling success
      *
      * @param _ Request object (unused)
      * @param res Response object
      */
     public logout(_: Request, res: Response): void {
+        // TODO: Optional: Revoke the JWT token.
         // TODO: Optional: Revoke the JWT token.
 
         res.json({
@@ -131,6 +142,7 @@ export class UserController {
 
     /**
      * Temporary method to return some data about a user with a valid JWT token
+     * Always returns a 200 with {@link UserHelloResponse} as the body.
      * Always returns a 200 with {@link UserHelloResponse} as the body.
      *
      * @param req Request object
@@ -165,14 +177,19 @@ export class UserController {
     /**
      * Add an order item to the cart of the user
      * Always returns a 200 with the total number of order items in the cart as the body.
+     * Add an order item to the cart of the user
+     * Always returns a 200 with the total number of order items in the cart as the body.
      *
      * @param req Request object
      * @param res Response object
      */
+
     public async addOrderItemToCart(req: Request, res: Response): Promise<void> {
         try {
             const userData: UserData = req.user!;
             const id: number = parseInt(req.params.id);
+
+            // TODO: Validate item ID and check if it exists in the database
 
             // TODO: Validate item ID and check if it exists in the database
 
@@ -302,4 +319,3 @@ export class UserController {
         }
     }
 }
-

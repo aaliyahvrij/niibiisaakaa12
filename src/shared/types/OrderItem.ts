@@ -11,3 +11,4 @@ export interface OrderItem {
     thumbnail_url: string; 
     quantity: number;
 }
+

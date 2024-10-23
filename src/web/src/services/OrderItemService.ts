@@ -10,6 +10,8 @@ export class OrderItemService {
     /**
      * Get all order items
      *
+     *
+     *
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
     public async getAll(): Promise<OrderItem[] | undefined> {
@@ -50,6 +52,7 @@ export class OrderItemService {
 
 
  
+
 export async function addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/add`, {
@@ -289,7 +292,20 @@ export class CartService {
             if (existingItemIndex >= 0) {
                 this._cart[existingItemIndex].amount += 1; // Increment count
             } else {
-                this._cart.push({ id: itemId, amount: 1 }); // Add new item
+                this._cart.push({
+                    id: itemId, amount: 1,
+                    cart_item_id: 0,
+                    cart_id: 0,
+                    length: 0,
+                    item_id: 0,
+                    name: "",
+                    description: "",
+                    price: 0,
+                    imageURLs: [],
+                    type: "",
+                    thumbnail_url: "",
+                    quantity: 0
+                }); // Add new item
             }
         } else if (action === "decrement") {
             if (existingItemIndex >= 0) {
