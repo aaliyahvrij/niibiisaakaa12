@@ -3,6 +3,7 @@ import { UserRegisterFormModel } from "@shared/formModels/UserRegisterFormModel"
 import { TokenService } from "./TokenService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
 import { UserData } from "@shared/types";
+import { UserData } from "@shared/types";
 
 const headers: { "Content-Type": string } = {
     "Content-Type": "application/json",
@@ -36,11 +37,15 @@ export class UserService {
         if (!response.ok) {
             console.error("Login failed:", json.message);
             return { success: false, message: json.message };
+            console.error("Login failed:", json.message);
+            return { success: false, message: json.message };
         }
 
         if (json.token) {
             console.log("Storing token:", json.token); // Log de token
+            console.log("Storing token:", json.token); // Log de token
             this._tokenService.setToken(json.token);
+            return { success: true };
             return { success: true };
         }
 
@@ -53,14 +58,16 @@ export class UserService {
             headers: headers,
             body: JSON.stringify(formData),
         });
-
+    
         if (!response.ok) {
+            console.error("Registration failed:", response.statusText); // Verwijder de uitgebreide error logging
             console.error("Registration failed:", response.statusText); // Verwijder de uitgebreide error logging
             return false;
         }
-
+    
         return true;
     }
+    
 
     /**
      * Handles user logout
@@ -82,9 +89,12 @@ export class UserService {
         if (!response.ok) {
             const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
             console.error("Logout failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
+            const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
+            console.error("Logout failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
             return false;
         }
 
+        this._tokenService.removeToken(); // Zorg ervoor dat het token wordt verwijderd bij succesvol uitloggen
         this._tokenService.removeToken(); // Zorg ervoor dat het token wordt verwijderd bij succesvol uitloggen
         return true;
     }
@@ -99,6 +109,7 @@ export class UserService {
 
         if (!token) {
             console.error("No token found"); // Log als er geen token is
+            console.error("No token found"); // Log als er geen token is
             return undefined;
         }
 
@@ -111,15 +122,19 @@ export class UserService {
                 Authorization: `Bearer ${token}`, // Voeg de token toe aan de Authorization header
             },
         });
-
+    
         if (!response.ok) {
+            const errorResponse: { message?: string } = await response.json();
+            console.error("Fetching welcome data failed:", errorResponse.message || response.statusText);
             const errorResponse: { message?: string } = await response.json();
             console.error("Fetching welcome data failed:", errorResponse.message || response.statusText);
             return undefined;
         }
-
+    
         return (await response.json()) as UserHelloResponse;
     }
+    
+    
 
     /**
      * Handles adding an order item to the cart of the current user. Requires a valid token.
@@ -139,6 +154,8 @@ export class UserService {
         });
 
         if (!response.ok) {
+            const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
+            console.error("Adding item to cart failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
             const errorResponse: { message?: string } = await response.json(); // Voeg type annotatie toe
             console.error("Adding item to cart failed:", errorResponse.message || response.statusText); // Gebruik dubbele aanhalingstekens
             return undefined;

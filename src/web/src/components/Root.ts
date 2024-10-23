@@ -489,6 +489,9 @@ export class Root extends LitElement {
     @state()
     private _errorMessages: string[] = [];
 
+    @state()
+    private _selectedProductId: string | null = null;
+
     public _userService: UserService = new UserService();
     private _orderItemService: OrderItemService = new OrderItemService();
     private _tokenService: TokenService = new TokenService();
@@ -508,6 +511,9 @@ export class Root extends LitElement {
 
         await this.getWelcome();
         await this.getOrderItems();
+
+        // Custom change-page event from detail-button element
+        this.addEventListener("change-page", this._handlePageChange as EventListener);
     }
 
     /**
@@ -869,6 +875,7 @@ export class Root extends LitElement {
                               Add to Cart
                           </button>`
                         : nothing}
+                    <detail-button .productId="${orderItem.item_id}"></detail-button>
                 </div>
             `;
         });

@@ -434,7 +434,7 @@ export class MerchPage extends LitElement {
                  <div class="merch-item">
                 <h2>${merchItem.name}</h2>
                 <p>${merchItem.description}</p>
-                <button class="infoButton">More info</button>
+                <detail-button .productId="${merchItem.item_id}"></detail-button>
 
                 <div class="price"
                 <p>€ ${merchItem.price}</p>

@@ -1,77 +1,191 @@
 import { LitElement, TemplateResult, css, html } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import { OrderItemService } from "../services/OrderItemService";
 import { OrderItem } from "@shared/types/OrderItem";
 
-@customElement("product-detail")
+/**
+ * Custom element for displaying product details on a seperate page
+ * @property Needs productId to be able to load data
+ */
+@customElement("product-details")
 export class ProductDetail extends LitElement {
     public static styles = css`
-        :host {
-            display: block; /* Zorg ervoor dat deze component een blok-element is */
+        .product-details-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
             padding: 20px;
+            background-color: #fbfbfa;
         }
 
-        .product-name {
-            font-size: 24px;
+        /* Title styling */
+        .product-title {
+            font-size: 2.5rem;
             font-weight: bold;
+            text-align: left;
         }
 
-        .product-description {
-            margin-top: 10px;
+        /* Banner section */
+        .product-banner {
+            position: relative;
+            background: linear-gradient(135deg, #d0d0d0, #f0f0f0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            width: 100vw;
+            margin-left: calc(-50vw + 50%);
+            overflow: hidden;
         }
 
+        /* Thumbnail in the banner */
+        .product-thumbnail {
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* Price and Add to Cart button container */
+        .price-cart {
+            position: absolute;
+            bottom: 10px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        /* Price styling */
         .product-price {
-            margin-top: 10px;
-            font-size: 20px;
-            color: green;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
         }
 
-        /* Voeg hier de hoofdpagina CSS toe als dat nodig is */
-        @import "path/to/your/main.css"; /* Zorg ervoor dat je het juiste pad opgeeft */
+        /* Add to Cart button */
+        .add-to-cart {
+            background-color: navy;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 18px;
+        }
+
+        .add-to-cart:hover {
+            background-color: #003366; /* Darker navy on hover */
+        }
+
+        /* Product Meta Section */
+        .product-meta {
+            display: flex;
+            gap: 20px; /* Space between the sections */
+            margin-top: 20px;
+            justify-content: space-between;
+        }
+
+        /* Product Details Section (50% width) */
+        .product-details {
+            flex: 0 0 50%; /* Fixed 50% width */
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .product-details h2 {
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            color: #001f3f; /* Navy blue for the label/title */
+        }
+
+        .product-details p {
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Product Metadata Section (33% width) */
+        .product-metadata {
+            flex: 0 0 33%; /* Fixed 33% width */
+            background-color: #f0f0f0;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .product-metadata h2 {
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            color: #001f3f; /* Navy blue for the label/title */
+        }
+
+        .product-metadata ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .product-metadata li {
+            line-height: 1.6;
+            color: #333;
+        }
     `;
 
     @state()
-    private _product: OrderItem[] | null = null;
+    private _product: OrderItem | null = null;
 
-    private _productService: OrderItemService = new OrderItemService();
+    @property({ type: String })
+    private productId: string | null = null;
+
+    private _orderItemService: OrderItemService = new OrderItemService();
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
-    
-        const url: URL = new URL(window.location.href);
-        const productId: string | null = url.searchParams.get("id");
-    
-        if (productId) {
-            console.log("Product ID found:", productId); 
-            await this.loadProductDetails(productId); 
-        } else {
-            console.error("Geen product ID gevonden");
-        }
+        await this.getItemById();
     }
-    
-    private async loadProductDetails(productId: string): Promise<void> {
-        const result: OrderItem[] | undefined = await this._productService.getProductById(productId);
-    
-        if (result) {
-            console.log("Fetched item details:", result);
-            this._product = result.map(item => ({
-                ...item,
-                price: typeof item.price === "string" ? parseFloat(item.price) : item.price || 0,
-            }));
+
+    private async getItemById(): Promise<void> {
+        if (!this.productId) return;
+
+        const result: OrderItem[] | undefined = await this._orderItemService.getProductById(this.productId);
+
+        if (!result) {
+            return;
         }
-    }
-    
+
+        this._product = result[0];
+    }  
+
     protected render(): TemplateResult {
         if (!this._product) {
-            return html`<div>Laden... Even geduld alstublieft.</div>`;
+            return html`<div>Product niet gevonden</div>`;
         }
     
         return html`
-            <div class="product-detail">
-                <div class="product-name">${this._product[0].name}</div>
-                <div class="product-description">${this._product[0].description}</div>
-                <div class="product-price">
-                    €${!isNaN(Number(this._product[0].price)) ? Number(this._product[0].price).toFixed(2) : "Prijs onbekend"}
+            <div class="product-details-container">
+                <h1 class="product-title">${this._product.name}</h1>
+                <div class="product-banner">
+                    <img
+                        class="product-thumbnail"
+                        src="${this._product.thumbnail_url}"
+                        alt="Product Thumbnail"
+                    />
+                    <div class="price-cart">
+                        <p class="product-price">€${this._product.price}</p>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+    
+                <div class="product-meta">
+                    <div class="product-details">
+                        <h2>Description</h2>
+                        <p>${this._product.description}</p>
+                    </div>
+                    <div class="product-metadata">
+                        <h2>Information</h2>
+                        <ul>
+                            <li>Release Date: 26 September 2024</li>
+                            <li>Genre: Horror</li>
+                            <li>Platform: PC</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         `;

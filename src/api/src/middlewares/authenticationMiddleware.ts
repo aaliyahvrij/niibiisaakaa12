@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { getConnection, queryDatabase } from "../services/databaseService";
 import { UserData } from "@shared/types";
 
+
 export async function handleTokenBasedAuthentication(
     req: Request,
     res: Response,
@@ -17,6 +18,7 @@ export async function handleTokenBasedAuthentication(
 
     let jwtToken: { user_id: number } | undefined;
 
+
     try {
         jwtToken = jwt.verify(
             authenticationToken,
@@ -27,6 +29,12 @@ export async function handleTokenBasedAuthentication(
         return;
     }
 
+    if (!jwtToken || !jwtToken.user_id) {
+        res.status(401).json({ message: "Unauthorized: No user_id in token" });
+        return;
+    }
+
+    // Zoek de gebruiker op basis van user_id
     if (!jwtToken || !jwtToken.user_id) {
         res.status(401).json({ message: "Unauthorized: No user_id in token" });
         return;

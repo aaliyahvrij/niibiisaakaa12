@@ -332,15 +332,15 @@ export class gamePage extends LitElement {
                 </div>
             </div>
 
-            <div class="game-grid">
-                ${this.games.map((game) => {
-                    const count: number = this.countMap.get(game.item_id) || 0;
-                    return html`
-                        <li key=${game.item_id}>
-                            <img src="${game.thumbnail_url}" alt="${game.name}" />
-                            <h2>${game.name}</h2>
-                            <p>${this.truncateDescription(game.description, 2)}</p>
-                            <button class="infoButton">More info</button>
+      <div class="game-grid">
+      ${this.games.map((game) => {
+        const count: number = this.countMap.get(game.item_id) || 0;
+        return html`
+          <li key=${game.item_id}>
+            <img src="${game.thumbnail_url}" alt="${game.name}" />
+            <h2>${game.name}</h2>
+            <p>${this.truncateDescription(game.description, 2)}</p>
+            <detail-button .productId="${game.item_id}"></detail-button>
 
                             <div class="price">
                                 <p>€${game.price}</p>

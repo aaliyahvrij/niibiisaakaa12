@@ -103,9 +103,6 @@ export class OrderItemController {
 
     /**
      * Get product information by id
-     *
-     * @param _ Request object (unused)
-     * @param res Response object
      */
 
     public async getProductById(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -118,6 +115,10 @@ export class OrderItemController {
                 id
             );
 
+            if (!productData || productData.length === 0) {
+                res.status(404).json({ message: "Product not found" });
+                return;
+            }
             if (!productData || productData.length === 0) {
                 res.status(404).json({ message: "Product not found" });
                 return;

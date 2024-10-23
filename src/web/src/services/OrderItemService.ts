@@ -10,6 +10,7 @@ export class OrderItemService {
     /**
      * Get all order items
      *
+     *
      * @returns A list of all order items when successful, otherwise `undefined`.
      */
     public async getAll(): Promise<OrderItem[] | undefined> {
@@ -47,6 +48,7 @@ export class OrderItemService {
         return undefined;
     }
 }
+
 export async function addOrderItemToCart(orderItemId: number, amount: number): Promise<Response | undefined> {
     try {
         const response: Response = await fetch(`${viteConfiguration.API_URL}cart/add`, {
