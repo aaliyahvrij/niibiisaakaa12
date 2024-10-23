@@ -13,10 +13,7 @@ export class HomePage extends LitElement {
 
     public static styles = css` 
 
-    .gg {
-            background-color: yellow;
-        }
-
+    
         .mainGame {
         width: 100%;
         margin-down: 20px;
@@ -31,6 +28,7 @@ export class HomePage extends LitElement {
             justify-content: center;
             height: 100vh;
             padding: 0;
+            object-fit: cover;
         }
 
         main:has(.homepage-image) {
@@ -77,54 +75,85 @@ export class HomePage extends LitElement {
             left: 0.5%;
         }
 
-    .MoreInfoButton {
-        color:white;
-        
+        .MoreInfoButton {
+        width: 90%;
+        background-color: #ecae20;
+        color: black;
+        padding: 12px;
         border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        text-align: center;
+        display: block;
+        margin: auto;
         
-    }
+        }
+    
+        .game-container {
+        width: 100%;
+        height: 300px;
+        background-color: #ecae20;
+        color: black;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        text-align: center;
+        display: block;
+        margin: auto;
+        }
+
+        .Games {
+            height: 300px;
+        } 
 
 
-
-   /* Individual item styling */
-    .Game-item {
+        .Game-item {
+        border: 2px solid;
+        height: 300px;
         float: left;
-        width: 20%;
+        width: 16%;
         margin-top: 20px;
         padding-left: 1%;
-        margin-left: 2%;
+        margin-left: 3%;
         padding-right: 2%;
         margin-bottom: 20px
         flex-direction: column;
         display: flex;
-        background-color: #f9f9f9;
-        transition: transform 0.3s ease;
-}
+        background-color: lightgrey;
+        }
 
-    .game-container {
-        margin-top: 20px
-        padding-left: 20%
-        width: 100%
-        float: center
-        padding-bottom: 20px;
-        margin-bottom: 20px;
-    }
+        .gg {
+            width: 25%
+            background-color: yellow;
+        }
 
-
-
-    .FourGamesImage {
+        
+        .FourGames {
+            width: 24%;
+            float: left;
+            height: 300px;
+            border: 2px solid;
+            background-color: grey;
+            display: block;
+        }
+    
+        .FourGamesImage {
         width: 150px;
         height: 150px;
         object-fit: cover;
         border-radius: 8px;
         margin-bottom: 10px;
-    }
+        }
 
-    .Game-item:hover {
+        .Game-item:hover {
         transform: translateY(-5px);
         background-color: yellow
 
-    }
+        }
 
 
 
@@ -170,11 +199,11 @@ export class HomePage extends LitElement {
                 <img class="mainImage" src="${this.mainGame?.thumbnail_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSepsgK7vOX3x5P5Qzc6LMwgh0Vo0wpVj4MseSwUGztug&s"}">
                 <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => {this.leftArrow(); this.timerOff();}}">
                 <div class="mainImageName">${this.mainGame?.name}</div>
-                <img class="arrows nextArrow" src="/assets/img/nextArrow.png" @click="${(): void => {this.rightarrow(); this.timerOff();}}">
+                <img class="arrows nextArrow" src="/assets/img/nextArrow.png" @click="${(): void => {this.rightArrow(); this.timerOff();}}">
                 <button class="button MoreInfoButton" >More information</button>
             </div>
             <div class="game-container">
-                <div class="game-items">${GameItems}</div>
+                <div class= "Games">  ${GameItems}</div>
             </div>
 
             <div>
@@ -281,7 +310,7 @@ export class HomePage extends LitElement {
         generatedIds.push(GameId4);
     
         // Log the unique game IDs
-        console.log(GameId1, GameId2, GameId3, GameId4, "differant places for the numbers");
+        console.log(GameId1, GameId2, GameId3, GameId4, "different places for the numbers");
 
         this.rightNumberId1 = this.gamesId.at(GameId1);
         this.rightNumberId2 = this.gamesId.at(GameId2);
@@ -326,7 +355,7 @@ export class HomePage extends LitElement {
             return;
         }
         
-        // assing fechted games to the state
+        // assign fetched games to the state
        this.games = result;
     
     
@@ -347,7 +376,7 @@ export class HomePage extends LitElement {
     }
 
 
-    public rightarrow(): any {
+    public rightArrow(): any {
 
         this.deleteHighlight();
         if (this.mainGame === this.games[0]) {
@@ -385,7 +414,7 @@ export class HomePage extends LitElement {
 
     private timerSelectedColor(): void {
         this._timer = window.setTimeout(() => {
-        this.rightarrow();
+        this.rightArrow();
 
         this.timerSelectedColor();
         }, 5000);
@@ -415,7 +444,7 @@ export class HomePage extends LitElement {
             if (elem === null) {
                 console.log ("couldn't find html element named gfg");
             } else if (elem !== null){
-                console.log ("can find html element named gfg");
+
                 elem.classList.add("gg");
                 console.log(elem.classList);
             }
@@ -434,9 +463,7 @@ export class HomePage extends LitElement {
             const elem: HTMLElement | null = this.renderRoot.querySelector(safeString);
 
             if (elem === null) {
-                console.log ("couldn't find html element named gfg");
             } else if (elem !== null){
-                console.log ("can find html element named gfg");
                 elem.classList.remove("gg");
                 console.log(elem.classList);
             }
@@ -454,12 +481,14 @@ export class HomePage extends LitElement {
 
         
         return html`
-            <div class="Game-item, ${this.mainGame?.item_id}"  id= "game-${games.item_id}" @click=${(): void => {
+            <div class = "FourGames,  ${this.mainGame?.item_id}"  id= "game-${games.item_id}">
+            <div class ="Game-item" @click=${(): void => {
                     this.mainGame = games;
                     this.timerOff();
-                }}>${games.name}
-                <h4 </h4>
+                }}>
+                <h4>${games.name}</h4>
                 <img class = "FourGamesImage" src="${games.thumbnail_url}" alt="Logo" />
+            </div>
             </div>
         `;
     }
