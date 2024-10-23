@@ -18,8 +18,6 @@ router.get("/", (_, res) => {
     res.send("Hello, this is a simple webshop API.");
 });
 
-
-
 router.get("/users/info", handleTokenBasedAuthentication, (req, res) => userController.getUserInfo(req, res));
 router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
     userController.updateUserInfo(req, res)
@@ -29,8 +27,6 @@ router.get("/nederland/:dorp/:straat", (req, res) => {
     const { dorp, straat } = req.params;
     res.json({ message: `Hello, ${dorp} ${straat}!` });
 });
-
-
 
 router.get("/orderItemById/:id", orderItemController.getProductById);
 
@@ -57,15 +53,12 @@ router.get(
 
 // This route will respond with all game items when requested
 router.get(
-    "/gameitems",  // Endpoint to fetch game items
+    "/gameitems", // Endpoint to fetch game items
 
-     // Call the 'getAllGameItems' method from the 'orderItemController' 
+    // Call the 'getAllGameItems' method from the 'orderItemController'
     // to fetch all game items from the backend
     asyncHandler(async (req, res) => orderItemController.getAllGameItems(req, res))
 ); // Get all game items)
-
-
-
 
 //NOTE: removeOrderToCart
 router.delete(
@@ -73,14 +66,13 @@ router.delete(
     asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
 );
 
-
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
 
-// router.post(
-//     "/cart/add",
-//     asyncHandler(async (req, res) => orderItemController.addOrderItemToCart(req, res))
-// );
+router.post(
+    "/cart/add",
+    asyncHandler(async (req, res) => orderItemController.addItemToCart(req, res))
+);
 
 //NOTE: removeOrderToCart
 router.delete(
@@ -92,18 +84,25 @@ router.post(
     "/cart/add",
     asyncHandler(async (req, res) => orderItemController.addItemToCart(req, res))
 );
-router.get
-("/api/shipping", asyncHandler(async (req,res,) => orderItemController.getShippingAddress(req, res,)));
+router.get(
+    "/api/shipping",
+    asyncHandler(async (req, res) => orderItemController.getShippingAddress(req, res))
+);
 
 router.put(
     "/cart/item",
     asyncHandler(async (req, res) => orderItemController.updateCartItemQuantity(req, res))
 );
 
-router.post("/api/purchase", asyncHandler(async (req, res) => orderItemController.handlePurchase(req, res)));
+router.post(
+    "/api/purchase",
+    asyncHandler(async (req, res) => orderItemController.handlePurchase(req, res))
+);
 
-router.get
-("/api/cart", asyncHandler(async (req,res,) => orderItemController.getCartItem(req, res,)));
+router.get(
+    "/api/cart",
+    asyncHandler(async (req, res) => orderItemController.getCartItem(req, res))
+);
 
 router.get("/users/logout", (req, res) => userController.logout(req, res));
 router.get("/users/hello", (req, res) => userController.hello(req, res));
