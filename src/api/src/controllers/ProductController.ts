@@ -86,7 +86,7 @@ export class ProductController {
             if ( queryGames.length !== 4){
                 res.status(500).json("couldn't fetch all four games");
             }
-            
+
 
             // Return the game details to the client
             res.status(200).json(gameDetails);

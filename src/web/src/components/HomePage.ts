@@ -1,6 +1,6 @@
 import { GameItem } from "@shared/types/GameItem";
 import { css, html, LitElement, TemplateResult } from "lit";
-import { customElement, property} from "lit/decorators.js";
+import { customElement, property, state} from "lit/decorators.js";
 
 
 /***
@@ -62,8 +62,9 @@ export class HomePage extends LitElement {
         }
 
         img.arrows {
+                height: 50px;
                 position: absolute;
-                top: 50%;
+                top: 122%;
                 transform: translate(0%, -50%);
         }
 
@@ -76,9 +77,9 @@ export class HomePage extends LitElement {
         }
 
         .MoreInfoButton {
-        width: 90%;
-        background-color: #ecae20;
-        color: black;
+        width: 20%;
+        background-color: rgba(48, 54, 85, 1);
+        color: white;
         padding: 12px;
         border: none;
         border-radius: 10px;
@@ -94,7 +95,7 @@ export class HomePage extends LitElement {
         .game-container {
         width: 100%;
         height: 300px;
-        background-color: #ecae20;
+        background-color: lightgrey;
         color: black;
         padding: 12px;
         border: none;
@@ -104,10 +105,11 @@ export class HomePage extends LitElement {
         text-align: center;
         display: block;
         margin: auto;
+        z-index: -1;
         }
 
         .Games {
-            height: 300px;
+            height: 250px;
         } 
 
 
@@ -116,42 +118,52 @@ export class HomePage extends LitElement {
         height: 300px;
         float: left;
         width: 16%;
-        margin-top: 20px;
+        margin-top: 5px;
         padding-left: 1%;
         margin-left: 3%;
         padding-right: 2%;
         margin-bottom: 20px
         flex-direction: column;
-        display: flex;
-        background-color: lightgrey;
+        position: flex;
         }
 
-        .gg {
-            width: 24%;
-            float: left;
-            height: 300px;
-            border: 2px solid;
-            background-color: grey;
-            display: block;
-        }
+
 
 
         .FourGames {
             width: 24%;
+            margin-left: 5px;
             float: left;
             height: 300px;
             border: 2px solid;
-            background-color: grey;
             display: block;
+            background-color: white;
+            position: flex;
+        }
+
+        .gg {
+           background-color: rgba(255, 232, 163, 0.7);
+           hight: 300px;
+           object-fit: cover;
         }
     
         .FourGamesImage {
         width: 150px;
         height: 150px;
+        float: center;
         object-fit: cover;
         border-radius: 8px;
-        margin-bottom: 10px;
+        margin-top: 5px;
+        position: flex;
         }
+
+        .NameOfFour {
+        margin-top: 50px;  
+        margin-left: 4px;
+        float: center;
+        padding-bottom: 75px
+        }       
+
 
         .Game-item:hover {
         transform: translateY(-5px);
@@ -169,8 +181,8 @@ export class HomePage extends LitElement {
     @property()
     public games: GameItem[] = [];
 
-    @property()
-    public mainGame: GameItem| undefined;
+    @state()
+    private mainGame: GameItem| undefined;
     private _timer: number | null = null;
 
 
@@ -188,14 +200,14 @@ export class HomePage extends LitElement {
         return html`
             <div class="mainGame" >
                 <img class="mainImage" src="${this.mainGame?.thumbnail_url || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSepsgK7vOX3x5P5Qzc6LMwgh0Vo0wpVj4MseSwUGztug&s"}">
-                <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => {this.leftArrow(); this.timerOff();}}">
                 <div class="mainImageName">${this.mainGame?.name}</div>
-                <img class="arrows nextArrow" src="/assets/img/nextArrow.png" @click="${(): void => {this.rightArrow(); this.timerOff();}}">
                 <button class="button MoreInfoButton" >More information</button>
             </div>
+            <img class="arrows previousArrow" src="/assets/img/previousArrow.png" @click="${(): void => {this.leftArrow(); this.timerOff();}}">
             <div class="game-container">
                 <div class= "Games">  ${GameItems}</div>
             </div>
+            <img class="arrows nextArrow" src="/assets/img/nextArrow.png" @click="${(): void => {this.rightArrow(); this.timerOff();}}">
 
             <div>
             <h1>merchandise</h1>
@@ -341,14 +353,14 @@ export class HomePage extends LitElement {
         
     }
 
-    // makes sure an games doens't stay highlighted
+    // makes sure an games doesn't stay highlighted
     private deleteHighlight(): void {
         if (this.mainGame?.item_id === undefined) {
-        
+            console.log("The main game doesn't exist ");
         } else {
-            const safeId: number =this.mainGame.item_id;
+            const safeId : number =this.mainGame.item_id;
             //const Test: string = "gfg";
-            const safeString:string = `#game-${safeId}`/** `#game-${safeId.toString(2)}`;*/;
+            const safeString:string = `#game-${safeId}`;
 
             const elem: HTMLElement | null = this.renderRoot.querySelector(safeString);
 
@@ -371,14 +383,14 @@ export class HomePage extends LitElement {
 
         
         return html`
-            <div class = "FourGames,  ${this.mainGame?.item_id}"  id= "game-${games.item_id}">
-            <div class ="Game-item" @click=${(): void => {
+            <div class = "FourGames">
+                <div class ="Game-item, ${this.mainGame?.item_id}"  id= "game-${games.item_id}" @click=${(): void => {
                     this.mainGame = games;
                     this.timerOff();
-                }}>
-                <h4>${games.name}</h4>
-                <img class = "FourGamesImage" src="${games.thumbnail_url}" alt="Logo" />
-            </div>
+                    }}>
+                    <img class = "FourGamesImage" src="${games.thumbnail_url}" alt="Logo" />
+                    <h4 class = "NameOfFour">${games.name}</h4>
+                </div>
             </div>
         `;
     }
