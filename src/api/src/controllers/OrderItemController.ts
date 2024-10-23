@@ -421,57 +421,69 @@ public async updateCartItemQuantity(req: Request, res: Response): Promise<void> 
             res.status(500).json({ message: "Error adding item to cart" });
         }
     }
-
-// Function to handle purchase and delete the old cart
-public async handlePurchase(req: Request, res: Response): Promise<void> {
-    const userId: number | undefined = req.user?.user_id;
-
-    if (!userId) {
-        res.status(400).json({ message: "User ID is missing in the token" });
-        return;
-    }
-
-    try {
-        const connection: any = await getConnection();
-
-        // Start a transaction
-        await connection.query("START TRANSACTION");
-
-        // Insert items into the order_items table from the cart_items
-        await connection.query(
-            `
-            INSERT INTO order_items (order_id, item_id, quantity)
-            SELECT ?, ci.item_id, ci.quantity
-            FROM cart_items ci
-            JOIN cart c ON ci.cart_id = c.cart_id
-            WHERE c.user_id = ?
-            `,
-            [22, userId] // Replace 22 with the actual order_id variable if needed
-        );
-
-        // Optionally, delete the cart items if the order was successful
-        await connection.query(
-            `
-            DELETE ci
-            FROM cart_items ci
-            JOIN cart c ON ci.cart_id = c.cart_id
-            WHERE c.user_id = ?
-            `,
-            [userId]
-        );
-
-        // Commit the transaction
-        await connection.query("COMMIT");
-
-        connection.release();
-
-        res.status(200).json({ message: "Purchase completed successfully" });
-    } catch (error) {
-        // If there was an error, rollback the transaction
-        await connection.query("ROLLBACK");
-
-        console.error("Error during purchase:", error);
-        res.status(500).json({ message: "Error during purchase." });
-    }
-}
-}
+    public async handlePurchase(req: Request, res: Response): Promise<void> {
+        const userId: number | undefined = req.user?.user_id;
+    
+        if (!userId) {
+            res.status(400).json({ message: "User ID is missing in the token" });
+            return;
+        }
+    
+        let connection: any; // Declare the connection variable here
+    
+        try {
+            connection = await getConnection(); // Initialize the connection
+    
+            // Start a transaction
+            await connection.query("START TRANSACTION");
+    
+            // Step 1: Insert a new order in the order table
+            const [orderResult]: any = await connection.query(
+                `
+                INSERT INTO \`order\` (user_id)
+                VALUES (?)
+                `,
+                [userId]
+            );
+    
+            const orderId: any = orderResult.insertId; // Get the newly created order ID
+    
+            // Step 2: Insert items into the order_items table from the cart_items
+            await connection.query(
+                `
+                INSERT INTO order_items (order_id, item_id, quantity)
+                SELECT ?, ci.item_id, ci.quantity
+                FROM cart_items ci
+                JOIN cart c ON ci.cart_id = c.cart_id
+                WHERE c.user_id = ?
+                `,
+                [orderId, userId]
+            );
+    
+            // Step 3: Optionally, delete the cart items if the order was successful
+            await connection.query(
+                `
+                DELETE ci
+                FROM cart_items ci
+                JOIN cart c ON ci.cart_id = c.cart_id
+                WHERE c.user_id = ?
+                `,
+                [userId]
+            );
+    
+            // Commit the transaction
+            await connection.query("COMMIT");
+            connection.release();
+    
+            res.status(200).json({ message: "Purchase completed successfully" });
+        } catch (error) {
+            // If there was an error, rollback the transaction
+            if (connection) {
+                await connection.query("ROLLBACK");
+                connection.release();
+            }
+    
+            console.error("Error during purchase:", error);
+            res.status(500).json({ message: "Error during purchase." });
+        }
+    }}

@@ -218,7 +218,7 @@ export class FetchOrderService {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${authToken}`
                 },
-                body: JSON.stringify({ /* any additional data needed */ })
+                body: JSON.stringify({  })
             });
     
             if (!response.ok) {
