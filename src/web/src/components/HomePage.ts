@@ -396,7 +396,6 @@ export class HomePage extends LitElement {
             } else if (elem !== null) {
 
                 elem.classList.add("gg");
-                console.log(elem.classList);
             }
         }
 
@@ -416,7 +415,6 @@ export class HomePage extends LitElement {
             if (elem === null) {
             } else if (elem !== null) {
                 elem.classList.remove("gg");
-                console.log(elem.classList);
             }
         }
 
