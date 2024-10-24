@@ -11,28 +11,6 @@ export class ProductController {
     * @returns {Promise<void>}
     */
 
-    public async getMerchTypes (_ : Request, res: Response): Promise<void> {
-  
-        let connection: any = null;
-
-        try {
-            
-            connection = await getConnection();
-
-            const queryItems: string = await queryDatabase (connection, "SELECT * FROM merch_category ");
-
-            const merchTypes: string = queryItems;
-
-            console.log(queryItems);
-
-            res.status(200).json(merchTypes); 
-        }
-        catch (error){
-            console.error("error fetching games");
-            res.status(500).json({message: "An error has occurred while fetching the games"});
-
-        }
-    }
 
     /**
     * Fetches all game IDs, generates 4 unique game IDs, and returns their details
@@ -41,14 +19,18 @@ export class ProductController {
     * @returns {Promise<void>}
     */
 
-    public async GetRandomGames(_: Request, res: Response): Promise<void> {
+    public async GetRandomGames(req: Request, res: Response): Promise<void> {
+        const {type} = req.params;
         let connection: any = null;
 
         try {
+
+            
+
             connection = await getConnection();
 
             // Step 1: Fetch all game IDs
-            const queryItems: string[] = await queryDatabase(connection, "SELECT item_id FROM item WHERE type = 'game'");
+            const queryItems: string[] = await queryDatabase(connection, "SELECT item_id FROM item WHERE type = '?'", type);
 
             if (queryItems.length < 4) {
                 res.status(400).json({ message: "Not enough games available to select 4 unique ones." });
@@ -128,7 +110,7 @@ export class ProductController {
             res.status(200).json(gameDetails);
         } catch (error) {
             console.error("Error fetching games", error);
-            res.status(500).json({ message: "An error occurred while fetching the games" });
+            res.status(500).json({ message: "An error occurred while fetching the games112" });
         } finally {
             if (connection) {
                 connection.release();

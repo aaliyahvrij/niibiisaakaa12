@@ -35,11 +35,8 @@ router.post("/users/login", (req, res) => userController.login(req, res));
 router.get("/orderItems", orderItemController.getAll);
 
 // NOTE: productController
-router.get("/GetRandomGames", asyncHandler((req, res) => 
+router.get("/GetRandomGames/:type", asyncHandler((req, res) => 
     productController.GetRandomGames(req, res))
-);
-router.get("/getMerchTypes", asyncHandler((req, res) =>
-    productController.getMerchTypes(req,res))
 );
 
 router.get("/GetRandomMerch", asyncHandler((req,res) =>
