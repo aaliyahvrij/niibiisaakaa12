@@ -408,7 +408,7 @@ export class MerchPage extends LitElement {
     }
 
     // This function runs when the user picks a genre from the dropdown.
-    private handleCategoryChange(event: Event): void {
+    public handleCategoryChange(event: Event): void {
         const target: HTMLSelectElement = event.target as HTMLSelectElement;
         const selectedCategory: string = target.value;
         console.log(`Selected category: ${selectedCategory}`);

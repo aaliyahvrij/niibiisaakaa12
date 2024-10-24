@@ -1,11 +1,13 @@
 import { GameItem } from "@shared/types/GameItem";
 import { css, html, LitElement, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+//import { MerchPage } from "./MerchPage";
 
 
 /***
  * This is the page that handles the front-end and basic functions for the homepage 
 */
+
 
 
 @customElement("home-page")
@@ -223,6 +225,10 @@ export class HomePage extends LitElement {
 
 
 
+
+    
+    @state()
+    //private _currentPage: RouterPage = RouterPage.Home;
 
     @property()
     public games: GameItem[] = [];
@@ -451,7 +457,10 @@ export class HomePage extends LitElement {
 
         return html`
         <div class ="merchContainer">
-            <div class = "merch">
+            <div class = "merch @click=${(): void => {
+                                //this._currentPage = RouterPage.Homepages;
+                                //console.log("click");
+                            }}">
                 <h1>t-shirt</h1>
                 <img class = "FourGamesImage" src="/assets/img/t-shirt.png" alt="Logo" />
             </div>
