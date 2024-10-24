@@ -179,6 +179,7 @@ export class ProductDetail extends LitElement {
             return html`<div>Product niet gevonden</div>`;
         }
     
+    
         return html`
             <div class="product-details-container">
                 <div class="top-row">

@@ -2,7 +2,7 @@ import { UserLoginFormModel } from "@shared/formModels/UserLoginFormModel";
 import { UserRegisterFormModel } from "@shared/formModels/UserRegisterFormModel";
 import { TokenService } from "./TokenService";
 import { UserHelloResponse } from "@shared/responses/UserHelloResponse";
-import { UserData } from "@shared/types";
+import { UserData } from "@shared/types/UserData";
 
 const headers: { "Content-Type": string } = {
     "Content-Type": "application/json",
@@ -21,33 +21,29 @@ export class UserService {
      *
      * @returns `true` when successful, otherwise `false`.
      */
-    public async login(formData: UserLoginFormModel): Promise<{ success: boolean, message?: string }> {
+    public async login(formData: UserLoginFormModel): Promise<{ success: boolean; message?: string }> {
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/login`, {
             method: "post",
             headers: headers,
             body: JSON.stringify(formData),
         });
-    
+
         const json: any = await response.json(); // Lees de response body één keer
-    
+
         if (!response.ok) {
             console.error("Login failed:", json.message);
             return { success: false, message: json.message };
         }
-    
+
         if (json.token) {
             console.log("Storing token:", json.token); // Log de token
             this._tokenService.setToken(json.token);
             return { success: true };
         }
-        
-        
-        
+
         return { success: false, message: "Unknown error occurred" };
     }
-    
-    
-    
+
     public async register(formData: UserRegisterFormModel): Promise<boolean> {
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/register`, {
             method: "post",
@@ -98,19 +94,19 @@ export class UserService {
      */
     public async getWelcome(): Promise<UserHelloResponse | undefined> {
         const token: string | undefined = this._tokenService.getToken(); // Haal de token op
-    
+
         if (!token) {
             console.error("No token found"); // Log als er geen token is
             return undefined;
         }
-    
+
         console.log("Using token:", token); // Log de token die wordt gebruikt
-    
+
         const response: Response = await fetch(`${viteConfiguration.API_URL}users/hello`, {
             method: "get",
-            headers: { 
+            headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}` // Voeg de token toe aan de Authorization header
+                Authorization: `Bearer ${token}`, // Voeg de token toe aan de Authorization header
             },
         });
     
@@ -130,14 +126,14 @@ export class UserService {
      *
      * @returns Current number of order items in the cart when successful, otherwise `false`.
      */
-    public async addOrderItemToCart(id: number): Promise<number | undefined> {
+    public async addOrderItemToCart(user_id: number): Promise<number | undefined> {
         const token: string | undefined = this._tokenService.getToken();
 
         if (!token) {
             return undefined;
         }
 
-        const response: Response = await fetch(`${viteConfiguration.API_URL}users/cart/${id}`, {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}users/cart/${user_id}`, {
             method: "post",
             headers: { ...headers, authorization: token },
         });
@@ -150,56 +146,56 @@ export class UserService {
 
         return (await response.json()) as number;
     }
-
-
-public async getUserInfo(): Promise<UserData | undefined> {
-    const token: string | undefined= this._tokenService.getToken();
-
-    if (!token) {
-        return undefined;
-    }
-
-    const response: Response = await fetch(`${viteConfiguration.API_URL}users/info`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+    public async getUserInfo(): Promise<UserData | undefined> {
+        const token: string | undefined= this._tokenService.getToken();
+    
+        if (!token) {
+            return undefined;
         }
-    });
-
-    if (!response.ok) {
-        const errorResponse: { message?: string } = await response.json();
-        console.error("Fetching user info failed:", errorResponse.message || response.statusText);
-        return undefined;
+    
+        const response: Response = await fetch(`${viteConfiguration.API_URL}users/info`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            }
+        });
+    
+        if (!response.ok) {
+            const errorResponse: { message?: string } = await response.json();
+            console.error("Fetching user info failed:", errorResponse.message || response.statusText);
+            return undefined;
+        }
+    
+        return (await response.json()) as UserData;
     }
-
-    return (await response.json()) as UserData;
-}
-
-// Voeg deze methode toe om gebruikersinformatie bij te werken
-public async updateUserInfo(updateData: { name?: string; email?: string; password?: string; street?: string; housenumber?: string; country?: string; birthday?: string; gender?: string }): Promise<boolean> {
-    const token: string | undefined = this._tokenService.getToken();
-
-    if (!token) {
-        return false;
+    
+    
+    // Voeg deze methode toe om gebruikersinformatie bij te werken
+    public async updateUserInfo(updateData: { name?: string; email?: string; password?: string; street?: string; housenumber?: string; country?: string; birthday?: string; gender?: string }): Promise<boolean> {
+        const token: string | undefined = this._tokenService.getToken();
+    
+        if (!token) {
+            return false;
+        }
+    
+        const response: Response = await fetch(`${viteConfiguration.API_URL}users/info`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(updateData)
+        });
+    
+        if (!response.ok) {
+            const errorResponse: { message?: string } = await response.json();
+            console.error("Updating user info failed:", errorResponse.message || response.statusText);
+            return false;
+        }
+    
+        return true;
     }
-
-    const response: Response = await fetch(`${viteConfiguration.API_URL}users/info`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
-        },
-        body: JSON.stringify(updateData)
-    });
-
-    if (!response.ok) {
-        const errorResponse: { message?: string } = await response.json();
-        console.error("Updating user info failed:", errorResponse.message || response.statusText);
-        return false;
-    }
-
-    return true;
-}
-
+    
+    
 }

@@ -24,8 +24,8 @@ export class GameItemService {
 
 
 
-public async getGamesByGenre(genre: string): Promise<GameItem[]> {
-    const response: Response = await fetch(`${viteConfiguration.API_URL}gameitems?genre=${genre}`, {
+public async getGamesByGenreAndPrice(genre: string, priceValue:number): Promise<GameItem[]> {
+    const response: Response = await fetch(`${viteConfiguration.API_URL}gameitems?genre=${genre}&priceValue=${priceValue}`, {
         method: "get",
     });
 
