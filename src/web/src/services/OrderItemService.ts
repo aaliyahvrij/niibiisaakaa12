@@ -147,3 +147,26 @@ export class CartService {
         }
     }
 }
+
+export class TestEndpoint {
+    public async removeOrderItemToCart(): Promise<Response | undefined> {
+        try {
+            const response: Response = await fetch(`${viteConfiguration.API_URL}search/item`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+
+            if (!response.ok) {
+                console.error("Failed to search item", response);
+                return undefined;
+            }
+
+            return response;
+        } catch (error) {
+            console.error("Error in search", error);
+            return undefined;
+        }
+    }
+}

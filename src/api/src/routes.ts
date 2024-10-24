@@ -47,9 +47,10 @@ router.get(
 );
 
 // test endpoint i will make this async when the server works
-router.get("/search/merch", (req, res) => {
-    const { merch } = req.query;
-    res.json({ searchQuery: merch });
+router.get("/greet/:name/:username", (req, res) => {
+    const { name, username } = req.params;
+    // const { surname } = req.params;
+    res.json({ message: `Hello, ${name} ${username}` });
 });
 
 router.get(
