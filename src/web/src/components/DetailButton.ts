@@ -9,17 +9,17 @@ import { customElement, property } from "lit/decorators.js";
 export class DetailButton extends LitElement {
     public static styles = css`
         .detailButton {
-            background-color: #303655; 
+            background-color: navy; 
             color: white;
             border: none;
             border-radius: 50px; 
             padding: 5px 25px; 
             cursor: pointer;
-            margin-bottom: 10px; 
+            margin: 10px; 
         }
 
         .detailButton:hover {
-            background-color: #505364;  
+            background-color: #003366;  
         }
     `;
 

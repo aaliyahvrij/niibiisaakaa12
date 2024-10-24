@@ -7,3 +7,4 @@ export * from "./components/userpageinfo";
 export * from "./components/ProductDetails";
 export * from "./components/DetailButton";
 export * from "./components/Rating";
+export * from "./components/AddToCartButton";

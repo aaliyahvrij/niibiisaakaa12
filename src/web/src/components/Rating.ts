@@ -37,10 +37,6 @@ export class Rating extends LitElement {
             transition: color 0.2s;
         }
 
-        .star:hover {
-            color: gold;
-        }
-
         .highlighted {
             color: gold;    
         }

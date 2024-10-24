@@ -176,7 +176,7 @@ export class ProductDetail extends LitElement {
                     />
                     <div class="price-cart">
                         <p class="product-price">€${this._product.price}</p>
-                        <button class="add-to-cart">Add to Cart</button>
+                        <addtocart-button></addtocart-button>
                     </div>
                 </div>
     
