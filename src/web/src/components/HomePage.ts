@@ -1,11 +1,13 @@
 import { GameItem } from "@shared/types/GameItem";
 import { css, html, LitElement, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+//import { MerchPage } from "./MerchPage";
 
 
 /***
  * This is the page that handles the front-end and basic functions for the homepage 
 */
+
 
 
 @customElement("home-page")
@@ -197,11 +199,23 @@ export class HomePage extends LitElement {
         
         }
 
+        .merch-item {
+        height: 290px;
+        float: left;
+        width: 80%;
+        margin-top: 5px;
+        padding-left: 1%;
+        margin-left: 3%;
+        padding-right: 2%;
+        margin-bottom: 20px
+        flex-direction: column;
+        position: flex;
+        }
+
         .merch {
-        border: 2px solid;
         height: 300px;
         float: left;
-        width: 24%;
+        width: 80%;
         margin-top: 5px;
         padding-left: 1%;
         margin-left: 5%;
@@ -212,9 +226,13 @@ export class HomePage extends LitElement {
         background-color: white;
         }
 
-        .merch:hover{
+        .merch-item:hover{
             background-color: rgba(255, 232, 163, 0.7);
             z-index: 4;
+        }
+
+        .FourGames:hover{
+            background-color: rgba(255, 232, 163, 0.7);
         }
 
 
@@ -224,9 +242,16 @@ export class HomePage extends LitElement {
 
 
 
+    
+    @state()
+    //private _currentPage: RouterPage = RouterPage.Home;
+
     @property()
     public games: GameItem[] = [];
     public merchTypes: string[] = [];
+
+    @property()
+    public merch: GameItem[] = [];
 
     @state()
     private mainGame: GameItem | undefined;
@@ -239,6 +264,7 @@ export class HomePage extends LitElement {
     public render(): TemplateResult {
 
         const GameItems: TemplateResult[] = this.games.map((e) => this.renderGameData(e));
+        const MerchItems: TemplateResult[] = this.merch.map((e) => this.renderingMerchDate(e));
 
         if (GameItems.length === 0) {
             return html`<div class="order-items">Laden... Even geduld alstublieft...</div> `;
@@ -259,7 +285,9 @@ export class HomePage extends LitElement {
 
             <div>
                 <h1>merchandise</h1>
-                <div class = "merchandise">  ${this.renderMerchData()} </div>
+                <div class= "game-container">
+                <div class = "merchandise">  ${MerchItems} </div>
+                </div>
             </div>
         `;
 
@@ -270,6 +298,7 @@ export class HomePage extends LitElement {
         super.connectedCallback();
 
         await this.handlingData4games();
+        await this.handlingData4Merch();
         this.mainImageSelector();
         this.timerSelectedColor();
 
@@ -316,6 +345,37 @@ export class HomePage extends LitElement {
         console.log(result);
     }
 
+    public async fetchData4Merch(): Promise<GameItem[] | undefined> {
+        //fetch makes it a get request 
+        console.log("fetching data");
+        const response: Response = await fetch("http://localhost:3001/GetRandomMerch"); // this is an temporary solution to the problem i am having with fetching Data from the database, it is to be changed before being deployed the website!!
+
+        // response ok is a status of 200 given by the endpoint
+        if (!response.ok) {
+            console.error(response, "didn't get a response");
+
+            return undefined;
+        }
+
+        return (await response.json()) as GameItem[];
+    }
+
+
+    public async handlingData4Merch(): Promise<void> {
+        const result: GameItem[] | undefined = await this.fetchData4Merch();
+
+
+        if (!result) {
+            console.log("couldn't fetch data", result);
+            return;
+        }
+
+        // assign fetched games to the state
+        this.merch = result;
+
+        console.log("handling 4");
+        console.log(result);
+    }
 
 
     // sets the main image to the first game when page is just rendered 
@@ -447,11 +507,47 @@ export class HomePage extends LitElement {
 
     }
 
+    
+    private renderingMerchDate(merch: GameItem): TemplateResult {
+
+        if (merch.thumbnail_url === "NOT NULL") {
+            console.log("image is not found");
+            console.log("couldn't find picture");
+
+            if (merch.name.includes("Hoodie")) {
+                merch.thumbnail_url = "/assets/img/hoodie.png";
+            } else if (merch.name.includes("Mug")) {
+                merch.thumbnail_url = "/assets/img/cartoon-blue-coffee-cup-with-handle_1035778-10693.png";
+            } else if (merch.name.includes("T-Shirt")) {
+                merch.thumbnail_url ="/assets/img/t-shirt.png";
+            } else {
+                merch.thumbnail_url = "/assets/img/logo.png";
+            }
+        } 
+
+        if (merch.thumbnail_url !== "NOT NULL") {
+            console.log(merch.thumbnail_url); 
+        }
+
+
+
+        return html`
+            <div class = "FourGames">
+                <div class ="merch-item" @click=${(): void => {
+            }}>
+                    <img class = "FourGamesImage" src="${merch.thumbnail_url}" alt="Logo" />
+                    <h4 class = "NameOfFour">${merch.name}</h4>
+                </div>
+            </div>
+        `;
+
+
+    }
     private renderMerchData(): TemplateResult {
 
         return html`
         <div class ="merchContainer">
-            <div class = "merch">
+            <div class= "merch">
                 <h1>t-shirt</h1>
                 <img class = "FourGamesImage" src="/assets/img/t-shirt.png" alt="Logo" />
             </div>
