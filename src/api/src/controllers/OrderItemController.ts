@@ -4,6 +4,7 @@ import { OrderItem } from "@shared/types";
 import { getConnection, queryDatabase } from "../services/databaseService";
 import { ResultSetHeader } from "mysql2";
 import { Connection } from "mysql2/promise";
+import { RatingResponse } from "@shared/types/Rating";
 
 export class OrderItemController {
     /**
@@ -88,7 +89,7 @@ export class OrderItemController {
                 connection,
                 "SELECT * FROM item WHERE item_id = ?",
                 id
-            );
+            ); 
 
             if (!productData || productData.length === 0) {
                 res.status(404).json({ message: "Product not found" });
@@ -102,6 +103,57 @@ export class OrderItemController {
         }
     }
 
+    /**
+     * Get rating by id
+     */
+    public async getRating(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const id: string = req.params.id;
+            const connection: Connection = await getConnection();
+            const rating: RatingResponse = await queryDatabase<RatingResponse>(
+                connection,
+                "SELECT AVG(rating) AS average_rating FROM reviews WHERE item_id = ?",
+                id
+            );
+
+            if (!rating) {
+                res.status(404).json({ message: "Failed to retrieve rating" });
+                return;
+            }
+
+            res.status(200).json(rating);
+        } catch (error) {
+            console.error("Error retrieving item data:", error);
+            next(error);
+        }
+    }
+
+    /**
+     * Place rating
+     */
+    public async placeRating(req: Request, res: Response): Promise<void> {
+        try {
+            const { user_id, item_id, rating, review } = req.body;
+
+            if (!user_id || !item_id || !rating || !review) {
+                res.status(400).json({ message: "Missing required fields" });
+                return;
+            }
+
+            const connection: Connection = await getConnection();
+
+            console.log("Executing query with:", [user_id, item_id, rating, review]);
+
+            await queryDatabase(
+                connection,
+                "INSERT INTO reviews (user_id, item_id, rating, review) VALUES (?) ON DUPLICATE KEY UPDATE rating = VALUES(rating), review = VALUES(review)",
+                [user_id, item_id, rating, review]
+            );
+            res.status(200).json({ message: "Rating successfully placed or updated" });
+        } catch (error) {
+            console.error("Error retrieving item data:", error);
+        }
+    }
 
 
 

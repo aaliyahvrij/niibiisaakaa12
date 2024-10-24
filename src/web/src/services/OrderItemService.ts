@@ -1,6 +1,7 @@
 import { OrderItem, CartItem } from "@shared/types";
 import { MerchItem } from "@shared/types/MerchItem";
 import { TokenService } from "./TokenService";
+import { RatingResponse } from "@shared/types/Rating";
 
 /**
  * Handles order item related functionality
@@ -42,6 +43,38 @@ export class OrderItemService {
 
         console.error("Failed to fetch product details.");
         return undefined;
+    }
+
+    public async getRating(item_id: number): Promise<RatingResponse[] | undefined> {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}getRating/${item_id}`, {
+            method: "GET",
+        });
+
+        if (response.ok) {
+            return await response.json();
+        }
+
+        console.error("Failed to fetch product details.");
+        return undefined;
+    }
+
+    public async placeRating(user_id: number, item_id: number, rating: number, review: string): Promise<void> {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}placeRating`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_id: user_id,
+                item_id: item_id,
+                rating: rating,
+                review: review
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Error placing rating");
+        }
     }
 }
 

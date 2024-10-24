@@ -126,15 +126,19 @@ export class ProductDetail extends LitElement {
             line-height: 1.6;
             color: #333;
         }
+        
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+        }
     `;
 
     @state()
     private _product: OrderItem | null = null;
+    private _orderItemService: OrderItemService = new OrderItemService();
 
     @property({ type: String })
     private productId: string | null = null;
-
-    private _orderItemService: OrderItemService = new OrderItemService();
 
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
@@ -145,7 +149,7 @@ export class ProductDetail extends LitElement {
         if (!this.productId) return;
 
         const result: OrderItem[] | undefined = await this._orderItemService.getProductById(this.productId);
-
+        
         if (!result) {
             return;
         }
@@ -160,7 +164,10 @@ export class ProductDetail extends LitElement {
     
         return html`
             <div class="product-details-container">
-                <h1 class="product-title">${this._product.name}</h1>
+                <div class="top-row">
+                    <h1 class="product-title">${this._product.name}</h1>
+                    <rating-element .productId=${this.productId}></rating-element>
+                </div>
                 <div class="product-banner">
                     <img
                         class="product-thumbnail"

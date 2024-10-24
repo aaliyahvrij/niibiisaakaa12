@@ -33,6 +33,8 @@ router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
 
 router.get("/orderItemById/:id", orderItemController.getProductById);
 
+router.get("/getRating/:id", orderItemController.getRating);
+
 
 router.post("/users/register", (req, res) => userController.register(req, res));
 router.post("/users/login", (req, res) => userController.login(req, res));
@@ -70,7 +72,7 @@ router.delete(
     asyncHandler(async (req, res) => orderItemController.removeOrderItemToCart(req, res))
 );
 
-
+router.post("/placeRating", (req, res) => orderItemController.placeRating(req, res));
 
 // NOTE: Everything after this point only works with a valid JWT token!
 router.use(handleTokenBasedAuthentication);
