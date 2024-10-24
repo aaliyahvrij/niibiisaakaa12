@@ -12,7 +12,7 @@ import { gamePage } from "./gamePage";
 /** Enumeration to keep track of all the different pages */
 enum RouterPage {
     Home = "orderItems",
-    HomePage = "Home-page",
+    Homepages = "Home-page",
     Login = "login",
     Register = "Create Account",
     UserInfo = "usersinfo",
@@ -712,8 +712,11 @@ export class Root extends LitElement {
             case RouterPage.Cart:
                 contentTemplate = html`<shopping-cart></shopping-cart>`;
                 break;
-            default:
+            case RouterPage.Homepages:
                 contentTemplate = this.renderHome();
+                break;
+            default:
+                contentTemplate = html `<home-page></home-page>`;
         }
 
         return html`
@@ -723,7 +726,7 @@ export class Root extends LitElement {
                         <div
                             class="logo"
                             @click=${(): void => {
-                                this._currentPage = RouterPage.HomePage;
+                                this._currentPage = RouterPage.Homepages;
                                 console.log("click");
                             }}
                         >

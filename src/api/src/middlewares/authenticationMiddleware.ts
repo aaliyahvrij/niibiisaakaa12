@@ -38,7 +38,7 @@ export async function handleTokenBasedAuthentication(
         const users: UserData[] = await queryDatabase<UserData[]>(
             connection,
             "SELECT * FROM user WHERE user_id = ?",
-            jwtToken.user_id // Let op dat je user_id gebruikt
+            jwtToken.user_id
         );
         const user: UserData = users[0];
 
@@ -54,4 +54,3 @@ export async function handleTokenBasedAuthentication(
         res.status(500).json({ message: "Server error during authentication" });
     }
 }
-
