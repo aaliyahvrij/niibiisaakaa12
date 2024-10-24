@@ -135,6 +135,10 @@ export class ProductDetail extends LitElement {
 
     @state()
     private _product: OrderItem | null = null;
+
+    @state()
+    private _gameGenres: string[] = [];
+
     private _orderItemService: OrderItemService = new OrderItemService();
 
     @property({ type: String })
@@ -143,6 +147,7 @@ export class ProductDetail extends LitElement {
     public async connectedCallback(): Promise<void> {
         super.connectedCallback();
         await this.getItemById();
+        await this.getGameGenre();
     }
 
     private async getItemById(): Promise<void> {
@@ -155,6 +160,18 @@ export class ProductDetail extends LitElement {
         }
 
         this._product = result[0];
+    }  
+
+    private async getGameGenre(): Promise<void> {
+        if (!this.productId) return;
+
+        const result: string[] | undefined = await this._orderItemService.getGameGenre(this.productId);
+        
+        if (!result) {
+            return;
+        }
+        console.log(result);
+        this._gameGenres = result;
     }  
 
     protected render(): TemplateResult {
@@ -182,11 +199,11 @@ export class ProductDetail extends LitElement {
     
                 <div class="product-meta">
                     <div class="product-details">
-                        <h2>Description</h2>
+                        <h2>Omschrijving</h2>
                         <p>${this._product.description}</p>
                     </div>
                     <div class="product-metadata">
-                        <h2>Information</h2>
+                        <h2>Informatie</h2>
                         <ul>
                             <li>Release Date: 26 September 2024</li>
                             <li>Genre: Horror</li>

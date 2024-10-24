@@ -45,6 +45,19 @@ export class OrderItemService {
         return undefined;
     }
 
+    public async getGameGenre(item_id: string): Promise<string[] | undefined> {
+        const response: Response = await fetch(`${viteConfiguration.API_URL}gameGenreById/${item_id}`, {
+            method: "GET",
+        });
+
+        if (response.ok) {
+            return await response.json();
+        }
+
+        console.error("Failed to fetch product details.");
+        return undefined;
+    }
+
     public async getRating(item_id: number): Promise<RatingResponse[] | undefined> {
         const response: Response = await fetch(`${viteConfiguration.API_URL}getRating/${item_id}`, {
             method: "GET",

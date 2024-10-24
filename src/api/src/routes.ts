@@ -32,6 +32,7 @@ router.put("/users/info", handleTokenBasedAuthentication, (req, res) =>
 
 
 router.get("/orderItemById/:id", orderItemController.getProductById);
+router.get("/gameGenreById/:id", orderItemController.getGameGenreById);
 
 router.get("/getRating/:id", orderItemController.getRating);
 

@@ -103,6 +103,28 @@ export class OrderItemController {
         }
     }
 
+    public async getGameGenreById(req: Request, res: Response, next: NextFunction): Promise<void> {
+        try {
+            const id: string = req.params.id;
+            const connection: Connection = await getConnection();
+            const productData: string = await queryDatabase<string>(
+                connection,
+                "SELECT genre_name FROM game_genre JOIN item_has_game_genre ON item_has_game_genre.game_genre_genre_id = game_genre.genre_id WHERE item_item_id = ?",
+                id
+            ); 
+
+            if (!productData || productData.length === 0) {
+                res.status(404).json({ message: "Product not found" });
+                return;
+            }
+
+            res.status(200).json(productData);
+        } catch (error) {
+            console.error("Error retrieving item data:", error);
+            next(error);
+        }
+    }
+
     /**
      * Get rating by id
      */
