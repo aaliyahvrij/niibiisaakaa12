@@ -1,34 +1,25 @@
-## dit is de retro van sprint 3 blok 4
-we gebruiker de stop, start continue, do meer en doe minder. Om aan de hand hier van feedback van ons team te verzamelen
+## Retro van Sprint 3 - Blok 4
+We gebruiken de "Stop, Start, Continue, Do More, Do Less"-methode om feedback van ons team te verzamelen en onze samenwerking te verbeteren.
 
+#### Wat ging goed
+- Duidelijke deadlines voor het mergen.
+- Elkaar helpen met het mergen van pull requests.
+- Niet op de dag zelf mergen om conflicten te voorkomen, en hier mee om te kunnen gaan als we wel voorkomen.
+- Minder merge-conflicten door te werken in eigen componenten.
+- Aanwezigheid op school was goed.
+- Het team werkt nu overal op de site op dezelfde manier, wat zorgt voor consistentie.
 
-## goed 
+#### Stoppen met
+- Niet zomaar beginnen zonder eerst goed te begrijpen hoe alles in elkaar zit.
 
-Duidelijke deadlines voor het mergen 
-elkaar helpen met merchen 
-niet de zelfde dag mergrn 
+#### Beginnen met
+- Na elke user story mergen om het werk tijdig bij te houden.
+- Binnen het team duidelijke regels vastleggen voor het werken met componenten en de database.
 
--minder mergen conflikten door in eingen conponents
-- aanwezighied op school. 
-- het teama over de hele site is nu gelijk getrokken
+#### Doorgaan met
+- Vragen stellen als je vastloopt. Dit ging al een stuk beter, maar we zien dat dit vaak één-op-één gebeurt. Hoewel dit niet slecht is, is het belangrijk dat we dit blijven doen en ook meer delen binnen het team.
 
-
-### stop 
-
--met niet zomaar beginnen maar ook gaan begijpen hoe hij alles inelkaar zit. 
-- 
-
-### start 
-
-- na elke userstory gaan merchen. 
-- binnen een team regels zetten over hoe je omgaat met componneten en de database.
-
-### continue 
-
-- vragen stellen als je vast loopt, het ging al echt en heel stuk beter alleen zien we dat dit veel één op één gebeurt wat natuurlijk niet erg maar het is belangerijk dat we dit wel blijven doen. 
-
-### do meer
-
--sommige mensen communucerde veel, maar duidelijkeheid onderbrak nog.
-- we liepen vast door dat we vanelkaar niet preceis waar we aan het doen waren 
-_ dit meer meenemen in de daily standups. 
+#### Meer doen
+- Sommigen communiceerden veel, maar er ontbrak soms duidelijkheid in de communicatie.
+- We liepen vast omdat we niet altijd precies wisten waar anderen mee bezig waren.
+- Dit zouden we vaker kunnen meenemen in de daily standups.
